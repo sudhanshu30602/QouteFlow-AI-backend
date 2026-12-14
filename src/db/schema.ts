@@ -1,0 +1,123 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  char,
+  date,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+/**
+ * Database schema. Changes go through migrations only (`npm run db:generate`).
+ *
+ * Every table enables Row Level Security with NO policies: Supabase exposes the
+ * public schema over its REST API to the publishable key, so without RLS anyone
+ * holding that key could read RFQs. The backend connects as the database owner
+ * (bypasses RLS) and enforces tenant scoping itself.
+ */
+
+const createdAt = timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updatedAt = timestamp("updated_at", { withTimezone: true })
+  .notNull()
+  .defaultNow()
+  .$onUpdate(() => new Date());
+
+export const organizations = pgTable("organizations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  createdAt,
+}).enableRLS();
+
+export const rfqStatus = pgEnum("rfq_status", [
+  "extracting", // created, AI extraction in progress
+  "extracted", // AI output stored, awaiting human review
+  "extraction_failed",
+  "reviewed", // a human confirmed the fields
+]);
+
+export const rfqs = pgTable(
+  "rfqs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    status: rfqStatus("status").notNull().default("extracting"),
+    sourceText: text("source_text").notNull(),
+
+    // Customer as written in the RFQ. Linking to a customers table (with
+    // de-duplication) comes later; a snapshot keeps the original evidence.
+    customerCompany: text("customer_company"),
+    customerContactName: text("customer_contact_name"),
+    customerEmail: text("customer_email"),
+    customerPhone: text("customer_phone"),
+
+    rfqReference: text("rfq_reference"),
+    requestedDeliveryDate: date("requested_delivery_date", { mode: "string" }),
+    deliveryLocation: text("delivery_location"),
+    currency: char("currency", { length: 3 }),
+    paymentTerms: text("payment_terms"),
+    notes: text("notes"),
+    missingInfo: jsonb("missing_info").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+    injectionSuspected: boolean("injection_suspected").notNull().default(false),
+    confidence: numeric("confidence", { precision: 3, scale: 2, mode: "number" }),
+
+    createdAt,
+    updatedAt,
+  },
+  (t) => [index("rfqs_org_created_idx").on(t.organizationId, t.createdAt.desc())],
+).enableRLS();
+
+export const rfqItems = pgTable(
+  "rfq_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    rfqId: uuid("rfq_id")
+      .notNull()
+      .references(() => rfqs.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    description: text("description").notNull(),
+    productCode: text("product_code"),
+    quantity: numeric("quantity", { precision: 14, scale: 3, mode: "number" }),
+    unit: text("unit"),
+    specs: jsonb("specs").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+    targetPrice: numeric("target_price", { precision: 14, scale: 4, mode: "number" }),
+    createdAt,
+  },
+  (t) => [index("rfq_items_rfq_idx").on(t.rfqId, t.position)],
+).enableRLS();
+
+export const extractionStatus = pgEnum("extraction_status", ["succeeded", "failed"]);
+
+/** One row per AI extraction attempt: the audit trail for cost, latency and quality. */
+export const extractionRuns = pgTable(
+  "extraction_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    rfqId: uuid("rfq_id")
+      .notNull()
+      .references(() => rfqs.id, { onDelete: "cascade" }),
+    status: extractionStatus("status").notNull(),
+    model: text("model").notNull(),
+    modelVersion: text("model_version"),
+    promptVersion: text("prompt_version").notNull(),
+    thinking: text("thinking"),
+    latencyMs: integer("latency_ms"),
+    inputTokens: integer("input_tokens"),
+    outputTokens: integer("output_tokens"),
+    thinkingTokens: integer("thinking_tokens"),
+    attempts: integer("attempts"),
+    /** Validated model output, kept verbatim even after humans edit the RFQ. */
+    output: jsonb("output"),
+    error: text("error"),
+    createdAt,
+  },
+  (t) => [index("extraction_runs_rfq_idx").on(t.rfqId, t.createdAt.desc())],
+).enableRLS();
