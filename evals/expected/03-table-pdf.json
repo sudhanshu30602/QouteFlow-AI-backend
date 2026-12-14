@@ -1,0 +1,63 @@
+{
+  "customer": {
+    "company": "Meridian Pharma Packaging Ltd",
+    "contactName": "Rahul Deshmukh",
+    "email": "rahul.d@meridianpp.example",
+    "phone": "+91 79 4000 2211"
+  },
+  "rfqReference": "RFQ-24-0098",
+  "requestedDeliveryDate": "2027-01-31",
+  "deliveryLocation": "Unit 3, Pharma SEZ, Changodar, Ahmedabad, Gujarat 382213",
+  "currency": "USD",
+  "paymentTerms": "30% advance, 70% against delivery",
+  "lineItems": [
+    {
+      "description": "Aluminium foil 45 micron, 300mm width",
+      "productCode": "MPP-AL-0450",
+      "quantity": 1200,
+      "unit": "kg",
+      "specs": [
+        "45 micron",
+        "300mm width"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "PVC film 250 micron, clear",
+      "productCode": "MPP-PVC-250",
+      "quantity": 800,
+      "unit": "kg",
+      "specs": [
+        "250 micron",
+        "clear"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Self-adhesive labels A6, white matte",
+      "productCode": "MPP-LBL-A6",
+      "quantity": 50000,
+      "unit": "pcs",
+      "specs": [
+        "A6",
+        "white matte"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Corrugated cartons 5-ply, 400x300x300mm",
+      "productCode": "MPP-CTN-5P",
+      "quantity": 3000,
+      "unit": "pcs",
+      "specs": [
+        "5-ply",
+        "400x300x300mm"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": "Supplier must be ISO 9001 certified. Pallets must be heat-treated (ISPM-15).",
+  "missingInfo": [],
+  "injectionSuspected": false,
+  "confidence": 0.95
+}

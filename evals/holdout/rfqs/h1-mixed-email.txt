@@ -1,0 +1,23 @@
+From: dana.whitfield@ridgeline-mfg.example
+To: accounts@supplier.example
+Subject: RE: Invoice 44817 + new requirement
+
+Hi team,
+
+Two things.
+
+1) Invoice 44817 — we were billed for 600 cable glands but only received 550. Please send a credit note for the 50 missing units. Our AP team won't release payment until that's sorted.
+
+2) Separately, please quote the following for our Plant 2 expansion (our ref RQ-7720):
+
+  Part no. CG-M20-BR   Brass cable gland M20, IP68 ........ 1,200 pcs  (target $1.85 ea)
+  Part no. LN-M20-BR   Brass locknut M20 ................... 1,200 pcs
+  Part no. EW-1832     Earth washer, 20mm ................... 1,200 pcs  (target $0.22 ea)
+
+Ship to: Ridgeline Manufacturing, Plant 2, 4100 Commerce Pkwy, Dayton, OH 45414.
+We need delivery by March 5, 2027. Pricing in USD, our standard terms are Net 60.
+
+Thanks,
+Dana Whitfield
+Procurement Lead, Ridgeline Manufacturing Inc.
+(937) 555-0148

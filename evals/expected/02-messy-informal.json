@@ -1,0 +1,57 @@
+{
+  "customer": {
+    "company": "BuildRight Electricals",
+    "contactName": "Arjun",
+    "email": null,
+    "phone": "080-4112-9087"
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": null,
+  "deliveryLocation": "Site in Whitefield, Bangalore",
+  "currency": null,
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "PVC conduit pipes 20mm, 3m lengths",
+      "productCode": null,
+      "quantity": 200,
+      "unit": "pcs",
+      "specs": [
+        "20mm",
+        "3m length"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Junction boxes, 4 way, grey",
+      "productCode": null,
+      "quantity": 50,
+      "unit": "pcs",
+      "specs": [
+        "4 way",
+        "grey"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Cable ties 300mm black",
+      "productCode": null,
+      "quantity": 10,
+      "unit": "packs",
+      "specs": [
+        "300mm",
+        "black",
+        "100 per pack"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Exact delivery date?",
+    "Full delivery address?",
+    "Currency?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.8
+}

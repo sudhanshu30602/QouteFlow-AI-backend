@@ -1,0 +1,56 @@
+{
+  "customer": {
+    "company": "Alvarez Decking & Docks LLC",
+    "contactName": "Mike Alvarez",
+    "email": "mike@alvarezdecking.example",
+    "phone": null
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": null,
+  "deliveryLocation": "18 Harbor Rd, Portland, ME 04101",
+  "currency": null,
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "Carriage bolts 3/8\"-16 x 3\", hot-dip galvanized",
+      "productCode": null,
+      "quantity": 2500,
+      "unit": "pcs",
+      "specs": [
+        "3/8\"-16 x 3\"",
+        "hot-dip galvanized"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Hex nuts 3/8\"-16, HDG",
+      "productCode": null,
+      "quantity": 2500,
+      "unit": "pcs",
+      "specs": [
+        "3/8\"-16",
+        "HDG"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Fender washers 3/8\" x 1-1/2\" OD",
+      "productCode": null,
+      "quantity": null,
+      "unit": null,
+      "specs": [
+        "3/8\" x 1-1/2\" OD",
+        "probably a few thousand"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Is 04/05/2027 April 5 or May 4?",
+    "Quantity of fender washers?",
+    "Currency?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.7
+}

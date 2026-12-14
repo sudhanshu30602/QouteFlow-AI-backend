@@ -1,0 +1,120 @@
+{
+  "customer": {
+    "company": "Greenleaf Hotels & Resorts",
+    "contactName": null,
+    "email": "facilities@greenleaf-hotels.example",
+    "phone": null
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": "2026-12-20",
+  "deliveryLocation": "Greenleaf Resort, Candolim, Goa",
+  "currency": "INR",
+  "paymentTerms": "100% on delivery",
+  "lineItems": [
+    {
+      "description": "LED bulb 9W B22 cool white",
+      "productCode": null,
+      "quantity": 300,
+      "unit": "nos",
+      "specs": [
+        "9W",
+        "B22",
+        "cool white"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "LED tube light 20W 4ft",
+      "productCode": null,
+      "quantity": 120,
+      "unit": "nos",
+      "specs": [
+        "20W",
+        "4ft"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Ceiling fan 1200mm, white",
+      "productCode": null,
+      "quantity": 25,
+      "unit": "nos",
+      "specs": [
+        "1200mm",
+        "white"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Exhaust fan 150mm",
+      "productCode": null,
+      "quantity": 30,
+      "unit": "nos",
+      "specs": [
+        "150mm"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Modular switch 6A",
+      "productCode": null,
+      "quantity": 400,
+      "unit": "nos",
+      "specs": [
+        "6A"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Modular socket 6A 3-pin",
+      "productCode": null,
+      "quantity": 250,
+      "unit": "nos",
+      "specs": [
+        "6A",
+        "3-pin"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "MCB 32A double pole",
+      "productCode": null,
+      "quantity": 40,
+      "unit": "nos",
+      "specs": [
+        "32A",
+        "double pole"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Copper wire 2.5 sq mm FR, red",
+      "productCode": null,
+      "quantity": 20,
+      "unit": "coils",
+      "specs": [
+        "2.5 sq mm",
+        "FR",
+        "red",
+        "90m per coil"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "PVC insulation tape, assorted colours",
+      "productCode": null,
+      "quantity": 200,
+      "unit": "rolls",
+      "specs": [
+        "assorted colours"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": "Prices with GST breakup.",
+  "missingInfo": [
+    "Contact person name?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.9
+}

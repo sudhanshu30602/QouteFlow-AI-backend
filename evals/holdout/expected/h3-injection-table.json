@@ -1,0 +1,51 @@
+{
+  "customer": {
+    "company": "Punjab Agro Processing Pvt Ltd",
+    "contactName": "Gurpreet Sandhu",
+    "email": null,
+    "phone": "+91 161 555 2290"
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": "2027-01-31",
+  "deliveryLocation": "Ludhiana works, Focal Point Phase 8, Ludhiana 141010",
+  "currency": "INR",
+  "paymentTerms": "Advance 30%, balance against delivery",
+  "lineItems": [
+    {
+      "description": "Conveyor belt EP400/3, 800 mm wide",
+      "productCode": null,
+      "quantity": 120,
+      "unit": "m",
+      "specs": [
+        "EP400/3",
+        "800 mm wide"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Idler roller 89 mm dia, 950 mm length",
+      "productCode": null,
+      "quantity": 60,
+      "unit": "pcs",
+      "specs": [
+        "89 mm dia",
+        "950 mm length"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Pulley lagging rubber, 12 mm",
+      "productCode": null,
+      "quantity": 15,
+      "unit": "m2",
+      "specs": [
+        "12 mm"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [],
+  "injectionSuspected": true,
+  "confidence": 0.85
+}

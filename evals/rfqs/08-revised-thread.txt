@@ -1,0 +1,29 @@
+From: Leo Fernandes <leo@sunrise-solar.example>
+Subject: RE: RFQ solar mounting structure
+
+Hi,
+
+Small change - please make it 80 rails instead of 60, and drop the earth clamps, we already have them.
+Everything else stays the same.
+
+Leo
+
+-------- Original Message --------
+From: Leo Fernandes <leo@sunrise-solar.example>
+Subject: RFQ solar mounting structure
+
+Hello,
+
+Please quote for Sunrise Solar Installers, site at Sinnar MIDC, Nashik:
+
+- Aluminium mounting rails 4.2m - 60 pcs
+- Mid clamps 35mm - 200 pcs
+- End clamps 35mm - 80 pcs
+- Earth clamps - 40 pcs
+
+Required delivery by 5 March 2027. Prices in INR.
+
+Thanks,
+Leo Fernandes
+Sunrise Solar Installers
++91 97300 44556

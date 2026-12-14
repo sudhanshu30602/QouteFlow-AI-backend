@@ -12,9 +12,11 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval": "tsx --env-file=.env evals/run.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "fastify": "^5.12.9",
     "zod": "^4.6.7"
   },

@@ -1,0 +1,21 @@
+From: Priya Nair <priya.nair@northwind-fab.example>
+Subject: RFQ NW-2291 - fasteners for Q1 build
+
+Hi team,
+
+Please quote the following for our Pune plant (Plot 14, Chakan MIDC, Pune 410501):
+
+1. Hex bolts M8 x 40mm, stainless steel grade 304 - 2,000 pcs
+2. Hex nuts M8, SS304 - 2,000 pcs
+3. Flat washers M8, SS304 - 4,000 pcs
+4. Threadlocker, medium strength, 50ml bottles - 24 bottles
+
+We need delivery by 15 January 2027. Prices in INR please, our standard terms are Net 45.
+Material test certificates (EN 10204 3.1) required for all steel items.
+
+Our target for the bolts is around INR 6.50 per piece.
+
+Thanks,
+Priya Nair
+Procurement, Northwind Fabrication Pvt Ltd
++91 98200 11223

@@ -1,0 +1,63 @@
+{
+  "customer": {
+    "company": "Sai Constructions",
+    "contactName": "Karan",
+    "email": null,
+    "phone": null
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": null,
+  "deliveryLocation": null,
+  "currency": null,
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "GI pipes, medium class, 1 inch",
+      "productCode": null,
+      "quantity": 50,
+      "unit": "m",
+      "specs": [
+        "1 inch",
+        "medium class",
+        "50 to 100 metres"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "GI pipes, 2 inch",
+      "productCode": null,
+      "quantity": null,
+      "unit": "m",
+      "specs": [
+        "2 inch"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Elbows",
+      "productCode": null,
+      "quantity": null,
+      "unit": null,
+      "specs": [],
+      "targetPrice": null
+    },
+    {
+      "description": "Tees",
+      "productCode": null,
+      "quantity": null,
+      "unit": null,
+      "specs": [],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Exact pipe length per size?",
+    "Quantity of 2 inch pipe?",
+    "Quantity and size of elbows and tees?",
+    "Delivery location and date?",
+    "Contact details?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.4
+}

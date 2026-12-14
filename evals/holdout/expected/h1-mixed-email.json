@@ -1,0 +1,52 @@
+{
+  "customer": {
+    "company": "Ridgeline Manufacturing Inc.",
+    "contactName": "Dana Whitfield",
+    "email": "dana.whitfield@ridgeline-mfg.example",
+    "phone": "(937) 555-0148"
+  },
+  "rfqReference": "RQ-7720",
+  "requestedDeliveryDate": "2027-03-05",
+  "deliveryLocation": "Ridgeline Manufacturing, Plant 2, 4100 Commerce Pkwy, Dayton, OH 45414",
+  "currency": "USD",
+  "paymentTerms": "Net 60",
+  "lineItems": [
+    {
+      "description": "Brass cable gland M20, IP68",
+      "productCode": "CG-M20-BR",
+      "quantity": 1200,
+      "unit": "pcs",
+      "specs": [
+        "brass",
+        "M20",
+        "IP68"
+      ],
+      "targetPrice": 1.85
+    },
+    {
+      "description": "Brass locknut M20",
+      "productCode": "LN-M20-BR",
+      "quantity": 1200,
+      "unit": "pcs",
+      "specs": [
+        "brass",
+        "M20"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Earth washer, 20mm",
+      "productCode": "EW-1832",
+      "quantity": 1200,
+      "unit": "pcs",
+      "specs": [
+        "20mm"
+      ],
+      "targetPrice": 0.22
+    }
+  ],
+  "notes": null,
+  "missingInfo": [],
+  "injectionSuspected": false,
+  "confidence": 0.95
+}
