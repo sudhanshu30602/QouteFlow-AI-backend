@@ -1,0 +1,38 @@
+import { z } from "zod";
+
+/**
+ * Environment is validated once at startup so misconfiguration fails fast
+ * with a clear message instead of at the first request.
+ */
+const EnvSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  HOST: z.string().default("127.0.0.1"),
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+  CORS_ORIGINS: z
+    .string()
+    .default("http://localhost:3000")
+    .transform((s) =>
+      s
+        .split(",")
+        .map((o) => o.trim())
+        .filter(Boolean),
+    ),
+  DATABASE_URL: z.url(),
+  GEMINI_API_KEY: z.string().min(1),
+});
+
+export type Env = z.infer<typeof EnvSchema>;
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  // Tolerate stray whitespace/backticks around values pasted into .env.
+  const cleaned = Object.fromEntries(
+    Object.entries(source).map(([k, v]) => [k.trim(), v?.trim().replace(/^`|`$/g, "")]),
+  );
+  const parsed = EnvSchema.safeParse(cleaned);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`);
+    throw new Error(`Invalid environment:\n${issues.join("\n")}`);
+  }
+  return parsed.data;
+}
