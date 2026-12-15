@@ -1,4 +1,5 @@
 import { buildApp } from "./app.js";
+import { createTokenVerifier } from "./auth/verify.js";
 import { createDb } from "./db/client.js";
 import { loadEnv } from "./env.js";
 import { DEFAULT_MODEL, DEFAULT_THINKING, PROMPT_VERSION, extractRFQ } from "./extraction/extract.js";
@@ -15,6 +16,7 @@ const extractor: Extractor = {
 const app = await buildApp({
   db,
   extractor,
+  verifyToken: createTokenVerifier(env.SUPABASE_URL),
   logger: { level: env.LOG_LEVEL },
   corsOrigins: env.CORS_ORIGINS,
 });

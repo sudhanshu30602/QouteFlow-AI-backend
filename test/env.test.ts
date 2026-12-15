@@ -4,6 +4,7 @@ import { loadEnv } from "../src/env.js";
 const valid = {
   DATABASE_URL: "postgresql://u:p@localhost:5432/db",
   GEMINI_API_KEY: "test-key",
+  SUPABASE_URL: "https://project.supabase.co",
 };
 
 describe("loadEnv", () => {

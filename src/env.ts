@@ -19,6 +19,8 @@ const EnvSchema = z.object({
         .filter(Boolean),
     ),
   DATABASE_URL: z.url(),
+  /** Project URL, used to verify access tokens. Not a secret. */
+  SUPABASE_URL: z.url({ protocol: /^https?$/ }),
   GEMINI_API_KEY: z.string().min(1),
 });
 

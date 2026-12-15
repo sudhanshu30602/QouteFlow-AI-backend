@@ -11,7 +11,7 @@
 | B4 | RFQ API: extract / list / get, error envelope, CORS | ✅ Done | `src/routes/rfqs.ts`, `src/rfqs/` |
 | B5 | OpenAPI (`/docs`) + 18 API tests on PGlite | ✅ Done | `test/` |
 | B5.1 | Gemini call timeout + recovery of RFQs stuck in `extracting` | ✅ Done | `src/extraction/extract.ts`, `failStaleExtractions` in `src/rfqs/service.ts`, 4 new tests |
-| B6 | Auth: Supabase JWT → organization membership, replace demo org | ⬜ Next (needs approval) | — |
+| B6 | Auth: Supabase JWT → organization membership, replaces demo org | ✅ Done · real sign-in not yet tested (needs a user) | `src/auth/`, `src/organizations/`, migration `0002`, branch `feat/auth` |
 
 **Branch:** `feat/rfq-api` (B2–B5) → PR to `main`.
 
@@ -21,8 +21,10 @@
 - **RLS on, no policies**: Supabase REST must never expose RFQs; backend connects as owner and scopes by organization.
 - Extraction is synchronous (~2 s) for now; move to a job queue when PDFs/OCR arrive.
 - **Extraction timeouts** (2026-12-15): 20 s per Gemini call, 60 s total including retries. The SDK has no client timeout by default, and 1 of the first 3 live extractions hung for over 90 s. RFQs left `extracting` for 5+ minutes are marked `extraction_failed` at startup and every minute. Evals use longer limits because they also measure slow models.
+- **Auth** (2026-12-15): tokens verified locally with Supabase's public keys (ES256), no shared secret. Organization comes from `memberships`, never from the client. One organization per user and roles `owner`/`member` until F03.
 
 ## Known issues
-- 2026-12-14: `DATABASE_URL` pointed at an **older, unrelated Supabase project**; migrations 0000–0001 were applied there (4 empty tables, 2 enums, `drizzle` schema, 1 demo-org row; nothing existing touched). 2026-12-15: `DATABASE_URL` corrected and connection verified and migrations applied to the QuoteFlow DB. Still awaiting Boss: OK to remove those objects from the old project. `db:migrate` now refuses databases with foreign tables.
+- 2026-12-14: `DATABASE_URL` pointed at an **older, unrelated Supabase project**; migrations 0000–0001 were applied there (4 empty tables, 2 enums, `drizzle` schema, 1 demo-org row; nothing existing touched). 2026-12-15: `DATABASE_URL` corrected and connection verified and migrations applied to the QuoteFlow DB. Cleanup SQL written for Boss to run in the old project. `db:migrate` now refuses databases with foreign tables.
 - `drizzle-kit` pulls an old `esbuild` (4 moderate dev-only advisories); not shipped in production.
-- No auth yet → do not deploy publicly before B6.
+- A real Supabase sign-in has not been tested against the API yet (no user exists for it). Covered so far: signed test tokens, and forged/missing tokens on the live server.
+- The demo organization and its 7 test RFQs remain in the DB; no user belongs to it.

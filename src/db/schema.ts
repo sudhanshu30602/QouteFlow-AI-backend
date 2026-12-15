@@ -35,6 +35,24 @@ export const organizations = pgTable("organizations", {
   createdAt,
 }).enableRLS();
 
+/** The full role list from the product spec arrives with role management (F03). */
+export const memberRole = pgEnum("member_role", ["owner", "member"]);
+
+/** Links a Supabase Auth user to their organization. One organization per user for now. */
+export const memberships = pgTable(
+  "memberships",
+  {
+    /** auth.users.id. No foreign key: the auth schema belongs to Supabase. */
+    userId: uuid("user_id").primaryKey(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    role: memberRole("role").notNull(),
+    createdAt,
+  },
+  (t) => [index("memberships_org_idx").on(t.organizationId)],
+).enableRLS();
+
 export const rfqStatus = pgEnum("rfq_status", [
   "extracting", // created, AI extraction in progress
   "extracted", // AI output stored, awaiting human review
