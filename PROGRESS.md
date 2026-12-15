@@ -7,9 +7,10 @@
 |---|------|--------|--------|
 | B1 | Scaffold: Fastify 5 + TS + Node 22, env validation, /health, Vitest, ESLint | ✅ Done | `main` |
 | B2 | Move extraction engine + evals from frontend | ✅ Done | `src/extraction`, `evals/` — dev set re-run 99.5% (parity) |
-| B3 | Drizzle schema + migrations, RLS on all tables, wrong-DB guard | ✅ Code done · ⛔ **not applied to QuoteFlow DB** | `src/db`, `drizzle/` |
+| B3 | Drizzle schema + migrations, RLS on all tables, wrong-DB guard | ✅ Done — applied to QuoteFlow DB 2026-12-15 | `src/db`, `drizzle/` |
 | B4 | RFQ API: extract / list / get, error envelope, CORS | ✅ Done | `src/routes/rfqs.ts`, `src/rfqs/` |
 | B5 | OpenAPI (`/docs`) + 18 API tests on PGlite | ✅ Done | `test/` |
+| B5.1 | Gemini call timeout + recovery of RFQs stuck in `extracting` | ✅ Done | `src/extraction/extract.ts`, `failStaleExtractions` in `src/rfqs/service.ts`, 4 new tests |
 | B6 | Auth: Supabase JWT → organization membership, replace demo org | ⬜ Next (needs approval) | — |
 
 **Branch:** `feat/rfq-api` (B2–B5) → PR to `main`.
@@ -19,8 +20,9 @@
 - Gemini SDK v3 pinned to `apiVersion: "v1beta"` (v1 lacks `-latest` aliases; evals were measured on v1beta).
 - **RLS on, no policies**: Supabase REST must never expose RFQs; backend connects as owner and scopes by organization.
 - Extraction is synchronous (~2 s) for now; move to a job queue when PDFs/OCR arrive.
+- **Extraction timeouts** (2026-12-15): 20 s per Gemini call, 60 s total including retries. The SDK has no client timeout by default, and 1 of the first 3 live extractions hung for over 90 s. RFQs left `extracting` for 5+ minutes are marked `extraction_failed` at startup and every minute. Evals use longer limits because they also measure slow models.
 
 ## Known issues
-- ⛔ 2026-12-14: `DATABASE_URL` pointed at an **older, unrelated Supabase project**; migrations 0000–0001 were applied there (4 empty tables, 2 enums, `drizzle` schema, 1 demo-org row; nothing existing touched). Awaiting Boss: correct connection string + OK to remove those objects. `db:migrate` now refuses databases with foreign tables.
+- 2026-12-14: `DATABASE_URL` pointed at an **older, unrelated Supabase project**; migrations 0000–0001 were applied there (4 empty tables, 2 enums, `drizzle` schema, 1 demo-org row; nothing existing touched). 2026-12-15: `DATABASE_URL` corrected and connection verified and migrations applied to the QuoteFlow DB. Still awaiting Boss: OK to remove those objects from the old project. `db:migrate` now refuses databases with foreign tables.
 - `drizzle-kit` pulls an old `esbuild` (4 moderate dev-only advisories); not shipped in production.
 - No auth yet → do not deploy publicly before B6.

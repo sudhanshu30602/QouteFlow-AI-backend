@@ -27,6 +27,8 @@ npm run dev        # http://127.0.0.1:4000/docs
 `src/extraction/` turns raw RFQ text into a validated `RFQ` object (Gemini structured output + zod).
 Defaults come from evals: `gemini-flash-lite-latest`, thinking `low`, prompt `v2` → **99.5%** field accuracy on the dev set, **98.8%** on the holdout set, ~2.5 s median latency. Full history: `evals/results/`.
 
+Each Gemini call times out after 20 s and is retried, within 60 s per extraction. RFQs left `extracting` by a crash are marked `extraction_failed` automatically.
+
 ## API
 Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 

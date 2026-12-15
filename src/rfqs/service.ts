@@ -139,6 +139,48 @@ export async function extractAndStore(
   return getRfq(db, organizationId, rfqId);
 }
 
+/**
+ * Well above the extractor's total time budget, so an extraction that is still
+ * running (here or on another instance) is never marked as failed.
+ */
+export const STALE_EXTRACTION_MS = 5 * 60_000;
+
+/**
+ * RFQs stay "extracting" forever if the server dies mid-extraction. Marks old
+ * ones extraction_failed, with a failed run for the audit trail. Returns their ids.
+ */
+export async function failStaleExtractions(
+  db: Db,
+  info: Extractor["info"],
+  staleMs = STALE_EXTRACTION_MS,
+): Promise<string[]> {
+  return db.transaction(async (tx) => {
+    const stale = await tx
+      .update(rfqs)
+      .set({ status: "extraction_failed" })
+      .where(
+        and(
+          eq(rfqs.status, "extracting"),
+          sql`${rfqs.createdAt} < now() - make_interval(secs => ${staleMs / 1000})`,
+        ),
+      )
+      .returning({ id: rfqs.id });
+    if (stale.length) {
+      await tx.insert(extractionRuns).values(
+        stale.map(({ id }) => ({
+          rfqId: id,
+          status: "failed" as const,
+          model: info.model,
+          promptVersion: info.promptVersion,
+          thinking: info.thinking,
+          error: "Extraction was interrupted and never finished",
+        })),
+      );
+    }
+    return stale.map((r) => r.id);
+  });
+}
+
 export async function getRfq(db: Db, organizationId: string, id: string): Promise<RfqDetailDto> {
   const [rfq] = await db
     .select()

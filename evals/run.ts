@@ -323,6 +323,9 @@ async function main() {
         thinking,
         promptVersion,
         apiRetries: 5, // free tier returns 503 "high demand" spikes
+        // Evals also measure slow models (Flash has taken 99 s), so don't cut them off.
+        callTimeoutMs: 180_000,
+        totalTimeoutMs: Infinity,
       });
       modelVersion = meta.modelVersion ?? modelVersion;
       const score = scoreCase(c.expected, data);

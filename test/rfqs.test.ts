@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
+import { DEMO_ORG_ID } from "../src/db/client.js";
 import { organizations, rfqs } from "../src/db/schema.js";
-import { sanitizeForStorage } from "../src/rfqs/service.js";
+import { failStaleExtractions, sanitizeForStorage } from "../src/rfqs/service.js";
 import { createTestApp, ExtractionError, fakeExtractor, sampleRfq } from "./helpers/app.js";
 
 type TestApp = Awaited<ReturnType<typeof createTestApp>>;
@@ -77,6 +78,35 @@ describe("POST /v1/rfqs/extract", () => {
     expect(body.requestedDeliveryDate).toBeNull();
     expect(body.currency).toBeNull();
     expect(body.missingInfo.join(" ")).toMatch(/delivery date.*currency/);
+  });
+});
+
+describe("failStaleExtractions", () => {
+  it("fails only old RFQs still extracting, and records why", async () => {
+    const extractor = fakeExtractor();
+    t = await createTestApp(extractor);
+    const old = new Date(Date.now() - 10 * 60_000);
+    const base = { organizationId: DEMO_ORG_ID, sourceText: "rfq" };
+    const rows = await t.db
+      .insert(rfqs)
+      .values([
+        { ...base, status: "extracting", createdAt: old },
+        { ...base, status: "extracting" }, // still running
+        { ...base, status: "extracted", createdAt: old },
+      ])
+      .returning();
+    const [stuck, running, done] = rows.map((r) => r.id);
+
+    expect(await failStaleExtractions(t.db, extractor.info)).toEqual([stuck]);
+    expect(await failStaleExtractions(t.db, extractor.info)).toEqual([]); // idempotent
+
+    const get = async (id: string) => (await t!.app.inject({ method: "GET", url: `/v1/rfqs/${id}` })).json();
+    expect(await get(stuck!)).toMatchObject({
+      status: "extraction_failed",
+      latestExtraction: { status: "failed", error: expect.stringContaining("interrupted") },
+    });
+    expect((await get(running!)).status).toBe("extracting");
+    expect((await get(done!)).status).toBe("extracted");
   });
 });
 

@@ -15,6 +15,14 @@ import { RFQJsonSchema, RFQSchema, type RFQ } from "./schema.js";
 export const DEFAULT_MODEL =
   process.env.GEMINI_MODEL ?? "gemini-flash-lite-latest";
 
+/**
+ * The Gemini SDK has no client-side timeout by default, so a stalled call would
+ * block for minutes. Normal calls take ~2-5 s on the default model.
+ */
+export const DEFAULT_CALL_TIMEOUT_MS = 20_000;
+/** Budget for one extraction, including every retry and backoff. */
+export const DEFAULT_TOTAL_TIMEOUT_MS = 60_000;
+
 const PROMPT_HEADER = `You are an RFQ (Request for Quotation) extraction engine for a B2B sales team.
 
 Your job: read ONE customer RFQ document and return its contents as JSON matching the provided schema.`;
@@ -139,8 +147,12 @@ export interface ExtractOptions {
   thinking?: ThinkingSetting;
   /** Extra attempts when the model output fails schema validation. */
   validationRetries?: number;
-  /** Extra attempts on rate limit (429) / overload (5xx). */
+  /** Extra attempts on rate limit (429) / overload (5xx) / call timeout. */
   apiRetries?: number;
+  /** Limit for a single Gemini call. Raise it for slower models. */
+  callTimeoutMs?: number;
+  /** Limit for the whole extraction, including retries. */
+  totalTimeoutMs?: number;
 }
 
 let client: GoogleGenAI | null = null;
@@ -167,6 +179,8 @@ export async function extractRFQ(
   const model = opts.model ?? DEFAULT_MODEL;
   const validationRetries = opts.validationRetries ?? 1;
   const apiRetries = opts.apiRetries ?? 3;
+  const callTimeoutMs = opts.callTimeoutMs ?? DEFAULT_CALL_TIMEOUT_MS;
+  const totalTimeoutMs = opts.totalTimeoutMs ?? DEFAULT_TOTAL_TIMEOUT_MS;
   const thinking = opts.thinking ?? DEFAULT_THINKING;
   const promptVersion = opts.promptVersion ?? PROMPT_VERSION;
   if (!(promptVersion in PROMPTS)) {
@@ -194,21 +208,28 @@ export async function extractRFQ(
   let feedback: string | null = null;
   let lastRaw: string | undefined;
   const started = Date.now();
+  const remainingMs = () => totalTimeoutMs - (Date.now() - started);
 
   for (let v = 0; v <= validationRetries; v++) {
     const contents = feedback
       ? `${userMessage}\n\nYour previous output was invalid: ${feedback}\nReturn corrected JSON only.`
       : userMessage;
 
-    // API call with backoff on rate-limit / overload.
+    // API call with backoff on rate-limit / overload / timeout.
     let response;
     for (let a = 0; ; a++) {
+      const timeoutMs = Math.min(callTimeoutMs, remainingMs());
+      if (timeoutMs <= 0) {
+        throw new ExtractionError(`Extraction timed out after ${totalTimeoutMs} ms`, undefined, lastRaw);
+      }
+      const signal = AbortSignal.timeout(timeoutMs);
       meta.attempts++;
       try {
         response = await getClient().models.generateContent({
           model,
           contents,
           config: {
+            abortSignal: signal,
             systemInstruction: PROMPTS[promptVersion],
             temperature: 0,
             responseMimeType: "application/json",
@@ -220,12 +241,19 @@ export async function extractRFQ(
         });
         break;
       } catch (err) {
-        if (a < apiRetries && isRetryable(err)) {
-          await sleep(2 ** a * 2000); // 2s, 4s, 8s
+        const timedOut = signal.aborted;
+        const backoffMs = 2 ** a * 2000; // 2s, 4s, 8s
+        if (a < apiRetries && (timedOut || isRetryable(err)) && backoffMs < remainingMs()) {
+          await sleep(backoffMs);
           continue;
         }
+        const reason = timedOut
+          ? `no response within ${timeoutMs} ms`
+          : err instanceof Error
+            ? err.message
+            : String(err);
         throw new ExtractionError(
-          `Gemini API call failed: ${err instanceof Error ? err.message : String(err)}`,
+          `Gemini API call failed after ${meta.attempts} attempt(s): ${reason}`,
           err,
         );
       }
