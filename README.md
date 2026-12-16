@@ -2,20 +2,45 @@
 
 API for QuoteFlow AI (B2B RFQ → quote workflow). Owns business rules, persistence and all AI calls; the Next.js frontend ([QouteFlow-AI](https://github.com/sudhanshu30602/QouteFlow-AI)) never sees provider keys.
 
-**Stack:** Node 22 · TypeScript · Fastify 5 · zod · Supabase Postgres · Google Gemini · Vitest
+**Stack:** Node 22 · TypeScript · Fastify 5 · zod · Drizzle ORM · Supabase Postgres · Google Gemini · Vitest + PGlite
 
 ## Setup
 ```bash
 nvm use            # Node 22
 npm install
 cp .env.example .env   # fill in DATABASE_URL and GEMINI_API_KEY
-npm run dev        # http://127.0.0.1:4000/health
+npm run db:migrate # create tables (refuses a database with foreign tables)
+npm run dev        # http://127.0.0.1:4000/docs
 ```
 
 ## Scripts
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server with reload |
-| `npm test` | Unit + API tests |
+| `npm test` | Unit + API tests (in-memory Postgres via PGlite, fake AI; no network) |
+| `npm run db:generate` / `npm run db:migrate` | Create / apply migrations from `src/db/schema.ts` |
+| `npm run eval` | Extraction accuracy evals (see `evals/README.md`; `-- --set holdout`, `-- --self-test`) |
 | `npm run typecheck` / `npm run lint` | Static checks |
 | `npm run build` && `npm start` | Production build and run |
+
+## AI extraction
+`src/extraction/` turns raw RFQ text into a validated `RFQ` object (Gemini structured output + zod).
+Defaults come from evals: `gemini-flash-lite-latest`, thinking `low`, prompt `v2` → **99.5%** field accuracy on the dev set, **98.8%** on the holdout set, ~2.5 s median latency. Full history: `evals/results/`.
+
+Each Gemini call times out after 20 s and is retried, within 60 s per extraction. RFQs left `extracting` by a crash are marked `extraction_failed` automatically.
+
+## API
+Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
+
+| Method | Path | What it does |
+|---|---|---|
+| POST | `/v1/rfqs/extract` | Save RFQ text, run AI extraction, return structured RFQ (201). On AI failure: 502 with `rfqId`, RFQ kept as `extraction_failed` |
+| GET | `/v1/rfqs` | List RFQs, newest first (`limit`, `cursor`) |
+| GET | `/v1/rfqs/:id` | RFQ with line items and latest extraction run (model, prompt, latency, tokens) |
+
+Errors: `{ "error": { "code": "VALIDATION_ERROR" \| "NOT_FOUND" \| "EXTRACTION_FAILED" \| ..., "message": "..." } }`
+
+> ⚠️ **No authentication yet.** All requests act for a seeded demo organization. Do not deploy publicly until auth (B6) lands.
+
+## Data model
+`organizations` → `rfqs` → `rfq_items`, plus `extraction_runs` (audit trail of every AI call). Row Level Security is enabled on all tables with no policies, so Supabase's public REST API cannot read them; the backend enforces tenant scoping itself.

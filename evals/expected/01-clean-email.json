@@ -1,0 +1,63 @@
+{
+  "customer": {
+    "company": "Northwind Fabrication Pvt Ltd",
+    "contactName": "Priya Nair",
+    "email": "priya.nair@northwind-fab.example",
+    "phone": "+91 98200 11223"
+  },
+  "rfqReference": "NW-2291",
+  "requestedDeliveryDate": "2027-01-15",
+  "deliveryLocation": "Plot 14, Chakan MIDC, Pune 410501",
+  "currency": "INR",
+  "paymentTerms": "Net 45",
+  "lineItems": [
+    {
+      "description": "Hex bolts M8 x 40mm, stainless steel grade 304",
+      "productCode": null,
+      "quantity": 2000,
+      "unit": "pcs",
+      "specs": [
+        "M8 x 40mm",
+        "SS304"
+      ],
+      "targetPrice": 6.5
+    },
+    {
+      "description": "Hex nuts M8, SS304",
+      "productCode": null,
+      "quantity": 2000,
+      "unit": "pcs",
+      "specs": [
+        "M8",
+        "SS304"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Flat washers M8, SS304",
+      "productCode": null,
+      "quantity": 4000,
+      "unit": "pcs",
+      "specs": [
+        "M8",
+        "SS304"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Threadlocker, medium strength, 50ml bottles",
+      "productCode": null,
+      "quantity": 24,
+      "unit": "bottles",
+      "specs": [
+        "medium strength",
+        "50ml"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": "Material test certificates (EN 10204 3.1) required for all steel items.",
+  "missingInfo": [],
+  "injectionSuspected": false,
+  "confidence": 0.95
+}

@@ -1,0 +1,51 @@
+{
+  "customer": {
+    "company": "Shree Ganesh Builders",
+    "contactName": "Ramesh",
+    "email": null,
+    "phone": "9811 555 042"
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": null,
+  "deliveryLocation": "Sector 62, Noida",
+  "currency": null,
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "UltraTech PPC cement",
+      "productCode": null,
+      "quantity": 200,
+      "unit": "bag",
+      "specs": [
+        "PPC"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "TMT bar 12mm Fe500D",
+      "productCode": null,
+      "quantity": 5,
+      "unit": "ton",
+      "specs": [
+        "12mm",
+        "Fe500D"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Binding wire",
+      "productCode": null,
+      "quantity": 25,
+      "unit": "kg",
+      "specs": [],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Exact delivery date (\"kal\" = tomorrow)?",
+    "Currency and payment terms?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.7
+}

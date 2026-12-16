@@ -1,0 +1,18 @@
+PURCHASE REQUISITION / REQUEST FOR QUOTATION
+Ref: RFQ-24-0098                                  Date: 02-Dec-2026
+Buyer: Meridian Pharma Packaging Ltd
+Attn: Rahul Deshmukh (rahul.d@meridianpp.example) | Tel: +91 79 4000 2211
+Ship to: Unit 3, Pharma SEZ, Changodar, Ahmedabad, Gujarat 382213
+Required by: 31-Jan-2027
+Currency: USD          Payment terms: 30% advance, 70% against delivery
+
+| #  | Item Code    | Description                               | Qty    | UoM |
+|----|--------------|-------------------------------------------|--------|-----|
+| 1  | MPP-AL-0450  | Aluminium foil 45 micron, 300mm width     | 1,200  | kg  |
+| 2  | MPP-PVC-250  | PVC film 250 micron, clear                | 800    | kg  |
+| 3  | MPP-LBL-A6   | Self-adhesive labels A6, white matte      | 50,000 | pcs |
+| 4  | MPP-CTN-5P   | Corrugated cartons 5-ply, 400x300x300mm   | 3,000  | pcs |
+
+Notes:
+- Supplier must be ISO 9001 certified.
+- Pallets must be heat-treated (ISPM-15).

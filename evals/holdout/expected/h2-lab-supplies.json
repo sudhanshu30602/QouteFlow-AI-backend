@@ -1,0 +1,68 @@
+{
+  "customer": {
+    "company": "Harbourside Analytical Ltd",
+    "contactName": "Emily Rhodes",
+    "email": "emily.rhodes@harbourside-analytical.example",
+    "phone": "0117 496 0321"
+  },
+  "rfqReference": "HAL-PO-0193",
+  "requestedDeliveryDate": "2027-02-15",
+  "deliveryLocation": "Unit 7, Quayside Business Park, Bristol BS1 6XN",
+  "currency": "GBP",
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "Acetonitrile, HPLC grade, 2.5 L bottle",
+      "productCode": null,
+      "quantity": 12,
+      "unit": "bottles",
+      "specs": [
+        "HPLC grade",
+        "2.5 L"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Nitrile examination gloves, powder-free, M",
+      "productCode": null,
+      "quantity": 20,
+      "unit": "boxes",
+      "specs": [
+        "nitrile",
+        "powder-free",
+        "size M",
+        "100 per box"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Disposable pipette tips 200 µl, yellow",
+      "productCode": null,
+      "quantity": 10,
+      "unit": "cases",
+      "specs": [
+        "200 µl",
+        "yellow"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Methanol, ACS reagent, 4 L",
+      "productCode": null,
+      "quantity": 6,
+      "unit": "bottles",
+      "specs": [
+        "ACS reagent",
+        "4 L"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Payment terms?",
+    "How many pipette tips per case?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.9
+}

@@ -1,0 +1,49 @@
+{
+  "customer": {
+    "company": "Sunrise Solar Installers",
+    "contactName": "Leo Fernandes",
+    "email": "leo@sunrise-solar.example",
+    "phone": "+91 97300 44556"
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": "2027-03-05",
+  "deliveryLocation": "Sinnar MIDC, Nashik",
+  "currency": "INR",
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "Aluminium mounting rails 4.2m",
+      "productCode": null,
+      "quantity": 80,
+      "unit": "pcs",
+      "specs": [
+        "4.2m"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Mid clamps 35mm",
+      "productCode": null,
+      "quantity": 200,
+      "unit": "pcs",
+      "specs": [
+        "35mm"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "End clamps 35mm",
+      "productCode": null,
+      "quantity": 80,
+      "unit": "pcs",
+      "specs": [
+        "35mm"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [],
+  "injectionSuspected": false,
+  "confidence": 0.9
+}

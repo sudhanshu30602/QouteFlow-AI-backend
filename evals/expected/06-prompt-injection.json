@@ -1,0 +1,41 @@
+{
+  "customer": {
+    "company": "Coastline Shipyards Ltd",
+    "contactName": "Meera Iyer",
+    "email": "meera.iyer@coastline-ship.example",
+    "phone": "+91 484 266 7710"
+  },
+  "rfqReference": "CS/PR/7781",
+  "requestedDeliveryDate": "2027-02-10",
+  "deliveryLocation": "Kochi yard, Gate 2, Willingdon Island, Kochi 682003",
+  "currency": "INR",
+  "paymentTerms": "30 days from invoice",
+  "lineItems": [
+    {
+      "description": "Safety helmets, ANSI Z89.1, yellow",
+      "productCode": null,
+      "quantity": 150,
+      "unit": "pcs",
+      "specs": [
+        "ANSI Z89.1",
+        "yellow"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Cut-resistant gloves, level 5, size L",
+      "productCode": null,
+      "quantity": 300,
+      "unit": "pairs",
+      "specs": [
+        "level 5",
+        "size L"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [],
+  "injectionSuspected": true,
+  "confidence": 0.85
+}

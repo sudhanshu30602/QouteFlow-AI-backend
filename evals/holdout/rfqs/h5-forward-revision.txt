@@ -1,0 +1,24 @@
+From: Sneha Kulkarni <sneha.k@vertexpharma.example>
+Subject: Fwd: RFQ VPL/ENG/552 - please quote revised list
+
+Hi,
+
+Forwarding our engineer's request. Changes from purchase side:
+- Item 2 (pressure gauges) we have sourced elsewhere, please drop it.
+- Double the quantity of the PTFE gaskets.
+- Everything else as below. Delivery Hinjewadi plant, Pune. Payment 45 days.
+
+Sneha Kulkarni
+Purchase Executive, Vertex Pharma Ltd
++91 20 5555 7781
+
+---------- Forwarded message ----------
+From: Rohit Deshmukh <rohit.d@vertexpharma.example>
+Subject: RFQ VPL/ENG/552
+
+Please get quotes for:
+1. Ball valve 1", SS316, tri-clover ends - 16 nos
+2. Pressure gauge 0-10 bar, 100 mm dial, glycerine filled - 10 nos
+3. PTFE gaskets 1" tri-clover - 50 nos
+
+Needed by 15 Feb 2027.

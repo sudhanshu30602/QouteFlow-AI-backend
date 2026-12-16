@@ -1,0 +1,46 @@
+{
+  "customer": {
+    "company": "Rheinmetallbau GmbH",
+    "contactName": "Hans Becker",
+    "email": "h.becker@rheinmetallbau.example",
+    "phone": "+49 203 555 0192"
+  },
+  "rfqReference": "ANF-2026-3318",
+  "requestedDeliveryDate": null,
+  "deliveryLocation": "DAP Duisburg",
+  "currency": "EUR",
+  "paymentTerms": "60 days net",
+  "lineItems": [
+    {
+      "description": "Stainless steel round bar 1.4404, diameter 20 mm, h9 tolerance",
+      "productCode": null,
+      "quantity": 500,
+      "unit": "m",
+      "specs": [
+        "1.4404",
+        "20 mm",
+        "h9"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Flanges DN 50 PN 16, EN 1092-1 type 11, material 1.4571",
+      "productCode": null,
+      "quantity": 120,
+      "unit": "pcs",
+      "specs": [
+        "DN 50",
+        "PN 16",
+        "EN 1092-1 type 11",
+        "1.4571"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Confirm delivery date: 3 April or 4 March 2027?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.85
+}

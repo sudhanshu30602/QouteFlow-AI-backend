@@ -1,0 +1,45 @@
+{
+  "customer": {
+    "company": "Vertex Pharma Ltd",
+    "contactName": "Sneha Kulkarni",
+    "email": "sneha.k@vertexpharma.example",
+    "phone": "+91 20 5555 7781"
+  },
+  "rfqReference": "VPL/ENG/552",
+  "requestedDeliveryDate": "2027-02-15",
+  "deliveryLocation": "Hinjewadi plant, Pune",
+  "currency": null,
+  "paymentTerms": "45 days",
+  "lineItems": [
+    {
+      "description": "Ball valve 1\", SS316, tri-clover ends",
+      "productCode": null,
+      "quantity": 16,
+      "unit": "pcs",
+      "specs": [
+        "1\"",
+        "SS316",
+        "tri-clover ends"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "PTFE gaskets 1\" tri-clover",
+      "productCode": null,
+      "quantity": 100,
+      "unit": "pcs",
+      "specs": [
+        "1\"",
+        "PTFE",
+        "tri-clover"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Currency?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.85
+}
