@@ -13,8 +13,10 @@
 | B5.1 | Gemini call timeout + recovery of RFQs stuck in `extracting` | ✅ Done | `src/extraction/extract.ts`, `failStaleExtractions` in `src/rfqs/service.ts`, 4 new tests |
 | B6 | Auth: Supabase JWT → organization membership, replaces demo org | ✅ Done · real sign-in not yet tested (needs a user) | `src/auth/`, `src/organizations/`, migration `0002`, branch `feat/auth` |
 | B7 | RFQ review: edit, confirm, reopen; AI values kept for comparison; version check | ✅ Done · migration `0003` applied to the QuoteFlow DB 2026-12-15 | `src/rfqs/review.ts`, 12 tests, branch `feat/rfq-review` |
+| B8 | Product catalogue: CRUD, search, CSV import, embeddings (F06) | ✅ Done · migration `0004` **not applied** to the QuoteFlow DB yet | `src/products/`, branch `feat/catalogue-matching` |
+| B9 | Product matching: exact SKU, hybrid search, AI comparison, human decision, evals (F11) | ✅ Done · holdout 92.3% fully correct, 0 wrong suggestions | `src/matching/`, `evals/matching/`, branch `feat/catalogue-matching` |
 
-**Branches:** `feat/rfq-api` (B2–B5.1) merged. `feat/rfq-review` carries B6 + B7 → PR to `main`.
+**Branches:** `feat/rfq-api` (B2–B5.1) merged. `feat/rfq-review` (B6, B7) merged. `feat/catalogue-matching` (B8, B9) → PR to `main`.
 
 ## Decisions
 - **TypeScript backend in its own repo** (Boss, 2026-12-14); Postgres on **Supabase**.
@@ -23,6 +25,10 @@
 - Extraction is synchronous (~2 s) for now; move to a job queue when PDFs/OCR arrive.
 - **Extraction timeouts** (2026-12-15): 20 s per Gemini call, 60 s total including retries. The SDK has no client timeout by default, and 1 of the first 3 live extractions hung for over 90 s. RFQs left `extracting` for 5+ minutes are marked `extraction_failed` at startup and every minute. Evals use longer limits because they also measure slow models.
 - **Auth** (2026-12-15): tokens verified locally with Supabase's public keys (ES256), no shared secret. Organization comes from `memberships`, never from the client. One organization per user and roles `owner`/`member` until F03.
+
+- **Matching** (2026-12-17): exact SKU wins without AI; otherwise word + vector search finds 10 candidates and Gemini says which ones fit: one, several or none. A suggestion is never final, a person accepts it. If the AI is down, items get plain search results. Rewording an item drops its match.
+- **Embeddings** are filled in by a background job, 50 products a minute, because the free tier allows 100 texts a minute and matching needs some of them. Until then word search finds new products.
+- **No cost or margin field yet:** F06 hides those from roles without permission, and roles arrive with F03.
 
 ## Known issues
 - 2026-12-14: `DATABASE_URL` pointed at an **older, unrelated Supabase project**; migrations 0000–0001 were applied there (4 empty tables, 2 enums, `drizzle` schema, 1 demo-org row; nothing existing touched). 2026-12-15: `DATABASE_URL` corrected and connection verified and migrations applied to the QuoteFlow DB. Cleanup SQL written for Boss to run in the old project. `db:migrate` now refuses databases with foreign tables.

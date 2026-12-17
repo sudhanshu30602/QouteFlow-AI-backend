@@ -93,7 +93,7 @@ export const RfqDetail = z.object({
 });
 
 /** Blank text is stored as null, so "not stated" has exactly one representation. */
-const text = (label: string, max = 500) =>
+export const text = (label: string, max = 500) =>
   z
     .string()
     .trim()
@@ -102,7 +102,7 @@ const text = (label: string, max = 500) =>
     .nullable();
 
 /** Rejects what the numeric column would silently round. */
-const decimal = (label: string, places: number) =>
+export const decimal = (label: string, places: number) =>
   z
     .number()
     .max(9_999_999_999, `${label} is too large`)

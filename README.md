@@ -40,6 +40,13 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | GET | `/v1/rfqs` | List RFQs, newest first (`limit`, `cursor`) |
 | GET | `/v1/rfqs/:id` | RFQ with line items and latest extraction run (model, prompt, latency, tokens) |
 | PUT | `/v1/rfqs/:id/review` | Save corrected fields and items as a draft, or confirm them (`reviewed`). 422 if required details are missing, 409 if the RFQ changed since it was loaded |
+| GET | `/v1/products` | Search or list the catalogue (`q`, `active`, `limit`, `after`) |
+| POST | `/v1/products` | Add a product. 409 if the SKU exists (case is ignored) |
+| GET, PUT | `/v1/products/:id` | Read or replace a product. Deactivate with `active: false`; products are never deleted |
+| POST | `/v1/products/import` | Add or update products from CSV, all or nothing |
+| GET | `/v1/rfqs/:id/matches` | Product match of every item |
+| POST | `/v1/rfqs/:id/matches` | Suggest products for undecided items of a confirmed RFQ |
+| PUT | `/v1/rfqs/:id/matches/:itemId` | Choose a product, or `null` if nothing fits |
 
 Errors: `{ "error": { "code": "VALIDATION_ERROR" \| "UNAUTHORIZED" \| "TOKEN_EXPIRED" \| "NO_ORGANIZATION" \| "NOT_FOUND" \| "EXTRACTION_FAILED" \| ..., "message": "..." } }`
 

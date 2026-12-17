@@ -1,6 +1,6 @@
-import { and, eq, notInArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray } from "drizzle-orm";
 import type { Db } from "../db/client.js";
-import { rfqItems, rfqs } from "../db/schema.js";
+import { itemMatches, rfqItems, rfqs } from "../db/schema.js";
 import type { ReviewInput, RfqDetailDto } from "./schemas.js";
 import { getRfq, NotFoundError } from "./service.js";
 
@@ -53,7 +53,7 @@ export async function saveReview(
       if (missing.length) throw new ReviewError(422, "INCOMPLETE", "Some required details are missing", missing);
     }
 
-    const existing = await tx.select({ id: rfqItems.id }).from(rfqItems).where(eq(rfqItems.rfqId, id));
+    const existing = await tx.select().from(rfqItems).where(eq(rfqItems.rfqId, id));
     const known = new Set(existing.map((i) => i.id));
     const kept = input.items.flatMap((i) => i.id ?? []);
     if (new Set(kept).size !== kept.length || kept.some((itemId) => !known.has(itemId))) {
@@ -79,6 +79,13 @@ export async function saveReview(
         missingInfo: input.missingInfo,
       })
       .where(eq(rfqs.id, id));
+
+    // A product was matched to the old wording, so it must be matched again. Quantity and price don't matter.
+    const wording = (i: Pick<ReviewInput["items"][number], "description" | "productCode" | "unit" | "specs">) =>
+      JSON.stringify([i.description, i.productCode, i.unit, i.specs]);
+    const before = new Map(existing.map((i) => [i.id, wording(i)]));
+    const reworded = input.items.flatMap((i) => (i.id && before.get(i.id) !== wording(i) ? [i.id] : []));
+    if (reworded.length) await tx.delete(itemMatches).where(inArray(itemMatches.rfqItemId, reworded));
 
     await tx.delete(rfqItems).where(and(eq(rfqItems.rfqId, id), kept.length ? notInArray(rfqItems.id, kept) : undefined));
     for (const [position, { id: itemId, ...values }] of input.items.entries()) {

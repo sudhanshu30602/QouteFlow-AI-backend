@@ -1,0 +1,431 @@
+[
+  {
+    "id": "h01",
+    "description": "Brass ball valve 1 inch BSP",
+    "why": "near duplicates",
+    "expected": [
+      "BV-100-BR"
+    ],
+    "got": [
+      "BV-100-BR"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "Candidate 1 is a 1-inch brass ball valve matching all requested specifications."
+  },
+  {
+    "id": "h02",
+    "description": "Valve",
+    "why": "exact SKU, vague text",
+    "expected": [
+      "GV-400-CI"
+    ],
+    "got": [
+      "GV-400-CI"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "exact_sku",
+    "confidence": "high",
+    "reason": "The customer's product code is this SKU."
+  },
+  {
+    "id": "h03",
+    "description": "Sluice valve 100mm flanged PN16",
+    "why": "synonym and mm to inch",
+    "expected": [
+      "GV-400-CI"
+    ],
+    "got": [],
+    "correct": false,
+    "wrongSuggestion": false,
+    "outcome": "none",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "None of the candidates match a 100mm flanged PN16 sluice valve."
+  },
+  {
+    "id": "h04",
+    "description": "Butterfly valve DN100 wafer, EPDM",
+    "why": "DN to inch",
+    "expected": [
+      "BFV-400-DI"
+    ],
+    "got": [
+      "BFV-400-DI"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "Candidate 1 is a 4-inch (DN100) wafer butterfly valve with an EPDM seat."
+  },
+  {
+    "id": "h05",
+    "description": "Nuts M10 zinc",
+    "why": "near duplicates",
+    "expected": [
+      "HN-M10-ZP"
+    ],
+    "got": [
+      "HN-M10-ZP",
+      "HN-M10-A2"
+    ],
+    "correct": false,
+    "wrongSuggestion": false,
+    "outcome": "ambiguous",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "Candidates 1 and 5 are M10 zinc-plated and stainless steel nuts respectively."
+  },
+  {
+    "id": "h06",
+    "description": "M10 nuts",
+    "why": "material not stated",
+    "expected": [
+      "HN-M10-ZP",
+      "HN-M10-A2"
+    ],
+    "got": [
+      "HN-M10-A2",
+      "HN-M10-ZP"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "ambiguous",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "Candidates 1 and 2 are M10 nuts in stainless steel and zinc-plated finish."
+  },
+  {
+    "id": "h07",
+    "description": "Lock washers for M10 bolts",
+    "why": "synonym",
+    "expected": [
+      "SW-M10-ZP"
+    ],
+    "got": [
+      "SW-M10-ZP"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "Candidate 1 is an M10 split lock spring washer."
+  },
+  {
+    "id": "h08",
+    "description": "Roofing screws with rubber washer, self drilling",
+    "why": "use described",
+    "expected": [
+      "ST-42-32"
+    ],
+    "got": [
+      "ST-42-32"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "Candidate 1 is a self-drilling roofing screw with an EPDM rubber washer."
+  },
+  {
+    "id": "h09",
+    "description": "Expansion anchors M12 for concrete",
+    "why": "synonym, length not stated but only one stocked",
+    "expected": [
+      "AB-M12-100"
+    ],
+    "got": [
+      "AB-M12-100"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "Candidate 1 is an M12 concrete expansion anchor bolt."
+  },
+  {
+    "id": "h10",
+    "description": "Expansion anchors M16 x 140",
+    "why": "size not stocked",
+    "expected": [],
+    "got": [],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "none",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "None of the candidates match M16 x 140 expansion anchors."
+  },
+  {
+    "id": "h11",
+    "description": "Electrical conduit 25 mm PVC, 3m lengths",
+    "why": "not the CPVC water pipe",
+    "expected": [
+      "PVC-PIPE-25"
+    ],
+    "got": [
+      "PVC-PIPE-25"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "Candidate 1 is a 25mm PVC electrical conduit in 3m lengths."
+  },
+  {
+    "id": "h12",
+    "description": "Copper bends 22mm solder type",
+    "why": "synonym",
+    "expected": [
+      "CU-EL-22"
+    ],
+    "got": [
+      "CU-EL-22"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "The copper elbow matches the requested 22mm solder type bend."
+  },
+  {
+    "id": "h13",
+    "description": "Copper elbow 15mm",
+    "why": "size not stocked",
+    "expected": [],
+    "got": [],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "none",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "No 15mm copper elbow candidates are available in the catalogue."
+  },
+  {
+    "id": "h14",
+    "description": "Gasket spiral wound 4in 150#",
+    "why": "class notation",
+    "expected": [
+      "SWG-400-150"
+    ],
+    "got": [
+      "SWG-400-150"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "The spiral wound gasket matches the requested 4 inch size and 150 class rating."
+  },
+  {
+    "id": "h15",
+    "description": "RCD 40A 30mA double pole",
+    "why": "synonym",
+    "expected": [
+      "RCCB-40-30"
+    ],
+    "got": [
+      "RCCB-40-30"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "The RCCB matches the 40A, 30mA, and double pole specification."
+  },
+  {
+    "id": "h16",
+    "description": "MCB 32A",
+    "why": "pole count not stated",
+    "expected": [
+      "MCB-C32-1P",
+      "MCB-C32-3P"
+    ],
+    "got": [
+      "MCB-C32-1P",
+      "MCB-C32-3P"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "ambiguous",
+    "source": "ai",
+    "confidence": "medium",
+    "reason": "The 32A single pole and triple pole MCBs match the amp rating, but pole count is open."
+  },
+  {
+    "id": "h17",
+    "description": "MCB 63A 3 pole",
+    "why": "rating not stocked",
+    "expected": [],
+    "got": [],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "none",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "No 63A 3-pole MCB candidates are available in the catalogue."
+  },
+  {
+    "id": "h18",
+    "description": "Zip ties 300mm black",
+    "why": "synonym",
+    "expected": [
+      "CT-300-48"
+    ],
+    "got": [
+      "CT-300-48"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "The cable tie matches the requested 300mm length and black color."
+  },
+  {
+    "id": "h19",
+    "description": "Cut resistant gloves nitrile palm, large",
+    "why": "size word",
+    "expected": [
+      "GLV-NIT-L"
+    ],
+    "got": [
+      "GLV-NIT-L"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "medium",
+    "reason": "Nitrile palm work gloves in size large match, though cut resistance is not explicitly stated."
+  },
+  {
+    "id": "h20",
+    "description": "Welders gauntlets",
+    "why": "synonym",
+    "expected": [
+      "GLV-LTH"
+    ],
+    "got": [
+      "GLV-LTH"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "The leather welding gloves match the requested welders gauntlets."
+  },
+  {
+    "id": "h21",
+    "description": "L-angle mild steel 50x50x6",
+    "why": "synonym",
+    "expected": [
+      "MS-ANG-50-6"
+    ],
+    "got": [
+      "MS-ANG-50-6"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "The MS angle matches the requested 50x50x6mm mild steel specification."
+  },
+  {
+    "id": "h22",
+    "description": "Chop saw blades 14 inch for metal",
+    "why": "inch to mm",
+    "expected": [
+      "CD-355-3"
+    ],
+    "got": [
+      "CD-355-3"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "Candidate 1 is a 14 inch cut-off wheel for chop saw and metal."
+  },
+  {
+    "id": "h23",
+    "description": "Bearing 6305 2RS C3 clearance",
+    "why": "extra attribute not in the catalogue",
+    "expected": [
+      "BRG-6305-2RS"
+    ],
+    "got": [
+      "BRG-6305-2RS"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "medium",
+    "reason": "Candidate 1 matches 6305 size and seal type, but C3 clearance is not mentioned."
+  },
+  {
+    "id": "h24",
+    "description": "WD-40 or similar, 400ml cans",
+    "why": "brand name",
+    "expected": [
+      "WD-400"
+    ],
+    "got": [
+      "WD-400"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "medium",
+    "reason": "Candidate 1 is a 400ml penetrating oil spray, matching similar multi-purpose sprays like WD-40."
+  },
+  {
+    "id": "h25",
+    "description": "Office chairs with armrest",
+    "why": "unrelated product",
+    "expected": [],
+    "got": [],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "none",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "No office chairs with armrest are available in the candidates."
+  },
+  {
+    "id": "h26",
+    "description": "Stainless steel hex bolt M12x80 316 grade",
+    "why": "A4 = 316",
+    "expected": [
+      "HB-M12-80-A4"
+    ],
+    "got": [
+      "HB-M12-80-A4"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "Candidate 1 is an M12 x 80 hex bolt in 316 stainless steel (A4-80)."
+  }
+]

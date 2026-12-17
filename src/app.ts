@@ -14,7 +14,13 @@ import type { Db } from "./db/client.js";
 import { AlreadyMemberError } from "./organizations/service.js";
 import { accountRoutes } from "./routes/account.js";
 import { healthRoutes } from "./routes/health.js";
+import { matchRoutes } from "./routes/matches.js";
+import { productRoutes } from "./routes/products.js";
 import { rfqRoutes } from "./routes/rfqs.js";
+import { MatchError } from "./matching/service.js";
+import type { Matcher } from "./matching/suggest.js";
+import { ImportError } from "./products/import.js";
+import { DuplicateSkuError } from "./products/service.js";
 import { ReviewError } from "./rfqs/review.js";
 import {
   ExtractionFailedError,
@@ -26,6 +32,7 @@ import {
 export interface AppOptions {
   db: Db;
   extractor: Extractor;
+  matcher: Matcher;
   verifyToken: TokenVerifier;
   logger?: FastifyServerOptions["logger"];
   corsOrigins?: string[];
@@ -43,7 +50,7 @@ export async function buildApp(opts: AppOptions) {
       info: {
         title: "QuoteFlow AI API",
         version: "0.1.0",
-        description: "RFQ intake and AI extraction for B2B quoting.",
+        description: "RFQ intake, AI extraction and product matching for B2B quoting.",
       },
       components: {
         securitySchemes: {
@@ -88,6 +95,17 @@ export async function buildApp(opts: AppOptions) {
         .code(err.statusCode)
         .send({ error: { code: err.code, message: err.message, ...(err.details && { details: err.details }) } });
     }
+    if (err instanceof MatchError) {
+      return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message } });
+    }
+    if (err instanceof DuplicateSkuError) {
+      return reply.code(409).send({ error: { code: "DUPLICATE_SKU", message: err.message } });
+    }
+    if (err instanceof ImportError) {
+      return reply
+        .code(400)
+        .send({ error: { code: "IMPORT_INVALID", message: err.message, ...(err.details && { details: err.details }) } });
+    }
     if (err instanceof InvalidCursorError) {
       return reply.code(400).send({ error: { code: "INVALID_CURSOR", message: err.message } });
     }
@@ -114,6 +132,8 @@ export async function buildApp(opts: AppOptions) {
     await signedIn.register(async (tenant) => {
       tenant.addHook("onRequest", requireOrganization(opts.db));
       await tenant.register(rfqRoutes, { db: opts.db, extractor: opts.extractor });
+      await tenant.register(productRoutes, { db: opts.db });
+      await tenant.register(matchRoutes, { db: opts.db, matcher: opts.matcher });
     });
   });
   return app;

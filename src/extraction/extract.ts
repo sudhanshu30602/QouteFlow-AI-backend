@@ -1,4 +1,5 @@
-import { ApiError, GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { ThinkingLevel } from "@google/genai";
+import { callGemini, GeminiCallError } from "../ai/gemini.js";
 import { RFQJsonSchema, RFQSchema, type RFQ } from "./schema.js";
 
 /**
@@ -100,7 +101,7 @@ export const THINKING_SETTINGS: readonly ThinkingSetting[] = [
 export const DEFAULT_THINKING: ThinkingSetting =
   (process.env.GEMINI_THINKING as ThinkingSetting | undefined) ?? "low";
 
-const THINKING_LEVELS: Record<
+export const THINKING_LEVELS: Record<
   Exclude<ThinkingSetting, "default">,
   ThinkingLevel
 > = {
@@ -155,23 +156,6 @@ export interface ExtractOptions {
   totalTimeoutMs?: number;
 }
 
-let client: GoogleGenAI | null = null;
-function getClient(): GoogleGenAI {
-  if (client) return client;
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new ExtractionError("GEMINI_API_KEY is not set");
-  // Pinned: @google/genai v3 defaults to "v1", which lacks the "-latest"
-  // model aliases and is not what our eval results were measured on.
-  client = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
-  return client;
-}
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-function isRetryable(err: unknown): boolean {
-  return err instanceof ApiError && (err.status === 429 || err.status >= 500);
-}
-
 export async function extractRFQ(
   text: string,
   opts: ExtractOptions = {},
@@ -215,48 +199,35 @@ export async function extractRFQ(
       ? `${userMessage}\n\nYour previous output was invalid: ${feedback}\nReturn corrected JSON only.`
       : userMessage;
 
-    // API call with backoff on rate-limit / overload / timeout.
+    const timeoutMs = remainingMs();
+    if (timeoutMs <= 0) {
+      throw new ExtractionError(`Extraction timed out after ${totalTimeoutMs} ms`, undefined, lastRaw);
+    }
     let response;
-    for (let a = 0; ; a++) {
-      const timeoutMs = Math.min(callTimeoutMs, remainingMs());
-      if (timeoutMs <= 0) {
-        throw new ExtractionError(`Extraction timed out after ${totalTimeoutMs} ms`, undefined, lastRaw);
-      }
-      const signal = AbortSignal.timeout(timeoutMs);
-      meta.attempts++;
-      try {
-        response = await getClient().models.generateContent({
-          model,
-          contents,
-          config: {
-            abortSignal: signal,
-            systemInstruction: PROMPTS[promptVersion],
-            temperature: 0,
-            responseMimeType: "application/json",
-            responseJsonSchema: RFQJsonSchema,
-            ...(thinking !== "default" && {
-              thinkingConfig: { thinkingLevel: THINKING_LEVELS[thinking] },
-            }),
-          },
-        });
-        break;
-      } catch (err) {
-        const timedOut = signal.aborted;
-        const backoffMs = 2 ** a * 2000; // 2s, 4s, 8s
-        if (a < apiRetries && (timedOut || isRetryable(err)) && backoffMs < remainingMs()) {
-          await sleep(backoffMs);
-          continue;
-        }
-        const reason = timedOut
-          ? `no response within ${timeoutMs} ms`
-          : err instanceof Error
-            ? err.message
-            : String(err);
-        throw new ExtractionError(
-          `Gemini API call failed after ${meta.attempts} attempt(s): ${reason}`,
-          err,
-        );
-      }
+    try {
+      response = await callGemini(
+        (ai, abortSignal) => {
+          meta.attempts++;
+          return ai.models.generateContent({
+            model,
+            contents,
+            config: {
+              abortSignal,
+              systemInstruction: PROMPTS[promptVersion],
+              temperature: 0,
+              responseMimeType: "application/json",
+              responseJsonSchema: RFQJsonSchema,
+              ...(thinking !== "default" && {
+                thinkingConfig: { thinkingLevel: THINKING_LEVELS[thinking] },
+              }),
+            },
+          });
+        },
+        { apiRetries, callTimeoutMs, totalTimeoutMs: timeoutMs },
+      );
+    } catch (err) {
+      const reason = err instanceof GeminiCallError ? err.message : String(err);
+      throw new ExtractionError(`Gemini API call failed after ${meta.attempts} attempt(s): ${reason}`, err);
     }
 
     const usage = response.usageMetadata;

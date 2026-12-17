@@ -3,6 +3,10 @@ import { createTokenVerifier } from "./auth/verify.js";
 import { createDb } from "./db/client.js";
 import { loadEnv } from "./env.js";
 import { DEFAULT_MODEL, DEFAULT_THINKING, PROMPT_VERSION, extractRFQ } from "./extraction/extract.js";
+import { embedTexts } from "./ai/embed.js";
+import { geminiRanker } from "./matching/rank.js";
+import type { Matcher } from "./matching/suggest.js";
+import { embedPending } from "./products/service.js";
 import { failStaleExtractions, type Extractor } from "./rfqs/service.js";
 
 const env = loadEnv();
@@ -13,9 +17,12 @@ const extractor: Extractor = {
   extract: (text) => extractRFQ(text),
 };
 
+const matcher: Matcher = { embed: embedTexts, ranker: geminiRanker() };
+
 const app = await buildApp({
   db,
   extractor,
+  matcher,
   verifyToken: createTokenVerifier(env.SUPABASE_URL),
   logger: { level: env.LOG_LEVEL },
   corsOrigins: env.CORS_ORIGINS,
@@ -30,7 +37,20 @@ const sweepStale = async () => {
     app.log.error({ err }, "stale extraction sweep failed");
   }
 };
-const sweepTimer = setInterval(() => void sweepStale(), 60_000);
+// Products are saved without waiting for the AI; their embeddings are filled in here.
+const embedProducts = async () => {
+  try {
+    const count = await embedPending(db, matcher.embed);
+    if (count) app.log.info({ count }, "embedded products");
+  } catch (err) {
+    app.log.warn({ err }, "embedding products failed, will retry");
+  }
+};
+const sweepTimer = setInterval(() => {
+  void sweepStale();
+void embedProducts();
+  void embedProducts();
+}, 60_000);
 
 const shutdown = async (signal: string) => {
   app.log.info({ signal }, "shutting down");
@@ -44,3 +64,4 @@ process.on("SIGTERM", () => void shutdown("SIGTERM"));
 
 await app.listen({ host: env.HOST, port: env.PORT });
 void sweepStale();
+void embedProducts();
