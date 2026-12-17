@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DEMO_ORG_ID } from "../src/db/client.js";
 import { organizations } from "../src/db/schema.js";
+import { DEMO_ORG_ID } from "./helpers/app.js";
 import { createTestDb } from "./helpers/db.js";
 
 describe("migrations", () => {
@@ -22,7 +22,7 @@ describe("migrations", () => {
           where relnamespace = 'public'::regnamespace and relkind = 'r'`,
     );
     const rows = (res as unknown as { rows: { relname: string; relrowsecurity: boolean }[] }).rows;
-    expect(rows.length).toBeGreaterThanOrEqual(4);
+    expect(rows.length).toBeGreaterThanOrEqual(5);
     for (const r of rows) expect(r.relrowsecurity, r.relname).toBe(true);
   });
 });

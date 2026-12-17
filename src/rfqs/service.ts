@@ -111,6 +111,7 @@ export async function extractAndStore(
         data.lineItems.map((item, position) => ({
           rfqId,
           position,
+          extractedIndex: position,
           description: item.description,
           productCode: item.productCode,
           quantity: item.quantity,
@@ -181,6 +182,26 @@ export async function failStaleExtractions(
   });
 }
 
+/** The AI's values as they were first stored, so an untouched field never looks edited. */
+function extractedValues(output: RFQ): NonNullable<RfqDetailDto["extracted"]> {
+  const data = sanitizeForStorage(output);
+  const round = (n: number | null, places: number) => (n === null ? null : Number(n.toFixed(places)));
+  return {
+    customer: data.customer,
+    rfqReference: data.rfqReference,
+    requestedDeliveryDate: data.requestedDeliveryDate,
+    deliveryLocation: data.deliveryLocation,
+    currency: data.currency,
+    paymentTerms: data.paymentTerms,
+    notes: data.notes,
+    items: data.lineItems.map((i) => ({
+      ...i,
+      quantity: round(i.quantity, 3),
+      targetPrice: round(i.targetPrice, 4),
+    })),
+  };
+}
+
 export async function getRfq(db: Db, organizationId: string, id: string): Promise<RfqDetailDto> {
   const [rfq] = await db
     .select()
@@ -197,6 +218,12 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
     .select()
     .from(extractionRuns)
     .where(eq(extractionRuns.rfqId, id))
+    .orderBy(desc(extractionRuns.createdAt))
+    .limit(1);
+  const [succeeded] = await db
+    .select({ output: extractionRuns.output })
+    .from(extractionRuns)
+    .where(and(eq(extractionRuns.rfqId, id), eq(extractionRuns.status, "succeeded")))
     .orderBy(desc(extractionRuns.createdAt))
     .limit(1);
 
@@ -221,6 +248,7 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
     items: items.map((i) => ({
       id: i.id,
       position: i.position,
+      extractedIndex: i.extractedIndex,
       description: i.description,
       productCode: i.productCode,
       quantity: i.quantity,
@@ -228,6 +256,8 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
       specs: i.specs,
       targetPrice: i.targetPrice,
     })),
+    extracted: succeeded ? extractedValues(succeeded.output as RFQ) : null,
+    reviewedAt: rfq.reviewedAt?.toISOString() ?? null,
     latestExtraction: run
       ? {
           id: run.id,

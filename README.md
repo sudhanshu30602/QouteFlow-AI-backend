@@ -8,7 +8,7 @@ API for QuoteFlow AI (B2B RFQ → quote workflow). Owns business rules, persiste
 ```bash
 nvm use            # Node 22
 npm install
-cp .env.example .env   # fill in DATABASE_URL and GEMINI_API_KEY
+cp .env.example .env   # fill in DATABASE_URL, SUPABASE_URL and GEMINI_API_KEY
 npm run db:migrate # create tables (refuses a database with foreign tables)
 npm run dev        # http://127.0.0.1:4000/docs
 ```
@@ -34,13 +34,16 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 
 | Method | Path | What it does |
 |---|---|---|
+| GET | `/v1/me` | Signed-in user and their organization (`membership: null` until they create one) |
+| POST | `/v1/organizations` | Create an organization and become its owner (one per user for now) |
 | POST | `/v1/rfqs/extract` | Save RFQ text, run AI extraction, return structured RFQ (201). On AI failure: 502 with `rfqId`, RFQ kept as `extraction_failed` |
 | GET | `/v1/rfqs` | List RFQs, newest first (`limit`, `cursor`) |
 | GET | `/v1/rfqs/:id` | RFQ with line items and latest extraction run (model, prompt, latency, tokens) |
+| PUT | `/v1/rfqs/:id/review` | Save corrected fields and items as a draft, or confirm them (`reviewed`). 422 if required details are missing, 409 if the RFQ changed since it was loaded |
 
-Errors: `{ "error": { "code": "VALIDATION_ERROR" \| "NOT_FOUND" \| "EXTRACTION_FAILED" \| ..., "message": "..." } }`
+Errors: `{ "error": { "code": "VALIDATION_ERROR" \| "UNAUTHORIZED" \| "TOKEN_EXPIRED" \| "NO_ORGANIZATION" \| "NOT_FOUND" \| "EXTRACTION_FAILED" \| ..., "message": "..." } }`
 
-> ⚠️ **No authentication yet.** All requests act for a seeded demo organization. Do not deploy publicly until auth (B6) lands.
+**Auth:** send `Authorization: Bearer <Supabase access token>` on every `/v1` route. Tokens are verified locally with the project's public keys (ES256/RS256). The organization is looked up from the user's membership, never taken from the request; RFQ routes return 403 `NO_ORGANIZATION` until the user has one.
 
 ## Data model
-`organizations` → `rfqs` → `rfq_items`, plus `extraction_runs` (audit trail of every AI call). Row Level Security is enabled on all tables with no policies, so Supabase's public REST API cannot read them; the backend enforces tenant scoping itself.
+`memberships` (Supabase user → organization, role) · `organizations` → `rfqs` → `rfq_items`, plus `extraction_runs` (audit trail of every AI call). Row Level Security is enabled on all tables with no policies, so Supabase's public REST API cannot read them; the backend enforces tenant scoping itself.

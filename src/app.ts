@@ -8,9 +8,14 @@ import {
   serializerCompiler,
   validatorCompiler,
 } from "fastify-type-provider-zod";
-import { DEMO_ORG_ID, type Db } from "./db/client.js";
+import { authenticate, NoOrganizationError, requireOrganization } from "./auth/hooks.js";
+import { AuthUnavailableError, UnauthorizedError, type TokenVerifier } from "./auth/verify.js";
+import type { Db } from "./db/client.js";
+import { AlreadyMemberError } from "./organizations/service.js";
+import { accountRoutes } from "./routes/account.js";
 import { healthRoutes } from "./routes/health.js";
 import { rfqRoutes } from "./routes/rfqs.js";
+import { ReviewError } from "./rfqs/review.js";
 import {
   ExtractionFailedError,
   InvalidCursorError,
@@ -18,16 +23,10 @@ import {
   type Extractor,
 } from "./rfqs/service.js";
 
-declare module "fastify" {
-  interface FastifyRequest {
-    /** Tenant for this request. Every query must be scoped by it. */
-    organizationId: string;
-  }
-}
-
 export interface AppOptions {
   db: Db;
   extractor: Extractor;
+  verifyToken: TokenVerifier;
   logger?: FastifyServerOptions["logger"];
   corsOrigins?: string[];
 }
@@ -38,7 +37,7 @@ export async function buildApp(opts: AppOptions) {
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
-  await app.register(cors, { origin: opts.corsOrigins ?? false });
+  await app.register(cors, { origin: opts.corsOrigins ?? false, methods: ["GET", "HEAD", "POST", "PUT"] });
   await app.register(swagger, {
     openapi: {
       info: {
@@ -46,17 +45,16 @@ export async function buildApp(opts: AppOptions) {
         version: "0.1.0",
         description: "RFQ intake and AI extraction for B2B quoting.",
       },
+      components: {
+        securitySchemes: {
+          bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT", description: "Supabase access token" },
+        },
+      },
+      security: [{ bearerAuth: [] }],
     },
     transform: jsonSchemaTransform,
   });
   await app.register(swaggerUi, { routePrefix: "/docs" });
-
-  // TEMPORARY until auth (B6): every request acts for the seeded demo organization.
-  // Do not expose this API publicly before B6 replaces this with the caller's org.
-  app.decorateRequest("organizationId", "");
-  app.addHook("onRequest", async (req) => {
-    req.organizationId = DEMO_ORG_ID;
-  });
 
   app.setErrorHandler((err: FastifyError, req, reply) => {
     if (hasZodFastifySchemaValidationErrors(err)) {
@@ -64,8 +62,31 @@ export async function buildApp(opts: AppOptions) {
         error: { code: "VALIDATION_ERROR", message: "Request is invalid", details: err.validation },
       });
     }
+    if (err instanceof UnauthorizedError) {
+      return reply
+        .code(401)
+        .header("www-authenticate", "Bearer")
+        .send({ error: { code: err.code, message: err.message } });
+    }
+    if (err instanceof NoOrganizationError) {
+      return reply.code(403).send({ error: { code: "NO_ORGANIZATION", message: err.message } });
+    }
+    if (err instanceof AlreadyMemberError) {
+      return reply.code(409).send({ error: { code: "ALREADY_MEMBER", message: err.message } });
+    }
+    if (err instanceof AuthUnavailableError) {
+      req.log.error({ err }, "cannot verify tokens");
+      return reply
+        .code(503)
+        .send({ error: { code: "AUTH_UNAVAILABLE", message: "Sign-in check is unavailable, try again" } });
+    }
     if (err instanceof NotFoundError) {
       return reply.code(404).send({ error: { code: "NOT_FOUND", message: err.message } });
+    }
+    if (err instanceof ReviewError) {
+      return reply
+        .code(err.statusCode)
+        .send({ error: { code: err.code, message: err.message, ...(err.details && { details: err.details }) } });
     }
     if (err instanceof InvalidCursorError) {
       return reply.code(400).send({ error: { code: "INVALID_CURSOR", message: err.message } });
@@ -84,6 +105,16 @@ export async function buildApp(opts: AppOptions) {
   });
 
   await app.register(healthRoutes);
-  await app.register(rfqRoutes, { db: opts.db, extractor: opts.extractor });
+
+  // Everything registered in here needs a valid token; the inner scope also needs an organization.
+  await app.register(async (signedIn) => {
+    signedIn.addHook("onRequest", authenticate(opts.verifyToken));
+    await signedIn.register(accountRoutes, { db: opts.db });
+
+    await signedIn.register(async (tenant) => {
+      tenant.addHook("onRequest", requireOrganization(opts.db));
+      await tenant.register(rfqRoutes, { db: opts.db, extractor: opts.extractor });
+    });
+  });
   return app;
 }

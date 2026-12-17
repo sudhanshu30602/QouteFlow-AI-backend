@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { afterEach, describe, expect, it } from "vitest";
-import { DEMO_ORG_ID } from "../src/db/client.js";
 import { organizations, rfqs } from "../src/db/schema.js";
 import { failStaleExtractions, sanitizeForStorage } from "../src/rfqs/service.js";
-import { createTestApp, ExtractionError, fakeExtractor, sampleRfq } from "./helpers/app.js";
+import { createTestApp, DEMO_ORG_ID, ExtractionError, fakeExtractor, sampleRfq } from "./helpers/app.js";
 
 type TestApp = Awaited<ReturnType<typeof createTestApp>>;
 let t: TestApp | undefined;
