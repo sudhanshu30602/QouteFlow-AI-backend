@@ -12,8 +12,9 @@
 | B5 | OpenAPI (`/docs`) + 18 API tests on PGlite | ✅ Done | `test/` |
 | B5.1 | Gemini call timeout + recovery of RFQs stuck in `extracting` | ✅ Done | `src/extraction/extract.ts`, `failStaleExtractions` in `src/rfqs/service.ts`, 4 new tests |
 | B6 | Auth: Supabase JWT → organization membership, replaces demo org | ✅ Done · real sign-in not yet tested (needs a user) | `src/auth/`, `src/organizations/`, migration `0002`, branch `feat/auth` |
+| B7 | RFQ review: edit, confirm, reopen; AI values kept for comparison; version check | ✅ Done · migration `0003` applied to the QuoteFlow DB 2026-12-15 | `src/rfqs/review.ts`, 12 tests, branch `feat/rfq-review` |
 
-**Branch:** `feat/rfq-api` (B2–B5) → PR to `main`.
+**Branches:** `feat/rfq-api` (B2–B5.1) merged. `feat/rfq-review` carries B6 + B7 → PR to `main`.
 
 ## Decisions
 - **TypeScript backend in its own repo** (Boss, 2026-12-14); Postgres on **Supabase**.

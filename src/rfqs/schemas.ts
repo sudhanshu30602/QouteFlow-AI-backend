@@ -22,15 +22,39 @@ export const ListQuery = z.object({
 
 export const RfqStatus = z.enum(["extracting", "extracted", "extraction_failed", "reviewed"]);
 
-export const RfqItem = z.object({
-  id: z.uuid(),
-  position: z.number().int(),
+const itemValues = {
   description: z.string(),
   productCode: z.string().nullable(),
   quantity: z.number().nullable(),
   unit: z.string().nullable(),
   specs: z.array(z.string()),
   targetPrice: z.number().nullable(),
+};
+
+const headerValues = {
+  customer: z.object({
+    company: z.string().nullable(),
+    contactName: z.string().nullable(),
+    email: z.string().nullable(),
+    phone: z.string().nullable(),
+  }),
+  rfqReference: z.string().nullable(),
+  requestedDeliveryDate: z.string().nullable().describe("YYYY-MM-DD"),
+  deliveryLocation: z.string().nullable(),
+  currency: z.string().nullable(),
+  paymentTerms: z.string().nullable(),
+  notes: z.string().nullable(),
+};
+
+export const RfqItem = z.object({
+  id: z.uuid(),
+  position: z.number().int(),
+  extractedIndex: z
+    .number()
+    .int()
+    .nullable()
+    .describe("Index of this item in extracted.items; null if a person added it"),
+  ...itemValues,
 });
 
 export const ExtractionRun = z.object({
@@ -52,26 +76,76 @@ export const ExtractionRun = z.object({
 export const RfqDetail = z.object({
   id: z.uuid(),
   status: RfqStatus,
-  customer: z.object({
-    company: z.string().nullable(),
-    contactName: z.string().nullable(),
-    email: z.string().nullable(),
-    phone: z.string().nullable(),
-  }),
-  rfqReference: z.string().nullable(),
-  requestedDeliveryDate: z.string().nullable().describe("YYYY-MM-DD"),
-  deliveryLocation: z.string().nullable(),
-  currency: z.string().nullable(),
-  paymentTerms: z.string().nullable(),
-  notes: z.string().nullable(),
-  missingInfo: z.array(z.string()),
+  ...headerValues,
+  missingInfo: z.array(z.string()).describe("Open questions for the customer"),
   injectionSuspected: z.boolean(),
   confidence: z.number().nullable(),
   items: z.array(RfqItem),
+  extracted: z
+    .object({ ...headerValues, items: z.array(z.object(itemValues)) })
+    .nullable()
+    .describe("What the AI read, unchanged by later edits. Compare with the current values to find edits"),
+  reviewedAt: z.string().nullable(),
   latestExtraction: ExtractionRun.nullable(),
   sourceText: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
+});
+
+/** Blank text is stored as null, so "not stated" has exactly one representation. */
+const text = (label: string, max = 500) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${label} is longer than ${max} characters`)
+    .transform((s) => s || null)
+    .nullable();
+
+/** Rejects what the numeric column would silently round. */
+const decimal = (label: string, places: number) =>
+  z
+    .number()
+    .max(9_999_999_999, `${label} is too large`)
+    .refine((n) => Number(n.toFixed(places)) === n, `${label} can have at most ${places} decimals`);
+
+export const ReviewBody = z.object({
+  updatedAt: z.iso.datetime().describe("updatedAt of the version being edited; 409 if it changed since"),
+  confirm: z.boolean().describe("true: confirm the values (status reviewed). false: save as a draft"),
+  customer: z.object({
+    company: text("Company"),
+    contactName: text("Contact"),
+    email: z
+      .union([z.literal("").transform(() => null), z.email("Email address is not valid").max(320)])
+      .nullable(),
+    phone: text("Phone"),
+  }),
+  rfqReference: text("Reference"),
+  requestedDeliveryDate: z.iso.date("Delivery date is not a valid date").nullable(),
+  deliveryLocation: text("Delivery location"),
+  currency: z
+    .string()
+    .regex(/^[A-Z]{3}$/, "Currency must be a 3-letter code such as USD")
+    .nullable(),
+  paymentTerms: text("Payment terms"),
+  notes: text("Notes", 10_000),
+  missingInfo: z.array(z.string().trim().min(1).max(1000)).max(100).describe("Questions that are still open"),
+  items: z
+    .array(
+      z.object({
+        id: z.uuid().optional().describe("Existing item to keep; omit to add one. Items left out are removed"),
+        description: z
+          .string()
+          .trim()
+          .min(1, "Every item needs a description")
+          .max(2000, "Item description is longer than 2000 characters"),
+        productCode: text("Product code"),
+        quantity: decimal("Quantity", 3).positive("Quantity must be more than 0").nullable(),
+        unit: text("Unit", 50),
+        specs: z.array(z.string().trim().min(1).max(500)).max(100),
+        targetPrice: decimal("Target price", 4).nonnegative("Target price can't be negative").nullable(),
+      }),
+    )
+    .max(500, "An RFQ can have at most 500 items"),
 });
 
 export const RfqSummary = z.object({
@@ -99,5 +173,6 @@ export const ErrorResponse = z.object({
   }),
 });
 
+export type ReviewInput = z.infer<typeof ReviewBody>;
 export type RfqDetailDto = z.infer<typeof RfqDetail>;
 export type RfqSummaryDto = z.infer<typeof RfqSummary>;

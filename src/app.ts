@@ -15,6 +15,7 @@ import { AlreadyMemberError } from "./organizations/service.js";
 import { accountRoutes } from "./routes/account.js";
 import { healthRoutes } from "./routes/health.js";
 import { rfqRoutes } from "./routes/rfqs.js";
+import { ReviewError } from "./rfqs/review.js";
 import {
   ExtractionFailedError,
   InvalidCursorError,
@@ -36,7 +37,7 @@ export async function buildApp(opts: AppOptions) {
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
-  await app.register(cors, { origin: opts.corsOrigins ?? false });
+  await app.register(cors, { origin: opts.corsOrigins ?? false, methods: ["GET", "HEAD", "POST", "PUT"] });
   await app.register(swagger, {
     openapi: {
       info: {
@@ -81,6 +82,11 @@ export async function buildApp(opts: AppOptions) {
     }
     if (err instanceof NotFoundError) {
       return reply.code(404).send({ error: { code: "NOT_FOUND", message: err.message } });
+    }
+    if (err instanceof ReviewError) {
+      return reply
+        .code(err.statusCode)
+        .send({ error: { code: err.code, message: err.message, ...(err.details && { details: err.details }) } });
     }
     if (err instanceof InvalidCursorError) {
       return reply.code(400).send({ error: { code: "INVALID_CURSOR", message: err.message } });

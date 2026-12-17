@@ -4,10 +4,12 @@ import {
   ErrorResponse,
   ExtractBody,
   ListQuery,
+  ReviewBody,
   RfqDetail,
   RfqIdParams,
   RfqList,
 } from "../rfqs/schemas.js";
+import { saveReview } from "../rfqs/review.js";
 import { extractAndStore, getRfq, listRfqs, type Extractor } from "../rfqs/service.js";
 
 export interface RfqRoutesOptions {
@@ -59,5 +61,31 @@ export const rfqRoutes: FastifyPluginAsyncZod<RfqRoutesOptions> = async (app, { 
       },
     },
     async (req) => getRfq(db, req.organizationId, req.params.id),
+  );
+
+  app.put(
+    "/v1/rfqs/:id/review",
+    {
+      schema: {
+        tags: ["RFQs"],
+        summary: "Correct an RFQ's fields, and optionally confirm them",
+        description:
+          "Replaces all reviewable fields and items. Confirming needs a company and at least one item, each with " +
+          "a quantity and unit (422 lists what is missing). Saving a reviewed RFQ as a draft reopens it. " +
+          "The AI's original output is never changed.",
+        params: RfqIdParams,
+        body: ReviewBody,
+        response: {
+          200: RfqDetail,
+          400: ErrorResponse,
+          401: ErrorResponse,
+          403: ErrorResponse,
+          404: ErrorResponse,
+          409: ErrorResponse,
+          422: ErrorResponse,
+        },
+      },
+    },
+    async (req) => saveReview(db, req.organizationId, req.user.id, req.params.id, req.body),
   );
 };

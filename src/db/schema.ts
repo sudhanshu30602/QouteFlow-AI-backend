@@ -87,6 +87,11 @@ export const rfqs = pgTable(
     injectionSuspected: boolean("injection_suspected").notNull().default(false),
     confidence: numeric("confidence", { precision: 3, scale: 2, mode: "number" }),
 
+    /** Set while status is "reviewed". */
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    /** auth.users.id of the person who confirmed the fields. */
+    reviewedBy: uuid("reviewed_by"),
+
     createdAt,
     updatedAt,
   },
@@ -101,6 +106,8 @@ export const rfqItems = pgTable(
       .notNull()
       .references(() => rfqs.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
+    /** Index in the extraction output's lineItems. null = added by a person. */
+    extractedIndex: integer("extracted_index"),
     description: text("description").notNull(),
     productCode: text("product_code"),
     quantity: numeric("quantity", { precision: 14, scale: 3, mode: "number" }),
