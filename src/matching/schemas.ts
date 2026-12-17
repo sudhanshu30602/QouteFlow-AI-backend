@@ -19,7 +19,11 @@ export const ItemMatch = z.object({
 
 export const RfqMatches = z.object({
   items: z.array(ItemMatch).describe("One per RFQ item, in order"),
-  aiUnavailable: z.boolean().describe("True if the last run couldn't use AI for some items"),
+  aiUnavailable: z.boolean().describe("True if AI wasn't fully available in the last run, so suggestions may be missing"),
+  productsNotIndexed: z
+    .number()
+    .int()
+    .describe("Active products without an embedding yet. Search finds them by words only, not by meaning"),
 });
 
 export const MatchParams = z.object({ id: z.uuid(), itemId: z.uuid() });

@@ -77,8 +77,13 @@ export function buildRankPrompt(input: RankInput): string {
 }
 
 /** The model sometimes writes "Candidates 1 and 5" although readers can't see the numbers. Puts the SKUs there. */
+const ORDINALS = ["first", "second", "third", "fourth", "fifth"];
 const nameCandidates = (reason: string, candidates: CatalogueProduct[]) =>
-  reason.replace(/\bcandidates?\s+#?\d+(?:(?:\s*,\s*(?:and\s+)?|\s+(?:and|or|&)\s+)#?\d+)*/gi, (phrase) =>
+  reason
+    .replace(/\b(?:the )?(first|second|third|fourth|fifth) candidate\b/gi, (phrase, nth: string) =>
+      candidates[ORDINALS.indexOf(nth.toLowerCase())]?.sku ?? phrase,
+    )
+    .replace(/\bcandidates?\s+#?\d+(?:(?:\s*,\s*(?:and\s+)?|\s+(?:and|or|&)\s+)#?\d+)*/gi, (phrase) =>
     phrase.replace(/^candidates?\s+/i, "").replace(/#?\d+/g, (n) => candidates[Number(n.replace("#", "")) - 1]?.sku ?? n),
   );
 

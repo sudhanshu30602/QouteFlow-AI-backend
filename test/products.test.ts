@@ -61,10 +61,13 @@ describe("products", () => {
     const skus = async (q: string) => (await list(q)).items.map((p: ProductDto) => p.sku);
     expect(await skus('?q=valve%202"')).toEqual(["A-1", "A-2"]);
     expect(await skus("?q=valve&active=true")).toEqual(["A-1"]);
+    await importCsv("sku,name,unit\nB-1,Pipe 1/2 inch,pcs\nB-X,Pipe 2.5 inch PN25,pcs\nB-3,Pipe size 2.,pcs");
+    expect(await skus("?q=pipe%202")).toEqual(["B-3"]);
+    expect(await skus("?q=pipe%202.5")).toEqual(["B-X"]);
     expect(await skus("?q=%25")).toEqual(["A-3"]);
     const page = await list("?limit=2");
     expect(page.nextCursor).toBe("A-2");
-    expect(await skus("?limit=2&after=A-2")).toEqual(["A-3"]);
+    expect((await skus("?limit=2&after=A-2"))[0]).toBe("A-3");
   });
 
   it("hides other organizations' products", async () => {

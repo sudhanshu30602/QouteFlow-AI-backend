@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { EMBEDDING_MODEL } from "../ai/embed.js";
 import type { Db } from "../db/client.js";
 import { itemMatches, matchRuns, products, rfqItems, rfqs } from "../db/schema.js";
@@ -65,8 +65,14 @@ export async function getMatches(db: Db, organizationId: string, rfqId: string):
     .orderBy(desc(matchRuns.createdAt))
     .limit(1);
 
+  const productsNotIndexed = await db.$count(
+    products,
+    and(eq(products.organizationId, organizationId), eq(products.active, true), isNull(products.embedding)),
+  );
+
   return {
-    aiUnavailable: Boolean(run?.error) && rows.some(({ match }) => match?.outcome === "unranked"),
+    aiUnavailable: Boolean(run?.error) && rows.some(({ match: m }) => m?.status === "suggested" && m.source !== "exact_sku"),
+    productsNotIndexed,
     items: rows.map(({ itemId, match: m }): ItemMatchDto => {
       if (!m) {
         return {
@@ -141,7 +147,7 @@ export async function runMatching(
           setWhere: sql`${itemMatches.status} = 'suggested'`,
         });
     }
-    if (usage.aiItems) {
+    if (usage.aiItems || error) {
       await tx.insert(matchRuns).values({
         rfqId,
         model: matcher.ranker.info.model,

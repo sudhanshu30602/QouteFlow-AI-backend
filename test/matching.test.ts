@@ -104,12 +104,28 @@ describe("matching", () => {
     expect(down.items[2]!.candidates[0]!.sku).toBe("HB-M10");
 
     matcher.embed = () => Promise.reject(new Error("quota"));
-    expect((await run()).json().items[2].candidates[0].sku).toBe("HB-M10"); // word search alone
+    const wordsOnly: RfqMatchesDto = (await run()).json();
+    expect(wordsOnly.items[2]!.candidates[0]!.sku).toBe("HB-M10");
 
     aiDown = false;
+    const partial: RfqMatchesDto = (await run()).json(); // the comparison works, but the search was incomplete
+    expect(partial.aiUnavailable).toBe(true);
+
+    matcher.embed = fakeMatcher().embed;
     fits = { "hex bolt": ["HB-M10"] };
     const up: RfqMatchesDto = (await run()).json();
     expect(brief(up.items[2]!)).toEqual(["suggested", "match", "ai", "HB-M10"]);
+    expect(up.aiUnavailable).toBe(false);
+  });
+
+  it("doesn't claim that nothing fits when only word search worked", async () => {
+    await review({ items: [{ ...rfq.items[3]!, description: "laptop" }] });
+    matcher.embed = () => Promise.reject(new Error("quota"));
+    const down: RfqMatchesDto = (await run()).json();
+    expect(brief(down.items[0]!)).toEqual(["suggested", "unranked", "search", null]);
+    expect(down).toMatchObject({ aiUnavailable: true, productsNotIndexed: 0 });
+    await t.app.inject({ method: "POST", url: "/v1/products/import", payload: { csv: "sku,name,unit\nNEW,Nut,pcs" } });
+    expect((await get()).productsNotIndexed).toBe(1);
   });
 
   it("records decisions, lets people change them, and never overwrites them", async () => {
@@ -182,6 +198,7 @@ describe("ranking answers", () => {
   });
   it("replaces candidate numbers with SKUs", () => {
     expect(readRanking(input, answer({ reason: "Candidates 1 and 2 are bolts." }))[0]!.reason).toBe("A-1 and B-2 are bolts.");
+    expect(readRanking(input, answer({ reason: "The second candidate fits." }))[0]!.reason).toBe("B-2 fits.");
   });
   it("never sends prices to the model", () => {
     expect(buildRankPrompt(input)).not.toContain("12.34");

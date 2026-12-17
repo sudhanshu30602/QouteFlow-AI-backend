@@ -100,7 +100,12 @@ export async function listProducts(
         eq(products.organizationId, organizationId),
         active === undefined ? undefined : eq(products.active, active === "true"),
         after === undefined ? undefined : gt(products.skuKey, after),
-        ...words.map((w) => sql`strpos(${products.searchText}, ${w}) > 0`),
+        ...words.map((w) =>
+          // A number must match as a whole: 2 is not 1/2, 25 or 2.5.
+          /^\d+(\.\d+)?$/.test(w)
+            ? sql`${products.searchText} ~ ${`(^|[^0-9./])${w.replace(".", "\\.")}($|[^0-9./]|[./]($|[^0-9]))`}`
+            : sql`strpos(${products.searchText}, ${w}) > 0`,
+        ),
       ),
     )
     .orderBy(asc(products.skuKey))

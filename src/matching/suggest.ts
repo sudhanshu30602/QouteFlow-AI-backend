@@ -73,7 +73,8 @@ export async function suggest(
       };
     }
     return {
-      outcome: candidates.length ? "unranked" : "none",
+      // Finding nothing by words alone doesn't prove that nothing fits.
+      outcome: candidates.length || !vectors ? "unranked" : "none",
       source: "search",
       product: null,
       confidence: null,
@@ -82,7 +83,7 @@ export async function suggest(
     };
   });
 
-  const toRank = suggestions.flatMap((s, i) => (s.outcome === "unranked" ? [i] : []));
+  const toRank = suggestions.flatMap((s, i) => (s.outcome === "unranked" && s.candidates.length ? [i] : []));
   usage.aiItems = toRank.length;
   const batches: number[][] = [];
   for (let i = 0; i < toRank.length; i += ITEMS_PER_CALL) batches.push(toRank.slice(i, i + ITEMS_PER_CALL));
