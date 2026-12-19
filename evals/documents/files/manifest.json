@@ -1,0 +1,62 @@
+[
+  {
+    "id": "01-clean-email",
+    "source": "evals",
+    "kind": "pdf"
+  },
+  {
+    "id": "03-table-pdf",
+    "source": "evals",
+    "kind": "pdf"
+  },
+  {
+    "id": "06-prompt-injection",
+    "source": "evals",
+    "kind": "pdf"
+  },
+  {
+    "id": "08-revised-thread",
+    "source": "evals",
+    "kind": "pdf"
+  },
+  {
+    "id": "k1-dubai-no-currency",
+    "source": "evals/holdout2",
+    "kind": "pdf"
+  },
+  {
+    "id": "k5-us-advise-qty",
+    "source": "evals/holdout2",
+    "kind": "pdf"
+  },
+  {
+    "id": "02-messy-informal",
+    "source": "evals",
+    "kind": "scan"
+  },
+  {
+    "id": "04-long-list",
+    "source": "evals",
+    "kind": "scan"
+  },
+  {
+    "id": "07-international-ambiguous-date",
+    "source": "evals",
+    "kind": "scan"
+  },
+  {
+    "id": "k3-india-rs-qty-tbd",
+    "source": "evals/holdout2",
+    "kind": "scan"
+  },
+  {
+    "id": "k6-eur-tender",
+    "source": "evals/holdout2",
+    "kind": "scan"
+  },
+  {
+    "id": "05-ambiguous",
+    "source": "evals",
+    "kind": "photo"
+  }
+]

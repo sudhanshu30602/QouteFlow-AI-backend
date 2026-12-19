@@ -16,7 +16,8 @@
     "eval": "tsx --env-file=.env evals/run.ts",
     "eval:matching": "tsx --env-file=.env evals/matching/run.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx --env-file=.env src/db/migrate.ts"
+    "db:migrate": "tsx --env-file=.env src/db/migrate.ts",
+    "eval:documents": "tsx --env-file=.env evals/documents/run.ts"
   },
   "dependencies": {
     "@fastify/cors": "^11.4.3",

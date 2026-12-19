@@ -15,6 +15,13 @@ export const ExtractBody = z.object({
 
 export const RfqIdParams = z.object({ id: z.uuid() });
 
+export const ExtractDocumentBody = z.object({
+  fileName: z.string().trim().min(1, "File name is missing").max(200),
+  data: z.base64("The file must be base64-encoded").max(7_100_000, "The file is larger than 5 MB").describe(
+    "The file, base64-encoded. PDF, PNG, JPEG or WebP up to 5 MB; the type is detected from the content",
+  ),
+});
+
 export const ListQuery = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
   cursor: z.string().optional().describe("nextCursor from the previous page"),
@@ -59,6 +66,7 @@ export const RfqItem = z.object({
 
 export const ExtractionRun = z.object({
   id: z.uuid(),
+  kind: z.enum(["extract", "transcribe"]).describe("transcribe: reading an uploaded document; extract: text → fields"),
   status: z.enum(["succeeded", "failed"]),
   model: z.string(),
   modelVersion: z.string().nullable(),
@@ -87,7 +95,14 @@ export const RfqDetail = z.object({
     .describe("What the AI read, unchanged by later edits. Compare with the current values to find edits"),
   reviewedAt: z.string().nullable(),
   latestExtraction: ExtractionRun.nullable(),
-  sourceText: z.string(),
+  sourceText: z.string().describe("Pasted text, or the transcription of the uploaded document"),
+  source: z.object({
+    kind: z.enum(["text", "document"]),
+    document: z
+      .object({ fileName: z.string(), mimeType: z.string(), sizeBytes: z.number().int() })
+      .nullable()
+      .describe("The uploaded file; download it from /v1/rfqs/:id/document"),
+  }),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

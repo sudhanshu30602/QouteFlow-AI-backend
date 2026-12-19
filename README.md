@@ -20,6 +20,7 @@ npm run dev        # http://127.0.0.1:4000/docs
 | `npm test` | Unit + API tests (in-memory Postgres via PGlite, fake AI; no network) |
 | `npm run db:generate` / `npm run db:migrate` | Create / apply migrations from `src/db/schema.ts` |
 | `npm run eval` | Extraction accuracy evals (see `evals/README.md`; `-- --set holdout`, `-- --self-test`) |
+| `npm run eval:documents` | Document intake evals: PDFs and scans vs pasted text (see `evals/documents/README.md`) |
 | `npm run eval:matching` | Product matching evals (see `evals/matching/README.md`; `-- --set holdout`) |
 | `npm run typecheck` / `npm run lint` | Static checks |
 | `npm run build` && `npm start` | Production build and run |
@@ -30,6 +31,9 @@ Defaults come from evals: `gemini-flash-lite-latest`, thinking `low`, prompt `v2
 
 Each Gemini call times out after 20 s and is retried, within 60 s per extraction. RFQs left `extracting` by a crash are marked `extraction_failed` automatically.
 
+## Document intake
+`src/extraction/transcribe.ts` turns a PDF or photo into plain text (Gemini reads the file; tables become ` | ` rows; injected text is kept word for word so extraction can flag it). The text then goes through normal extraction, so the extraction evals still apply. On 12 rendered PDFs and degraded scans, accuracy from documents matched pasted text (99.4–99.7% vs 99.3–99.5%, 3 runs); see `evals/documents/README.md` for the limits.
+
 ## API
 Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 
@@ -38,6 +42,8 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | GET | `/v1/me` | Signed-in user and their organization (`membership: null` until they create one) |
 | POST | `/v1/organizations` | Create an organization and become its owner (one per user for now) |
 | POST | `/v1/rfqs/extract` | Save RFQ text, run AI extraction, return structured RFQ (201). On AI failure: 502 with `rfqId`, RFQ kept as `extraction_failed` |
+| POST | `/v1/rfqs/extract-document` | Same, from a PDF/PNG/JPEG/WebP up to 5 MB (base64). AI transcribes it to text first; the file is kept. Type checked from content |
+| GET | `/v1/rfqs/:id/document` | Download the file an RFQ was created from |
 | GET | `/v1/rfqs` | List RFQs, newest first (`limit`, `cursor`) |
 | GET | `/v1/rfqs/:id` | RFQ with line items and latest extraction run (model, prompt, latency, tokens) |
 | PUT | `/v1/rfqs/:id/review` | Save corrected fields and items as a draft, or confirm them (`reviewed`). 422 if required details are missing, 409 if the RFQ changed since it was loaded |

@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
 import { and, asc, desc, eq, lt, or, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
-import { extractionRuns, rfqItems, rfqs } from "../db/schema.js";
+import { extractionRuns, rfqDocuments, rfqItems, rfqs } from "../db/schema.js";
 import { ExtractionError, type ExtractionResult } from "../extraction/extract.js";
+import { MAX_DOCUMENT_BYTES, sniffMime, type DocumentMime, type TranscriptionResult } from "../extraction/transcribe.js";
 import type { RFQ } from "../extraction/schema.js";
 import type { RfqDetailDto, RfqSummaryDto } from "./schemas.js";
 
@@ -9,6 +11,16 @@ import type { RfqDetailDto, RfqSummaryDto } from "./schemas.js";
 export interface Extractor {
   info: { model: string; promptVersion: string; thinking: string | null };
   extract(text: string): Promise<ExtractionResult>;
+  /** Document → text, the step before extract() for uploaded files. */
+  transcribe(bytes: Uint8Array, mimeType: DocumentMime): Promise<TranscriptionResult>;
+}
+
+/** An upload that can't be processed at all: nothing is stored. */
+export class DocumentRejectedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DocumentRejectedError";
+  }
 }
 
 export class NotFoundError extends Error {
@@ -23,6 +35,8 @@ export class ExtractionFailedError extends Error {
   constructor(
     public readonly rfqId: string,
     message: string,
+    /** Safe to show the user; otherwise a generic message is shown. */
+    public readonly publicMessage?: string,
   ) {
     super(message);
     this.name = "ExtractionFailedError";
@@ -62,8 +76,108 @@ export async function extractAndStore(
     .insert(rfqs)
     .values({ organizationId, sourceText: text, status: "extracting" })
     .returning({ id: rfqs.id });
-  const rfqId = created!.id;
+  await runExtraction(db, extractor, created!.id, text);
+  return getRfq(db, organizationId, created!.id);
+}
 
+/**
+ * Creates an RFQ from a PDF or image: stores the file, transcribes it, then extracts from the
+ * transcription. If reading fails the RFQ is kept as extraction_failed with the file attached.
+ */
+export async function extractDocumentAndStore(
+  db: Db,
+  extractor: Extractor,
+  organizationId: string,
+  file: { fileName: string; bytes: Uint8Array },
+): Promise<RfqDetailDto> {
+  if (file.bytes.length > MAX_DOCUMENT_BYTES) {
+    throw new DocumentRejectedError(`The file is larger than ${MAX_DOCUMENT_BYTES / 1024 / 1024} MB`);
+  }
+  const mimeType = sniffMime(file.bytes);
+  if (!mimeType) throw new DocumentRejectedError("Upload a PDF, PNG, JPEG or WebP file");
+
+  const rfqId = await db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(rfqs)
+      .values({ organizationId, sourceText: "", sourceKind: "document", status: "extracting" })
+      .returning({ id: rfqs.id });
+    await tx.insert(rfqDocuments).values({
+      rfqId: created!.id,
+      fileName: file.fileName,
+      mimeType,
+      sizeBytes: file.bytes.length,
+      sha256: createHash("sha256").update(file.bytes).digest("hex"),
+      data: Buffer.from(file.bytes),
+    });
+    return created!.id;
+  });
+
+  const fail = async (message: string, meta?: TranscriptionResult["meta"], publicMessage?: string) => {
+    await db.transaction(async (tx) => {
+      await tx.update(rfqs).set({ status: "extraction_failed" }).where(eq(rfqs.id, rfqId));
+      await tx.insert(extractionRuns).values({
+        rfqId,
+        kind: "transcribe",
+        status: "failed",
+        model: meta?.model ?? extractor.info.model,
+        modelVersion: meta?.modelVersion,
+        promptVersion: meta?.promptVersion ?? "t1",
+        latencyMs: meta?.latencyMs,
+        inputTokens: meta?.inputTokens,
+        outputTokens: meta?.outputTokens,
+        thinkingTokens: meta?.thinkingTokens,
+        attempts: meta?.attempts,
+        error: message,
+      });
+    });
+    throw new ExtractionFailedError(rfqId, message, publicMessage);
+  };
+
+  let transcription: TranscriptionResult;
+  try {
+    transcription = await extractor.transcribe(file.bytes, mimeType);
+  } catch (err) {
+    return fail(err instanceof Error ? err.message : String(err));
+  }
+  const { meta } = transcription;
+  if (!transcription.readable) {
+    const why = `The document can't be read: ${transcription.problem}`;
+    return fail(why, meta, `${why}. Try a sharper scan, or paste the text instead.`);
+  }
+
+  await db.transaction(async (tx) => {
+    await tx.update(rfqs).set({ sourceText: transcription.text }).where(eq(rfqs.id, rfqId));
+    await tx.insert(extractionRuns).values({
+      rfqId,
+      kind: "transcribe",
+      status: "succeeded",
+      model: meta.model,
+      modelVersion: meta.modelVersion,
+      promptVersion: meta.promptVersion,
+      latencyMs: meta.latencyMs,
+      inputTokens: meta.inputTokens,
+      outputTokens: meta.outputTokens,
+      thinkingTokens: meta.thinkingTokens,
+      attempts: meta.attempts,
+      output: { characters: transcription.text.length },
+    });
+  });
+  await runExtraction(db, extractor, rfqId, transcription.text);
+  return getRfq(db, organizationId, rfqId);
+}
+
+export async function getRfqDocument(db: Db, organizationId: string, rfqId: string) {
+  const [row] = await db
+    .select({ fileName: rfqDocuments.fileName, mimeType: rfqDocuments.mimeType, data: rfqDocuments.data })
+    .from(rfqDocuments)
+    .innerJoin(rfqs, eq(rfqs.id, rfqDocuments.rfqId))
+    .where(and(eq(rfqDocuments.rfqId, rfqId), eq(rfqs.organizationId, organizationId)));
+  if (!row) throw new NotFoundError("Document");
+  return row;
+}
+
+/** Runs text extraction for an RFQ in status "extracting" and stores the result or the failure. */
+async function runExtraction(db: Db, extractor: Extractor, rfqId: string, text: string): Promise<void> {
   let result: ExtractionResult;
   try {
     result = await extractor.extract(text);
@@ -136,8 +250,6 @@ export async function extractAndStore(
       output: result.data, // unsanitized model output, for audit and evals
     });
   });
-
-  return getRfq(db, organizationId, rfqId);
 }
 
 /**
@@ -223,9 +335,13 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
   const [succeeded] = await db
     .select({ output: extractionRuns.output })
     .from(extractionRuns)
-    .where(and(eq(extractionRuns.rfqId, id), eq(extractionRuns.status, "succeeded")))
+    .where(and(eq(extractionRuns.rfqId, id), eq(extractionRuns.status, "succeeded"), eq(extractionRuns.kind, "extract")))
     .orderBy(desc(extractionRuns.createdAt))
     .limit(1);
+  const [document] = await db
+    .select({ fileName: rfqDocuments.fileName, mimeType: rfqDocuments.mimeType, sizeBytes: rfqDocuments.sizeBytes })
+    .from(rfqDocuments)
+    .where(eq(rfqDocuments.rfqId, id));
 
   return {
     id: rfq.id,
@@ -261,6 +377,7 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
     latestExtraction: run
       ? {
           id: run.id,
+          kind: run.kind,
           status: run.status,
           model: run.model,
           modelVersion: run.modelVersion,
@@ -276,6 +393,10 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
         }
       : null,
     sourceText: rfq.sourceText,
+    source: {
+      kind: rfq.sourceKind,
+      document: document ?? null,
+    },
     createdAt: rfq.createdAt.toISOString(),
     updatedAt: rfq.updatedAt.toISOString(),
   };

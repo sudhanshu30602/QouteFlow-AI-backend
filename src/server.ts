@@ -1,4 +1,5 @@
 import { buildApp } from "./app.js";
+import { transcribeDocument } from "./extraction/transcribe.js";
 import { createTokenVerifier } from "./auth/verify.js";
 import { createDb } from "./db/client.js";
 import { loadEnv } from "./env.js";
@@ -15,6 +16,7 @@ const { db, close: closeDb } = createDb(env.DATABASE_URL);
 const extractor: Extractor = {
   info: { model: DEFAULT_MODEL, promptVersion: PROMPT_VERSION, thinking: DEFAULT_THINKING },
   extract: (text) => extractRFQ(text),
+  transcribe: (bytes, mimeType) => transcribeDocument(bytes, mimeType),
 };
 
 const matcher: Matcher = { embed: embedTexts, ranker: geminiRanker() };

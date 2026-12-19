@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   char,
+  customType,
   date,
   index,
   integer,
@@ -80,6 +81,11 @@ export const rfqStatus = pgEnum("rfq_status", [
   "reviewed", // a human confirmed the fields
 ]);
 
+export const rfqSourceKind = pgEnum("rfq_source_kind", [
+  "text", // pasted text
+  "document", // uploaded PDF or image; sourceText holds its transcription
+]);
+
 export const rfqs = pgTable(
   "rfqs",
   {
@@ -89,6 +95,7 @@ export const rfqs = pgTable(
       .references(() => organizations.id, { onDelete: "cascade" }),
     status: rfqStatus("status").notNull().default("extracting"),
     sourceText: text("source_text").notNull(),
+    sourceKind: rfqSourceKind("source_kind").notNull().default("text"),
 
     // Customer as written in the RFQ. Linking to a customers table (with
     // de-duplication) comes later; a snapshot keeps the original evidence.
@@ -140,6 +147,29 @@ export const rfqItems = pgTable(
 ).enableRLS();
 
 export const extractionStatus = pgEnum("extraction_status", ["succeeded", "failed"]);
+export const aiRunKind = pgEnum("ai_run_kind", [
+  "extract", // text → structured RFQ
+  "transcribe", // document → text
+]);
+
+const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({
+  dataType: () => "bytea",
+  fromDriver: (v) => Buffer.from(v),
+});
+
+/** The file an RFQ was created from, kept as evidence next to its transcription. */
+export const rfqDocuments = pgTable("rfq_documents", {
+  rfqId: uuid("rfq_id")
+    .primaryKey()
+    .references(() => rfqs.id, { onDelete: "cascade" }),
+  fileName: text("file_name").notNull(),
+  /** Detected from the file's bytes, not taken from the upload. */
+  mimeType: text("mime_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  sha256: char("sha256", { length: 64 }).notNull(),
+  data: bytea("data").notNull(),
+  createdAt,
+}).enableRLS();
 
 /** One row per AI extraction attempt: the audit trail for cost, latency and quality. */
 export const extractionRuns = pgTable(
@@ -150,6 +180,7 @@ export const extractionRuns = pgTable(
       .notNull()
       .references(() => rfqs.id, { onDelete: "cascade" }),
     status: extractionStatus("status").notNull(),
+    kind: aiRunKind("kind").notNull().default("extract"),
     model: text("model").notNull(),
     modelVersion: text("model_version"),
     promptVersion: text("prompt_version").notNull(),

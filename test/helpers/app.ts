@@ -15,14 +15,34 @@ export const sampleRfq: RFQ = RFQSchema.parse(
   JSON.parse(readFileSync("evals/expected/01-clean-email.json", "utf8")),
 );
 
+/** Fake AI. `read` fakes the document reader; by default every document reads as one line of text. */
 export function fakeExtractor(
   respond: (text: string) => RFQ | Error = () => sampleRfq,
-): Extractor & { calls: string[] } {
+  read: (bytes: Uint8Array) => { text: string; readable: boolean; problem?: string } | Error = () => ({
+    text: "Transcribed RFQ text",
+    readable: true,
+  }),
+): Extractor & { calls: string[]; reads: number } {
   const calls: string[] = [];
-  return {
+  const self = {
     calls,
+    reads: 0,
+    async transcribe(bytes: Uint8Array) {
+      self.reads++;
+      const out = read(bytes);
+      if (out instanceof Error) throw out;
+      return {
+        text: out.text,
+        readable: out.readable,
+        problem: out.problem ?? null,
+        meta: {
+          model: "fake-model", modelVersion: "fake-model-001", promptVersion: "t1",
+          latencyMs: 2000, inputTokens: 1500, outputTokens: 400, thinkingTokens: 0, attempts: 1,
+        },
+      };
+    },
     info: { model: "fake-model", promptVersion: "v2", thinking: "low" },
-    async extract(text): Promise<ExtractionResult> {
+    async extract(text: string): Promise<ExtractionResult> {
       calls.push(text);
       const out = respond(text);
       if (out instanceof Error) throw out;
@@ -42,6 +62,7 @@ export function fakeExtractor(
       };
     },
   };
+  return self;
 }
 
 /** Embeds by hashing words, so texts sharing words are close. By default nothing fits. */
