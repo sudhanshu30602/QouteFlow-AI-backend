@@ -1,0 +1,69 @@
+{
+  "customer": {
+    "company": "Aqua Pure Systems",
+    "contactName": "R. Venkatesh",
+    "email": null,
+    "phone": null
+  },
+  "rfqReference": "WTP-2027-08",
+  "requestedDeliveryDate": null,
+  "deliveryLocation": "Pump House 2, Hosur Road, Bengaluru",
+  "currency": null,
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "Butterfly valve DN150 PN16, wafer type",
+      "productCode": null,
+      "quantity": 12,
+      "unit": "pcs",
+      "specs": [
+        "DN150",
+        "PN16",
+        "wafer type"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Pressure gauge 0-10 bar, 100mm dial",
+      "productCode": null,
+      "quantity": null,
+      "unit": null,
+      "specs": [
+        "0-10 bar",
+        "100mm dial"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "PVC pipe 110mm, class 4, 6 m length",
+      "productCode": null,
+      "quantity": 80,
+      "unit": "pcs",
+      "specs": [
+        "110mm",
+        "class 4",
+        "6 m length"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Dosing pump, 10 l/h",
+      "productCode": null,
+      "quantity": null,
+      "unit": null,
+      "specs": [
+        "10 l/h"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Quantity of pressure gauges?",
+    "How many dosing pumps for 2 tanks?",
+    "Required delivery date?",
+    "Currency and payment terms?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.7
+}

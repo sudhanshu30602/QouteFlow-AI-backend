@@ -40,6 +40,19 @@ All data is **fictional** (`.example` domains) — safe for the Gemini free tier
 | k5-us-advise-qty | US address, no currency → null; table with part numbers; "please advise quantity" → null |
 | k6-eur-tender | Formal RFQ, "prices in EUR" → EUR; coils; "8 sets of 2" |
 
+## Prompt v3 trial (2026-12-19), not adopted
+Flash-Lite, thinking low, 3 runs each, all on the same day. Dev now has 13 cases: 09–13 were added for currency, missing quantities and chat-style text.
+
+| Set | v2 | v3 |
+|---|---|---|
+| Dev, 13 cases (v3 written on these) | 99.0% (99.7 / 99.0 / 98.4), 1 invented value | 99.5% (99.5 / 99.4 / 99.5), 0 invented |
+| holdout (seen) | 98.8% on 2026-12-13, 1–2 invented per run | 99.1% (all 3 runs), 0 invented |
+| **holdout2 (unseen)** | **99.9%** (100 / 99.8 / 100), 0 invented | **98.5%** (98.4 / 98.4 / 98.6), 0 invented |
+
+v3 fixed what it targeted, but lost on the only clean test, so **v2 stays the default**. Both v3 misses repeat in every run and come from its own rules: "x" listed as a count word overrode the container unit ("Cat6 cable 305m box x 8" → `pcs` instead of `box`), and the contact "Suresh Patil" was dropped because the signature line also says "Purchase Dept". Fixing either would mean tuning on holdout2, so a v4 needs new dev cases for these and a fresh holdout3.
+
+What v2 still gets wrong on dev: Hindi count words ("60 nag" → `nag` instead of `pcs`) and untranslated terms ("15 din me").
+
 ## Running
 ```
 npm run eval                      # all cases → evals/results/<date>-<model>-<prompt>.{json,md}

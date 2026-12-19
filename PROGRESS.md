@@ -18,6 +18,7 @@
 | B10 | Pricing engine + workspace quote settings (F12) | ✅ Done · 13 engine tests | `src/quotes/pricing.ts`, `GET/PUT /v1/settings`, migration `0005`, branch `feat/pricing-quotes` |
 | B11 | Quotes: create from confirmed RFQ, edit draft, price preview, issue, new version (F13) | ✅ Done · 13 API tests | `src/quotes/service.ts`, `src/routes/quotes.ts`, branch `feat/pricing-quotes` |
 | B12 | Quote PDF from the stored version (F15) | ✅ Done | `src/quotes/pdf.ts`, `GET /v1/quotes/:id/versions/:n/pdf`, branch `feat/pricing-quotes` |
+| B13 | Prompt v3 trial: 5 new dev cases, fresh holdout2 labelled first | ✅ Done · **not adopted**: dev 99.5% vs 99.0%, but unseen holdout2 98.5% vs v2's 99.9%. v2 stays default | `evals/holdout2/`, `evals/README.md`, branch `feat/ai-intake` |
 
 **Branches:** `feat/rfq-api` (B2–B5.1) merged. `feat/rfq-review` (B6, B7) merged. `feat/catalogue-matching` (B8, B9) → PR to `main`. `feat/pricing-quotes` (B10–B12) is stacked on it: merge `feat/catalogue-matching` first.
 

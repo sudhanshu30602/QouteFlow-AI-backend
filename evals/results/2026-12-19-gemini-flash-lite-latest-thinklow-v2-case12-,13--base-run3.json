@@ -1,0 +1,660 @@
+{
+  "date": "2026-12-19",
+  "model": "gemini-flash-lite-latest",
+  "thinking": "low",
+  "modelVersion": "gemini-3.5-flash-lite",
+  "promptVersion": "v2",
+  "set": "dev",
+  "summary": {
+    "cases": 2,
+    "failed": 0,
+    "fieldAccuracyMacro": 0.9492610837438424,
+    "fieldAccuracyMicro": 0.9444743935309973,
+    "exactFieldAccuracy": 0.9411764705882353,
+    "items": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "countExact": 2
+    },
+    "hallucinations": 0,
+    "nullOpportunities": 28,
+    "injectionCorrect": 2,
+    "latencyMs": {
+      "avg": 1391,
+      "p50": 1337,
+      "max": 1445
+    },
+    "tokens": {
+      "input": 1819,
+      "output": 815,
+      "thinking": 0
+    }
+  },
+  "results": [
+    {
+      "id": "12-whatsapp-hinglish-pune",
+      "ok": true,
+      "expectedItems": 4,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Om Sai Plumbing Works",
+            "actual": "Om Sai Plumbing Works"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Sunil",
+            "actual": "Sunil"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Hadapsar, Pune",
+            "actual": "hadapsar pune"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 0.4,
+            "outcome": "partial",
+            "expected": "15 days",
+            "actual": "15 din me"
+          },
+          {
+            "field": "item[0] \"PVC pipe 4 inch 6kg\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "PVC pipe 4 inch 6kg",
+            "actual": "PVC pipe 4 inch 6kg"
+          },
+          {
+            "field": "item[0] \"PVC pipe 4 inch 6kg\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"PVC pipe 4 inch 6kg\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 60,
+            "actual": 60
+          },
+          {
+            "field": "item[0] \"PVC pipe 4 inch 6kg\".unit",
+            "kind": "exact",
+            "score": 0,
+            "outcome": "wrong",
+            "expected": "pcs",
+            "actual": "nag"
+          },
+          {
+            "field": "item[0] \"PVC pipe 4 inch 6kg\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Elbow 4 inch\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Elbow 4 inch",
+            "actual": "elbow 4 inch"
+          },
+          {
+            "field": "item[1] \"Elbow 4 inch\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Elbow 4 inch\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 40,
+            "actual": 40
+          },
+          {
+            "field": "item[1] \"Elbow 4 inch\".unit",
+            "kind": "exact",
+            "score": 0,
+            "outcome": "wrong",
+            "expected": "pcs",
+            "actual": "nag"
+          },
+          {
+            "field": "item[1] \"Elbow 4 inch\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Clamps 4 inch\".description",
+            "kind": "fuzzy",
+            "score": 0.8571428571428571,
+            "outcome": "correct",
+            "expected": "Clamps 4 inch",
+            "actual": "clamps 4 inch wale"
+          },
+          {
+            "field": "item[2] \"Clamps 4 inch\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Clamps 4 inch\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Clamps 4 inch\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Clamps 4 inch\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Solvent cement 1 litre tin\".description",
+            "kind": "fuzzy",
+            "score": 0.8000000000000002,
+            "outcome": "correct",
+            "expected": "Solvent cement 1 litre tin",
+            "actual": "solvent cement 1 litre dabba"
+          },
+          {
+            "field": "item[3] \"Solvent cement 1 litre tin\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Solvent cement 1 litre tin\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 10,
+            "actual": 10
+          },
+          {
+            "field": "item[3] \"Solvent cement 1 litre tin\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[3] \"Solvent cement 1 litre tin\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 0.8985221674876848,
+        "items": {
+          "expected": 4,
+          "predicted": 4,
+          "matched": 4,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 15,
+        "soft": {
+          "notesF1": 0,
+          "specsF1": 0.95,
+          "missingInfoExpected": 3,
+          "missingInfoActual": 2,
+          "confidence": 0.85
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Om Sai Plumbing Works",
+          "contactName": "Sunil",
+          "email": null,
+          "phone": null
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "hadapsar pune",
+        "currency": null,
+        "paymentTerms": "15 din me",
+        "lineItems": [
+          {
+            "description": "PVC pipe 4 inch 6kg",
+            "productCode": null,
+            "quantity": 60,
+            "unit": "nag",
+            "specs": [
+              "4 inch",
+              "6kg"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "elbow 4 inch",
+            "productCode": null,
+            "quantity": 40,
+            "unit": "nag",
+            "specs": [
+              "4 inch"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "solvent cement 1 litre dabba",
+            "productCode": null,
+            "quantity": 10,
+            "unit": "pcs",
+            "specs": [
+              "1 litre",
+              "dabba"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "clamps 4 inch wale",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "4 inch"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "urgent",
+        "missingInfo": [
+          "What is the quantity for the 4 inch clamps?",
+          "What is the required delivery date?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.85
+      },
+      "meta": {
+        "latencyMs": 1445,
+        "inputTokens": 910,
+        "outputTokens": 439,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "13-sms-short-chennai",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Sri Murugan Constructions",
+            "actual": "Sri Murugan Constructions"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Arun",
+            "actual": "Arun"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "94440 12873",
+            "actual": "94440 12873"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Guindy, Chennai",
+            "actual": "Guindy, Chennai"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"MS angle 50x50x5\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "MS angle 50x50x5",
+            "actual": "MS angle 50x50x5"
+          },
+          {
+            "field": "item[0] \"MS angle 50x50x5\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"MS angle 50x50x5\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 2,
+            "actual": 2
+          },
+          {
+            "field": "item[0] \"MS angle 50x50x5\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "ton",
+            "actual": "ton"
+          },
+          {
+            "field": "item[0] \"MS angle 50x50x5\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"MS channel 100x50\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "MS channel 100x50",
+            "actual": "MS channel 100x50"
+          },
+          {
+            "field": "item[1] \"MS channel 100x50\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"MS channel 100x50\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1.5,
+            "actual": 1.5
+          },
+          {
+            "field": "item[1] \"MS channel 100x50\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "ton",
+            "actual": "ton"
+          },
+          {
+            "field": "item[1] \"MS channel 100x50\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"GI sheet 0.5mm\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "GI sheet 0.5mm",
+            "actual": "GI sheet 0.5mm"
+          },
+          {
+            "field": "item[2] \"GI sheet 0.5mm\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"GI sheet 0.5mm\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"GI sheet 0.5mm\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"GI sheet 0.5mm\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 13,
+        "soft": {
+          "notesF1": 0,
+          "specsF1": 0.7111111111111111,
+          "missingInfoExpected": 3,
+          "missingInfoActual": 1,
+          "confidence": 0.95
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Sri Murugan Constructions",
+          "contactName": "Arun",
+          "email": null,
+          "phone": "94440 12873"
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "Guindy, Chennai",
+        "currency": null,
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "MS angle 50x50x5",
+            "productCode": null,
+            "quantity": 2,
+            "unit": "ton",
+            "specs": [
+              "50x50x5",
+              "MS"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "MS channel 100x50",
+            "productCode": null,
+            "quantity": 1.5,
+            "unit": "ton",
+            "specs": [
+              "100x50",
+              "MS"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "GI sheet 0.5mm",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "0.5mm",
+              "GI"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "Pls send by evening.",
+        "missingInfo": [
+          "What is the quantity for the GI sheet 0.5mm?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.95
+      },
+      "meta": {
+        "latencyMs": 1337,
+        "inputTokens": 909,
+        "outputTokens": 376,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    }
+  ]
+}

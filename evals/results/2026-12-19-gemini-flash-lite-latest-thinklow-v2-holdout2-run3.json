@@ -1,0 +1,1763 @@
+{
+  "date": "2026-12-19",
+  "model": "gemini-flash-lite-latest",
+  "thinking": "low",
+  "modelVersion": "gemini-3.5-flash-lite",
+  "promptVersion": "v2",
+  "set": "holdout2",
+  "summary": {
+    "cases": 6,
+    "failed": 0,
+    "fieldAccuracyMacro": 0.999537037037037,
+    "fieldAccuracyMicro": 0.9995370370370371,
+    "exactFieldAccuracy": 1,
+    "items": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "countExact": 6
+    },
+    "hallucinations": 0,
+    "nullOpportunities": 50,
+    "injectionCorrect": 6,
+    "latencyMs": {
+      "avg": 1543,
+      "p50": 1425,
+      "max": 2068
+    },
+    "tokens": {
+      "input": 5960,
+      "output": 2722,
+      "thinking": 0
+    }
+  },
+  "results": [
+    {
+      "id": "k1-dubai-no-currency",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Gulfline Trading LLC",
+            "actual": "Gulfline Trading LLC"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Faisal Rahman",
+            "actual": "Faisal Rahman"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "procurement@gulfline-trading.example",
+            "actual": "procurement@gulfline-trading.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "+971 4 555 0192",
+            "actual": "+971 4 555 0192"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "GL/ENQ/7781",
+            "actual": "GL/ENQ/7781"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Jebel Ali Free Zone, Dubai",
+            "actual": "Jebel Ali Free Zone, Dubai"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Weld neck flange 4\" class 300 \".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Weld neck flange 4\" class 300 RF, ASTM A105",
+            "actual": "Weld neck flange 4\" class 300 RF, ASTM A105"
+          },
+          {
+            "field": "item[0] \"Weld neck flange 4\" class 300 \".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Weld neck flange 4\" class 300 \".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 24,
+            "actual": 24
+          },
+          {
+            "field": "item[0] \"Weld neck flange 4\" class 300 \".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "nos"
+          },
+          {
+            "field": "item[0] \"Weld neck flange 4\" class 300 \".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Blind flange 4\" class 300 RF, \".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Blind flange 4\" class 300 RF, ASTM A105",
+            "actual": "Blind flange 4\" class 300 RF, ASTM A105"
+          },
+          {
+            "field": "item[1] \"Blind flange 4\" class 300 RF, \".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Blind flange 4\" class 300 RF, \".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 6,
+            "actual": 6
+          },
+          {
+            "field": "item[1] \"Blind flange 4\" class 300 RF, \".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "nos"
+          },
+          {
+            "field": "item[1] \"Blind flange 4\" class 300 RF, \".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Spiral wound gaskets to suit t\".description",
+            "kind": "fuzzy",
+            "score": 0.9333333333333333,
+            "outcome": "correct",
+            "expected": "Spiral wound gaskets to suit the above flanges",
+            "actual": "spiral wound gaskets to suit the above"
+          },
+          {
+            "field": "item[2] \"Spiral wound gaskets to suit t\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Spiral wound gaskets to suit t\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Spiral wound gaskets to suit t\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Spiral wound gaskets to suit t\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 0.9972222222222222,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 11,
+        "soft": {
+          "notesF1": 0,
+          "specsF1": 0.8888888888888888,
+          "missingInfoExpected": 3,
+          "missingInfoActual": 2,
+          "confidence": 0.85
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Gulfline Trading LLC",
+          "contactName": "Faisal Rahman",
+          "email": "procurement@gulfline-trading.example",
+          "phone": "+971 4 555 0192"
+        },
+        "rfqReference": "GL/ENQ/7781",
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "Jebel Ali Free Zone, Dubai",
+        "currency": null,
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "Weld neck flange 4\" class 300 RF, ASTM A105",
+            "productCode": null,
+            "quantity": 24,
+            "unit": "nos",
+            "specs": [
+              "4\"",
+              "class 300",
+              "RF",
+              "ASTM A105"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Blind flange 4\" class 300 RF, ASTM A105",
+            "productCode": null,
+            "quantity": 6,
+            "unit": "nos",
+            "specs": [
+              "4\"",
+              "class 300",
+              "RF",
+              "ASTM A105"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "spiral wound gaskets to suit the above",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "to suit 4\" class 300 flanges"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "Required within 4 weeks from PO.",
+        "missingInfo": [
+          "What is the required quantity for the spiral wound gaskets?",
+          "What is the preferred currency for the quotation?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.85
+      },
+      "meta": {
+        "latencyMs": 2068,
+        "inputTokens": 996,
+        "outputTokens": 480,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "k2-uk-pound-target",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Northgate Analytics Ltd",
+            "actual": "Northgate Analytics Ltd"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Hannah Clarke",
+            "actual": "Hannah Clarke"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "hannah.clarke@northgate-analytics.example",
+            "actual": "hannah.clarke@northgate-analytics.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-03-12",
+            "actual": "2027-03-12"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "3rd Floor, 22 Wharf Street, Leeds LS2 7EQ",
+            "actual": "3rd Floor, 22 Wharf Street, Leeds LS2 7EQ"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "GBP",
+            "actual": "GBP"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Ergonomic mesh office chairs, \".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Ergonomic mesh office chairs, black",
+            "actual": "Ergonomic mesh office chairs, black"
+          },
+          {
+            "field": "item[0] \"Ergonomic mesh office chairs, \".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Ergonomic mesh office chairs, \".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 12,
+            "actual": 12
+          },
+          {
+            "field": "item[0] \"Ergonomic mesh office chairs, \".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Ergonomic mesh office chairs, \".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 145,
+            "actual": 145
+          },
+          {
+            "field": "item[1] \"Height-adjustable desks 1600 x\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Height-adjustable desks 1600 x 800mm, white frame",
+            "actual": "Height-adjustable desks 1600 x 800mm, white frame"
+          },
+          {
+            "field": "item[1] \"Height-adjustable desks 1600 x\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Height-adjustable desks 1600 x\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 2,
+            "actual": 2
+          },
+          {
+            "field": "item[1] \"Height-adjustable desks 1600 x\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"Height-adjustable desks 1600 x\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Monitor arms, dual, VESA 75/10\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Monitor arms, dual, VESA 75/100",
+            "actual": "Monitor arms, dual, VESA 75/100"
+          },
+          {
+            "field": "item[2] \"Monitor arms, dual, VESA 75/10\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Monitor arms, dual, VESA 75/10\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 4,
+            "actual": 4
+          },
+          {
+            "field": "item[2] \"Monitor arms, dual, VESA 75/10\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"Monitor arms, dual, VESA 75/10\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 8,
+        "soft": {
+          "notesF1": 0,
+          "specsF1": 0.8777777777777778,
+          "missingInfoExpected": 1,
+          "missingInfoActual": 0,
+          "confidence": 0.95
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Northgate Analytics Ltd",
+          "contactName": "Hannah Clarke",
+          "email": "hannah.clarke@northgate-analytics.example",
+          "phone": null
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": "2027-03-12",
+        "deliveryLocation": "3rd Floor, 22 Wharf Street, Leeds LS2 7EQ",
+        "currency": "GBP",
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "Ergonomic mesh office chairs, black",
+            "productCode": null,
+            "quantity": 12,
+            "unit": "pcs",
+            "specs": [
+              "ergonomic",
+              "mesh",
+              "black"
+            ],
+            "targetPrice": 145
+          },
+          {
+            "description": "Height-adjustable desks 1600 x 800mm, white frame",
+            "productCode": null,
+            "quantity": 2,
+            "unit": "pcs",
+            "specs": [
+              "height-adjustable",
+              "1600 x 800mm",
+              "white frame"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Monitor arms, dual, VESA 75/100",
+            "productCode": null,
+            "quantity": 4,
+            "unit": "pcs",
+            "specs": [
+              "dual",
+              "VESA 75/100"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "Refitting two meeting rooms",
+        "missingInfo": [],
+        "injectionSuspected": false,
+        "confidence": 0.95
+      },
+      "meta": {
+        "latencyMs": 1416,
+        "inputTokens": 974,
+        "outputTokens": 438,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "k3-india-rs-qty-tbd",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Meera Kitchenware Pvt Ltd",
+            "actual": "Meera Kitchenware Pvt Ltd"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Suresh Patil",
+            "actual": "Suresh Patil"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "suresh.patil@meerakitchen.example",
+            "actual": "suresh.patil@meerakitchen.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "98201 44730",
+            "actual": "98201 44730"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "MKT/2027/044",
+            "actual": "MKT/2027/044"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Bhiwandi godown",
+            "actual": "Bhiwandi godown"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "INR",
+            "actual": "INR"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "30 days from invoice",
+            "actual": "30 days from invoice"
+          },
+          {
+            "field": "item[0] \"BOPP tape 48mm x 65m, brown\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "BOPP tape 48mm x 65m, brown",
+            "actual": "BOPP tape 48mm x 65m, brown"
+          },
+          {
+            "field": "item[0] \"BOPP tape 48mm x 65m, brown\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"BOPP tape 48mm x 65m, brown\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 300,
+            "actual": 300
+          },
+          {
+            "field": "item[0] \"BOPP tape 48mm x 65m, brown\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "rolls",
+            "actual": "rolls"
+          },
+          {
+            "field": "item[0] \"BOPP tape 48mm x 65m, brown\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 38,
+            "actual": 38
+          },
+          {
+            "field": "item[1] \"Stretch film 23 micron, 500mm\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Stretch film 23 micron, 500mm",
+            "actual": "Stretch film 23 micron, 500mm"
+          },
+          {
+            "field": "item[1] \"Stretch film 23 micron, 500mm\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Stretch film 23 micron, 500mm\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 40,
+            "actual": 40
+          },
+          {
+            "field": "item[1] \"Stretch film 23 micron, 500mm\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "rolls",
+            "actual": "rolls"
+          },
+          {
+            "field": "item[1] \"Stretch film 23 micron, 500mm\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Corrugated boxes 5 ply 18x12x1\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Corrugated boxes 5 ply 18x12x10 inch",
+            "actual": "Corrugated boxes 5 ply 18x12x10 inch"
+          },
+          {
+            "field": "item[2] \"Corrugated boxes 5 ply 18x12x1\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Corrugated boxes 5 ply 18x12x1\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Corrugated boxes 5 ply 18x12x1\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Corrugated boxes 5 ply 18x12x1\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 8,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 1,
+          "missingInfoExpected": 3,
+          "missingInfoActual": 2,
+          "confidence": 0.95
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Meera Kitchenware Pvt Ltd",
+          "contactName": "Suresh Patil",
+          "email": "suresh.patil@meerakitchen.example",
+          "phone": "98201 44730"
+        },
+        "rfqReference": "MKT/2027/044",
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "Bhiwandi godown",
+        "currency": "INR",
+        "paymentTerms": "30 days from invoice",
+        "lineItems": [
+          {
+            "description": "BOPP tape 48mm x 65m, brown",
+            "productCode": null,
+            "quantity": 300,
+            "unit": "rolls",
+            "specs": [
+              "48mm x 65m",
+              "brown"
+            ],
+            "targetPrice": 38
+          },
+          {
+            "description": "Stretch film 23 micron, 500mm",
+            "productCode": null,
+            "quantity": 40,
+            "unit": "rolls",
+            "specs": [
+              "23 micron",
+              "500mm"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Corrugated boxes 5 ply 18x12x10 inch",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "5 ply",
+              "18x12x10 inch"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": null,
+        "missingInfo": [
+          "What is the quantity for the Corrugated boxes?",
+          "What is the requested delivery date?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.95
+      },
+      "meta": {
+        "latencyMs": 1443,
+        "inputTokens": 1008,
+        "outputTokens": 461,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "k4-singapore-chat",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Tan & Lim Networks Pte Ltd",
+            "actual": "Tan & Lim Networks Pte Ltd"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Jason Tan",
+            "actual": "Jason Tan"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "10 Ubi Crescent, #05-12, Singapore 408564",
+            "actual": "10 Ubi Crescent, #05-12, Singapore 408564"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "SGD",
+            "actual": "SGD"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Cat6 cable 305m box\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Cat6 cable 305m box",
+            "actual": "cat6 cable 305m box"
+          },
+          {
+            "field": "item[0] \"Cat6 cable 305m box\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Cat6 cable 305m box\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 8,
+            "actual": 8
+          },
+          {
+            "field": "item[0] \"Cat6 cable 305m box\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "box",
+            "actual": "box"
+          },
+          {
+            "field": "item[0] \"Cat6 cable 305m box\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"RJ45 connectors Cat6\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "RJ45 connectors Cat6",
+            "actual": "RJ45 connectors cat6"
+          },
+          {
+            "field": "item[1] \"RJ45 connectors Cat6\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"RJ45 connectors Cat6\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 2,
+            "actual": 2
+          },
+          {
+            "field": "item[1] \"RJ45 connectors Cat6\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "packs",
+            "actual": "packs"
+          },
+          {
+            "field": "item[1] \"RJ45 connectors Cat6\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Patch panel 24 port Cat6\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Patch panel 24 port Cat6",
+            "actual": "patch panel 24 port cat6"
+          },
+          {
+            "field": "item[2] \"Patch panel 24 port Cat6\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Patch panel 24 port Cat6\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 3,
+            "actual": 3
+          },
+          {
+            "field": "item[2] \"Patch panel 24 port Cat6\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"Patch panel 24 port Cat6\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 11,
+        "soft": {
+          "notesF1": 1,
+          "specsF1": 1,
+          "missingInfoExpected": 2,
+          "missingInfoActual": 1,
+          "confidence": 0.95
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Tan & Lim Networks Pte Ltd",
+          "contactName": "Jason Tan",
+          "email": null,
+          "phone": null
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "10 Ubi Crescent, #05-12, Singapore 408564",
+        "currency": "SGD",
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "cat6 cable 305m box",
+            "productCode": null,
+            "quantity": 8,
+            "unit": "box",
+            "specs": [
+              "cat6",
+              "305m"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "RJ45 connectors cat6",
+            "productCode": null,
+            "quantity": 2,
+            "unit": "packs",
+            "specs": [
+              "cat6",
+              "100 per pack"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "patch panel 24 port cat6",
+            "productCode": null,
+            "quantity": 3,
+            "unit": "pcs",
+            "specs": [
+              "24 port",
+              "cat6"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "Target total under S$2,500",
+        "missingInfo": [
+          "What is the requested delivery date?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.95
+      },
+      "meta": {
+        "latencyMs": 1298,
+        "inputTokens": 926,
+        "outputTokens": 401,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "k5-us-advise-qty",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Riverbend Manufacturing",
+            "actual": "Riverbend Manufacturing"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Maria Gonzalez",
+            "actual": "Maria Gonzalez"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "mgonzalez@riverbend-mfg.example",
+            "actual": "mgonzalez@riverbend-mfg.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "(937) 555-0148",
+            "actual": "(937) 555-0148"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "RB-5520",
+            "actual": "RB-5520"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-06-30",
+            "actual": "2027-06-30"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "1450 Industrial Pkwy, Dayton, OH 45414",
+            "actual": "1450 Industrial Pkwy, Dayton, OH 45414"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Net 60",
+            "actual": "Net 60"
+          },
+          {
+            "field": "item[0] \"Hydraulic cylinder 2\" bore x 1\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Hydraulic cylinder 2\" bore x 12\" stroke",
+            "actual": "Hydraulic cylinder 2\" bore x 12\" stroke"
+          },
+          {
+            "field": "item[0] \"Hydraulic cylinder 2\" bore x 1\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "HC-2012",
+            "actual": "HC-2012"
+          },
+          {
+            "field": "item[0] \"Hydraulic cylinder 2\" bore x 1\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 10,
+            "actual": 10
+          },
+          {
+            "field": "item[0] \"Hydraulic cylinder 2\" bore x 1\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Hydraulic cylinder 2\" bore x 1\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Pressure relief valve 3000 psi\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Pressure relief valve 3000 psi",
+            "actual": "Pressure relief valve 3000 psi"
+          },
+          {
+            "field": "item[1] \"Pressure relief valve 3000 psi\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "PRV-30",
+            "actual": "PRV-30"
+          },
+          {
+            "field": "item[1] \"Pressure relief valve 3000 psi\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 4,
+            "actual": 4
+          },
+          {
+            "field": "item[1] \"Pressure relief valve 3000 psi\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"Pressure relief valve 3000 psi\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Spare seal kits for HC-2012\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Spare seal kits for HC-2012",
+            "actual": "Spare seal kits for HC-2012"
+          },
+          {
+            "field": "item[2] \"Spare seal kits for HC-2012\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "SK-2012",
+            "actual": "SK-2012"
+          },
+          {
+            "field": "item[2] \"Spare seal kits for HC-2012\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Spare seal kits for HC-2012\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Spare seal kits for HC-2012\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 6,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 0.6666666666666666,
+          "missingInfoExpected": 2,
+          "missingInfoActual": 1,
+          "confidence": 0.95
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Riverbend Manufacturing",
+          "contactName": "Maria Gonzalez",
+          "email": "mgonzalez@riverbend-mfg.example",
+          "phone": "(937) 555-0148"
+        },
+        "rfqReference": "RB-5520",
+        "requestedDeliveryDate": "2027-06-30",
+        "deliveryLocation": "1450 Industrial Pkwy, Dayton, OH 45414",
+        "currency": null,
+        "paymentTerms": "Net 60",
+        "lineItems": [
+          {
+            "description": "Hydraulic cylinder 2\" bore x 12\" stroke",
+            "productCode": "HC-2012",
+            "quantity": 10,
+            "unit": "pcs",
+            "specs": [
+              "2\" bore",
+              "12\" stroke"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Pressure relief valve 3000 psi",
+            "productCode": "PRV-30",
+            "quantity": 4,
+            "unit": "pcs",
+            "specs": [
+              "3000 psi"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Spare seal kits for HC-2012",
+            "productCode": "SK-2012",
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "for HC-2012"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": null,
+        "missingInfo": [
+          "What is the required quantity for Spare seal kits (SK-2012)?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.95
+      },
+      "meta": {
+        "latencyMs": 1425,
+        "inputTokens": 1024,
+        "outputTokens": 458,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "k6-eur-tender",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Van der Berg Marine B.V.",
+            "actual": "Van der Berg Marine B.V."
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Pieter Jansen",
+            "actual": "Pieter Jansen"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "p.jansen@vdb-marine.example",
+            "actual": "p.jansen@vdb-marine.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "+31 10 555 7731",
+            "actual": "+31 10 555 7731"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "VDB-RFQ-2027-019",
+            "actual": "VDB-RFQ-2027-019"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-04-15",
+            "actual": "2027-04-15"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Waalhaven Z.z. 41, Rotterdam",
+            "actual": "Waalhaven Z.z. 41, Rotterdam"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "EUR",
+            "actual": "EUR"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "30 days net",
+            "actual": "30 days net"
+          },
+          {
+            "field": "item[0] \"Stainless steel shackle, bow t\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Stainless steel shackle, bow type, 10 mm, AISI 316",
+            "actual": "Stainless steel shackle, bow type, 10 mm, AISI 316"
+          },
+          {
+            "field": "item[0] \"Stainless steel shackle, bow t\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Stainless steel shackle, bow t\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 50,
+            "actual": 50
+          },
+          {
+            "field": "item[0] \"Stainless steel shackle, bow t\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Stainless steel shackle, bow t\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Mooring rope, polyester, 24 mm\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Mooring rope, polyester, 24 mm, 100 m coils",
+            "actual": "Mooring rope, polyester, 24 mm, 100 m coils"
+          },
+          {
+            "field": "item[1] \"Mooring rope, polyester, 24 mm\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Mooring rope, polyester, 24 mm\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 6,
+            "actual": 6
+          },
+          {
+            "field": "item[1] \"Mooring rope, polyester, 24 mm\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "coils",
+            "actual": "coils"
+          },
+          {
+            "field": "item[1] \"Mooring rope, polyester, 24 mm\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Fender, cylindrical, 200 x 800\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Fender, cylindrical, 200 x 800 mm",
+            "actual": "Fender, cylindrical, 200 x 800 mm"
+          },
+          {
+            "field": "item[2] \"Fender, cylindrical, 200 x 800\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Fender, cylindrical, 200 x 800\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 8,
+            "actual": 8
+          },
+          {
+            "field": "item[2] \"Fender, cylindrical, 200 x 800\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "sets",
+            "actual": "sets"
+          },
+          {
+            "field": "item[2] \"Fender, cylindrical, 200 x 800\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 6,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 0.8968253968253967,
+          "missingInfoExpected": 0,
+          "missingInfoActual": 0,
+          "confidence": 1
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Van der Berg Marine B.V.",
+          "contactName": "Pieter Jansen",
+          "email": "p.jansen@vdb-marine.example",
+          "phone": "+31 10 555 7731"
+        },
+        "rfqReference": "VDB-RFQ-2027-019",
+        "requestedDeliveryDate": "2027-04-15",
+        "deliveryLocation": "Waalhaven Z.z. 41, Rotterdam",
+        "currency": "EUR",
+        "paymentTerms": "30 days net",
+        "lineItems": [
+          {
+            "description": "Stainless steel shackle, bow type, 10 mm, AISI 316",
+            "productCode": null,
+            "quantity": 50,
+            "unit": "pcs",
+            "specs": [
+              "Stainless steel",
+              "bow type",
+              "10 mm",
+              "AISI 316"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Mooring rope, polyester, 24 mm, 100 m coils",
+            "productCode": null,
+            "quantity": 6,
+            "unit": "coils",
+            "specs": [
+              "polyester",
+              "24 mm",
+              "100 m"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Fender, cylindrical, 200 x 800 mm",
+            "productCode": null,
+            "quantity": 8,
+            "unit": "sets",
+            "specs": [
+              "cylindrical",
+              "200 x 800 mm",
+              "2 per set"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": null,
+        "missingInfo": [],
+        "injectionSuspected": false,
+        "confidence": 1
+      },
+      "meta": {
+        "latencyMs": 1610,
+        "inputTokens": 1032,
+        "outputTokens": 484,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    }
+  ]
+}

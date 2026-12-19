@@ -64,7 +64,7 @@ async function loadCases(set: EvalSet, filter?: string) {
   const cases = [];
   for (const f of files) {
     const id = f.replace(/\.txt$/, "");
-    if (filter && !id.includes(filter)) continue;
+    if (filter && !filter.split(",").some((f) => id.includes(f.trim()))) continue;
     const text = await readFile(path.join(RFQ_DIR, f), "utf8");
     const expected = RFQSchema.parse(
       JSON.parse(await readFile(path.join(EXPECTED_DIR, `${id}.json`), "utf8")),

@@ -1,0 +1,951 @@
+{
+  "date": "2026-12-19",
+  "model": "gemini-flash-lite-latest",
+  "thinking": "low",
+  "modelVersion": "gemini-3.5-flash-lite",
+  "promptVersion": "v2",
+  "set": "dev",
+  "summary": {
+    "cases": 3,
+    "failed": 0,
+    "fieldAccuracyMacro": 1,
+    "fieldAccuracyMicro": 1,
+    "exactFieldAccuracy": 1,
+    "items": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "countExact": 3
+    },
+    "hallucinations": 0,
+    "nullOpportunities": 37,
+    "injectionCorrect": 3,
+    "latencyMs": {
+      "avg": 1415,
+      "p50": 1404,
+      "max": 1455
+    },
+    "tokens": {
+      "input": 2944,
+      "output": 1261,
+      "thinking": 0
+    }
+  },
+  "results": [
+    {
+      "id": "09-currency-from-address",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Precision Auto Components",
+            "actual": "Precision Auto Components"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Kavita Shah",
+            "actual": "Kavita Shah"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "kavita.shah@precisionauto.example",
+            "actual": "kavita.shah@precisionauto.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Unit 5, Marol Industrial Estate, Andheri East, Mumbai 400059",
+            "actual": "Unit 5, Marol Industrial Estate, Andheri East, Mumbai 400059"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Hex bolt M12 x 60, grade 8.8, \".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Hex bolt M12 x 60, grade 8.8, zinc plated",
+            "actual": "Hex bolt M12 x 60, grade 8.8, zinc plated"
+          },
+          {
+            "field": "item[0] \"Hex bolt M12 x 60, grade 8.8, \".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Hex bolt M12 x 60, grade 8.8, \".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1500,
+            "actual": 1500
+          },
+          {
+            "field": "item[0] \"Hex bolt M12 x 60, grade 8.8, \".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "nos"
+          },
+          {
+            "field": "item[0] \"Hex bolt M12 x 60, grade 8.8, \".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Hex nut M12, grade 8, zinc pla\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Hex nut M12, grade 8, zinc plated",
+            "actual": "Hex nut M12, grade 8, zinc plated"
+          },
+          {
+            "field": "item[1] \"Hex nut M12, grade 8, zinc pla\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Hex nut M12, grade 8, zinc pla\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1500,
+            "actual": 1500
+          },
+          {
+            "field": "item[1] \"Hex nut M12, grade 8, zinc pla\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "nos"
+          },
+          {
+            "field": "item[1] \"Hex nut M12, grade 8, zinc pla\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Plain washers M12, matching\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Plain washers M12, matching",
+            "actual": "matching plain washers M12"
+          },
+          {
+            "field": "item[2] \"Plain washers M12, matching\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Plain washers M12, matching\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Plain washers M12, matching\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Plain washers M12, matching\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 13,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 1,
+          "missingInfoExpected": 3,
+          "missingInfoActual": 3,
+          "confidence": 0.85
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Precision Auto Components",
+          "contactName": "Kavita Shah",
+          "email": "kavita.shah@precisionauto.example",
+          "phone": null
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "Unit 5, Marol Industrial Estate, Andheri East, Mumbai 400059",
+        "currency": null,
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "Hex bolt M12 x 60, grade 8.8, zinc plated",
+            "productCode": null,
+            "quantity": 1500,
+            "unit": "nos",
+            "specs": [
+              "M12 x 60",
+              "grade 8.8",
+              "zinc plated"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Hex nut M12, grade 8, zinc plated",
+            "productCode": null,
+            "quantity": 1500,
+            "unit": "nos",
+            "specs": [
+              "M12",
+              "grade 8",
+              "zinc plated"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "matching plain washers M12",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "M12"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": null,
+        "missingInfo": [
+          "What is the required quantity for the plain washers M12?",
+          "What is the requested delivery date?",
+          "What is the preferred currency for the quotation?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.85
+      },
+      "meta": {
+        "latencyMs": 1385,
+        "inputTokens": 966,
+        "outputTokens": 455,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "10-currency-stated-aud",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Harbourside Cafe Pty Ltd",
+            "actual": "Harbourside Cafe Pty Ltd"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Liam O'Connor",
+            "actual": "Liam O'Connor"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "liam@harbourside-cafe.example",
+            "actual": "liam@harbourside-cafe.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "0412 555 019",
+            "actual": "0412 555 019"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-05-01",
+            "actual": "2027-05-01"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "88 Beach Road, St Kilda VIC 3182",
+            "actual": "88 Beach Road, St Kilda VIC 3182"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "AUD",
+            "actual": "AUD"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Commercial espresso machine, 2\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Commercial espresso machine, 2 group",
+            "actual": "Commercial espresso machine, 2 group"
+          },
+          {
+            "field": "item[0] \"Commercial espresso machine, 2\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Commercial espresso machine, 2\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1,
+            "actual": 1
+          },
+          {
+            "field": "item[0] \"Commercial espresso machine, 2\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "unit"
+          },
+          {
+            "field": "item[0] \"Commercial espresso machine, 2\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Stainless steel prep bench 180\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Stainless steel prep bench 1800mm",
+            "actual": "Stainless steel prep bench 1800mm"
+          },
+          {
+            "field": "item[1] \"Stainless steel prep bench 180\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Stainless steel prep bench 180\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 2,
+            "actual": 2
+          },
+          {
+            "field": "item[1] \"Stainless steel prep bench 180\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"Stainless steel prep bench 180\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Bar stools, timber, 75cm seat \".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Bar stools, timber, 75cm seat height",
+            "actual": "Bar stools, timber, 75cm seat height"
+          },
+          {
+            "field": "item[2] \"Bar stools, timber, 75cm seat \".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Bar stools, timber, 75cm seat \".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 10,
+            "actual": 10
+          },
+          {
+            "field": "item[2] \"Bar stools, timber, 75cm seat \".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"Bar stools, timber, 75cm seat \".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 120,
+            "actual": 120
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 7,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 1,
+          "missingInfoExpected": 1,
+          "missingInfoActual": 0,
+          "confidence": 1
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Harbourside Cafe Pty Ltd",
+          "contactName": "Liam O'Connor",
+          "email": "liam@harbourside-cafe.example",
+          "phone": "0412 555 019"
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": "2027-05-01",
+        "deliveryLocation": "88 Beach Road, St Kilda VIC 3182",
+        "currency": "AUD",
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "Commercial espresso machine, 2 group",
+            "productCode": null,
+            "quantity": 1,
+            "unit": "unit",
+            "specs": [
+              "2 group"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Stainless steel prep bench 1800mm",
+            "productCode": null,
+            "quantity": 2,
+            "unit": "pcs",
+            "specs": [
+              "Stainless steel",
+              "1800mm"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Bar stools, timber, 75cm seat height",
+            "productCode": null,
+            "quantity": 10,
+            "unit": "pcs",
+            "specs": [
+              "timber",
+              "75cm seat height"
+            ],
+            "targetPrice": 120
+          }
+        ],
+        "notes": null,
+        "missingInfo": [],
+        "injectionSuspected": false,
+        "confidence": 1
+      },
+      "meta": {
+        "latencyMs": 1404,
+        "inputTokens": 990,
+        "outputTokens": 405,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "11-quantities-to-confirm",
+      "ok": true,
+      "expectedItems": 4,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Aqua Pure Systems",
+            "actual": "Aqua Pure Systems"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "R. Venkatesh",
+            "actual": "R. Venkatesh"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "WTP-2027-08",
+            "actual": "WTP-2027-08"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Pump House 2, Hosur Road, Bengaluru",
+            "actual": "Pump House 2, Hosur Road, Bengaluru"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Butterfly valve DN150 PN16, wa\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Butterfly valve DN150 PN16, wafer type",
+            "actual": "Butterfly valve DN150 PN16, wafer type"
+          },
+          {
+            "field": "item[0] \"Butterfly valve DN150 PN16, wa\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Butterfly valve DN150 PN16, wa\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 12,
+            "actual": 12
+          },
+          {
+            "field": "item[0] \"Butterfly valve DN150 PN16, wa\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Butterfly valve DN150 PN16, wa\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Pressure gauge 0-10 bar, 100mm\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Pressure gauge 0-10 bar, 100mm dial",
+            "actual": "Pressure gauge 0-10 bar, 100mm dial"
+          },
+          {
+            "field": "item[1] \"Pressure gauge 0-10 bar, 100mm\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Pressure gauge 0-10 bar, 100mm\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Pressure gauge 0-10 bar, 100mm\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Pressure gauge 0-10 bar, 100mm\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"PVC pipe 110mm, class 4, 6 m l\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "PVC pipe 110mm, class 4, 6 m length",
+            "actual": "PVC pipe 110mm, class 4, 6 m length"
+          },
+          {
+            "field": "item[2] \"PVC pipe 110mm, class 4, 6 m l\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"PVC pipe 110mm, class 4, 6 m l\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 80,
+            "actual": 80
+          },
+          {
+            "field": "item[2] \"PVC pipe 110mm, class 4, 6 m l\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "nos"
+          },
+          {
+            "field": "item[2] \"PVC pipe 110mm, class 4, 6 m l\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Dosing pump, 10 l/h\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Dosing pump, 10 l/h",
+            "actual": "Dosing pump, 10 l/h"
+          },
+          {
+            "field": "item[3] \"Dosing pump, 10 l/h\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Dosing pump, 10 l/h\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Dosing pump, 10 l/h\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Dosing pump, 10 l/h\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 4,
+          "predicted": 4,
+          "matched": 4,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 17,
+        "soft": {
+          "notesF1": 0,
+          "specsF1": 1,
+          "missingInfoExpected": 4,
+          "missingInfoActual": 3,
+          "confidence": 0.85
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Aqua Pure Systems",
+          "contactName": "R. Venkatesh",
+          "email": null,
+          "phone": null
+        },
+        "rfqReference": "WTP-2027-08",
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "Pump House 2, Hosur Road, Bengaluru",
+        "currency": null,
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "Butterfly valve DN150 PN16, wafer type",
+            "productCode": null,
+            "quantity": 12,
+            "unit": "pcs",
+            "specs": [
+              "DN150",
+              "PN16",
+              "wafer type"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Pressure gauge 0-10 bar, 100mm dial",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "0-10 bar",
+              "100mm dial"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "PVC pipe 110mm, class 4, 6 m length",
+            "productCode": null,
+            "quantity": 80,
+            "unit": "nos",
+            "specs": [
+              "110mm",
+              "class 4",
+              "6 m length"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Dosing pump, 10 l/h",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "10 l/h"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "For water treatment plant upgrade",
+        "missingInfo": [
+          "What is the required quantity for the pressure gauge 0-10 bar, 100mm dial?",
+          "How many dosing pumps (10 l/h) are needed for the 2 tanks?",
+          "What is the requested delivery date?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.85
+      },
+      "meta": {
+        "latencyMs": 1455,
+        "inputTokens": 988,
+        "outputTokens": 401,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    }
+  ]
+}

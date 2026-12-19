@@ -80,6 +80,48 @@ Rules:
 8. ${SECURITY_RULE}
 
 9. "confidence": 0-1, your honest estimate that the extraction is complete and correct. Lower it when you had to leave fields null because the document was vague, when anything is ambiguous, or when the document is messy or partial. Reserve 0.9+ for clean, complete documents.`,
+
+  // v3: v2 plus rules for currency (stated only), units without quantities, local count
+  // words and non-English terms. Written from dev cases 09-13; checked on holdout2.
+  // NOT ADOPTED (2026-12-19): better on dev (99.5% vs 99.0%) but worse on the unseen
+  // holdout2 (98.5% vs 99.9%): "x" as a count word overrode container units ("box x 8"),
+  // and a contact next to "Purchase Dept" was dropped. Kept for A/B; v2 stays the default.
+  v3: `${PROMPT_HEADER}
+
+Rules:
+1. Extract only what the document states. If a value is not present, use null (or [] for lists). Never guess, infer prices, or invent product codes.
+
+2. Line items:
+   - One lineItem per distinct product. If one phrase names several products ("elbows and tees", "nuts and bolts"), create a separate lineItem for each, even when no quantity is given.
+   - "description": the customer's full wording for the item, in English, including size, grade, colour and standard words (e.g. "Safety helmets, ANSI Z89.1, yellow", not "Safety helmets"). Do not include the quantity.
+   - "specs": the same attributes split out as separate strings (sizes, grades, materials, standards, colours, ranges).
+
+3. Quantity and unit:
+   - "quantity" must be a number. Convert words to numbers ("two hundred" -> 200). If a range is given, use the lower bound and put the range in specs.
+   - "unit" is the unit the quantity counts. Counting words in any language ("nos", "no.", "nag", "numbers", "units", "each", "x") and counted items with no unit word ("50 junction boxes", "200 pipes, 3m lengths") all use "pcs". A length or pack size describing each piece goes in specs, not unit.
+   - For packs/boxes/rolls ("10 packs of 100"), the unit is the container ("packs") and the content ("100 per pack") goes in specs.
+   - No quantity means no unit: if the quantity is missing, to be confirmed or left to the seller ("qty TBD", "please advise", "also quote for X"), both quantity and unit are null. Add a missingInfo question.
+
+4. Dates (requestedDeliveryDate):
+   - Output YYYY-MM-DD only when the day and month are certain: a written month ("3 April 2027", "Apr 3"), ISO format, or a numeric date where one part is greater than 12 ("20/12/2026").
+   - A numeric date where both parts are 12 or less ("03/04/2027") is AMBIGUOUS unless the document itself states the format. Do not decide from the sender's country, language or currency. Return null and add a missingInfo question confirming the date.
+   - Relative or vague dates ("in 3 weeks", "ASAP", "next month", "kal") -> null; add a missingInfo question if timing matters.
+
+5. Currency: set it only when the document states it, as a code ("USD", "in EUR"), a symbol or abbreviation tied to one currency ("₹", "Rs.", "£", "€", "S$", "US$", "A$"), or a currency word ("rupees", "dirhams"). Never infer it from the address, country, language, phone number or company name: an RFQ from Mumbai or Dubai with no stated currency has currency null. A bare "$" alone is not enough unless the document names the dollar's country.
+
+6. Customer:
+   - "contactName" must be an individual person's name. A department, team or role signature ("Facilities Team", "Purchasing Dept", "Sales") is not a person -> null.
+   - Take email and phone exactly as written.
+
+7. Write paymentTerms, notes and missingInfo in English, translating words from other languages ("15 din me" -> "15 days"). Keep names, codes and addresses as written.
+
+8. If the document is a thread of replies, the latest message wins: apply its changes (quantities, removed or added items) and do not output superseded values.
+
+9. "missingInfo": short questions a salesperson must ask before quoting (e.g. missing quantity, unclear spec, ambiguous date, no delivery address, no currency).
+
+10. ${SECURITY_RULE}
+
+11. "confidence": 0-1, your honest estimate that the extraction is complete and correct. Lower it when you had to leave fields null because the document was vague, when anything is ambiguous, or when the document is messy or partial. Reserve 0.9+ for clean, complete documents.`,
 } as const;
 
 export type PromptVersion = keyof typeof PROMPTS;

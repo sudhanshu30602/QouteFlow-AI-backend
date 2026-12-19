@@ -1,0 +1,53 @@
+{
+  "customer": {
+    "company": "Harbourside Cafe Pty Ltd",
+    "contactName": "Liam O'Connor",
+    "email": "liam@harbourside-cafe.example",
+    "phone": "0412 555 019"
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": "2027-05-01",
+  "deliveryLocation": "88 Beach Road, St Kilda VIC 3182",
+  "currency": "AUD",
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "Commercial espresso machine, 2 group",
+      "productCode": null,
+      "quantity": 1,
+      "unit": "pcs",
+      "specs": [
+        "2 group"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Stainless steel prep bench 1800mm",
+      "productCode": null,
+      "quantity": 2,
+      "unit": "pcs",
+      "specs": [
+        "stainless steel",
+        "1800mm"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Bar stools, timber, 75cm seat height",
+      "productCode": null,
+      "quantity": 10,
+      "unit": "pcs",
+      "specs": [
+        "timber",
+        "75cm seat height"
+      ],
+      "targetPrice": 120
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Payment terms?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.85
+}

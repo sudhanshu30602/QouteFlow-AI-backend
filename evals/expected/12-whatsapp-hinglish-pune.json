@@ -1,0 +1,64 @@
+{
+  "customer": {
+    "company": "Om Sai Plumbing Works",
+    "contactName": "Sunil",
+    "email": null,
+    "phone": null
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": null,
+  "deliveryLocation": "Hadapsar, Pune",
+  "currency": null,
+  "paymentTerms": "15 days",
+  "lineItems": [
+    {
+      "description": "PVC pipe 4 inch 6kg",
+      "productCode": null,
+      "quantity": 60,
+      "unit": "pcs",
+      "specs": [
+        "4 inch",
+        "6kg"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Elbow 4 inch",
+      "productCode": null,
+      "quantity": 40,
+      "unit": "pcs",
+      "specs": [
+        "4 inch"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Solvent cement 1 litre",
+      "productCode": null,
+      "quantity": 10,
+      "unit": "pcs",
+      "specs": [
+        "1 litre"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Clamps 4 inch",
+      "productCode": null,
+      "quantity": null,
+      "unit": null,
+      "specs": [
+        "4 inch"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Quantity of clamps?",
+    "Required delivery date?",
+    "Currency?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.65
+}
