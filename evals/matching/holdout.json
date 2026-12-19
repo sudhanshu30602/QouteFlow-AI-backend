@@ -1,0 +1,282 @@
+[
+  {
+    "id": "h01",
+    "description": "Brass ball valve 1 inch BSP",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "BV-100-BR"
+    ],
+    "why": "near duplicates"
+  },
+  {
+    "id": "h02",
+    "description": "Valve",
+    "productCode": "GV-400-CI",
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "GV-400-CI"
+    ],
+    "why": "exact SKU, vague text"
+  },
+  {
+    "id": "h03",
+    "description": "Sluice valve 100mm flanged PN16",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "GV-400-CI"
+    ],
+    "why": "synonym and mm to inch"
+  },
+  {
+    "id": "h04",
+    "description": "Butterfly valve DN100 wafer, EPDM",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "BFV-400-DI"
+    ],
+    "why": "DN to inch"
+  },
+  {
+    "id": "h05",
+    "description": "Nuts M10 zinc",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "HN-M10-ZP"
+    ],
+    "why": "near duplicates"
+  },
+  {
+    "id": "h06",
+    "description": "M10 nuts",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "HN-M10-ZP",
+      "HN-M10-A2"
+    ],
+    "why": "material not stated"
+  },
+  {
+    "id": "h07",
+    "description": "Lock washers for M10 bolts",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "SW-M10-ZP"
+    ],
+    "why": "synonym"
+  },
+  {
+    "id": "h08",
+    "description": "Roofing screws with rubber washer, self drilling",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "ST-42-32"
+    ],
+    "why": "use described"
+  },
+  {
+    "id": "h09",
+    "description": "Expansion anchors M12 for concrete",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "AB-M12-100"
+    ],
+    "why": "synonym, length not stated but only one stocked"
+  },
+  {
+    "id": "h10",
+    "description": "Expansion anchors M16 x 140",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [],
+    "why": "size not stocked"
+  },
+  {
+    "id": "h11",
+    "description": "Electrical conduit 25 mm PVC, 3m lengths",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "PVC-PIPE-25"
+    ],
+    "why": "not the CPVC water pipe"
+  },
+  {
+    "id": "h12",
+    "description": "Copper bends 22mm solder type",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "CU-EL-22"
+    ],
+    "why": "synonym"
+  },
+  {
+    "id": "h13",
+    "description": "Copper elbow 15mm",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [],
+    "why": "size not stocked"
+  },
+  {
+    "id": "h14",
+    "description": "Gasket spiral wound 4in 150#",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "SWG-400-150"
+    ],
+    "why": "class notation"
+  },
+  {
+    "id": "h15",
+    "description": "RCD 40A 30mA double pole",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "RCCB-40-30"
+    ],
+    "why": "synonym"
+  },
+  {
+    "id": "h16",
+    "description": "MCB 32A",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "MCB-C32-1P",
+      "MCB-C32-3P"
+    ],
+    "why": "pole count not stated"
+  },
+  {
+    "id": "h17",
+    "description": "MCB 63A 3 pole",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [],
+    "why": "rating not stocked"
+  },
+  {
+    "id": "h18",
+    "description": "Zip ties 300mm black",
+    "productCode": null,
+    "unit": "packs",
+    "specs": [],
+    "expected": [
+      "CT-300-48"
+    ],
+    "why": "synonym"
+  },
+  {
+    "id": "h19",
+    "description": "Cut resistant gloves nitrile palm, large",
+    "productCode": null,
+    "unit": "pairs",
+    "specs": [],
+    "expected": [
+      "GLV-NIT-L"
+    ],
+    "why": "size word"
+  },
+  {
+    "id": "h20",
+    "description": "Welders gauntlets",
+    "productCode": null,
+    "unit": "pairs",
+    "specs": [],
+    "expected": [
+      "GLV-LTH"
+    ],
+    "why": "synonym"
+  },
+  {
+    "id": "h21",
+    "description": "L-angle mild steel 50x50x6",
+    "productCode": null,
+    "unit": "kg",
+    "specs": [],
+    "expected": [
+      "MS-ANG-50-6"
+    ],
+    "why": "synonym"
+  },
+  {
+    "id": "h22",
+    "description": "Chop saw blades 14 inch for metal",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "CD-355-3"
+    ],
+    "why": "inch to mm"
+  },
+  {
+    "id": "h23",
+    "description": "Bearing 6305 2RS C3 clearance",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "BRG-6305-2RS"
+    ],
+    "why": "extra attribute not in the catalogue"
+  },
+  {
+    "id": "h24",
+    "description": "WD-40 or similar, 400ml cans",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "WD-400"
+    ],
+    "why": "brand name"
+  },
+  {
+    "id": "h25",
+    "description": "Office chairs with armrest",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [],
+    "why": "unrelated product"
+  },
+  {
+    "id": "h26",
+    "description": "Stainless steel hex bolt M12x80 316 grade",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "HB-M12-80-A4"
+    ],
+    "why": "A4 = 316"
+  }
+]

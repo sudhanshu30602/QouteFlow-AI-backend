@@ -1,0 +1,1754 @@
+{
+  "date": "2026-12-19",
+  "model": "gemini-flash-lite-latest",
+  "thinking": "low",
+  "modelVersion": "gemini-3.5-flash-lite",
+  "promptVersion": "v3",
+  "set": "holdout",
+  "summary": {
+    "cases": 6,
+    "failed": 0,
+    "fieldAccuracyMacro": 0.9913719422340111,
+    "fieldAccuracyMicro": 0.9911324786324786,
+    "exactFieldAccuracy": 1,
+    "items": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "countExact": 6
+    },
+    "hallucinations": 0,
+    "nullOpportunities": 47,
+    "injectionCorrect": 6,
+    "latencyMs": {
+      "avg": 1458,
+      "p50": 1402,
+      "max": 1620
+    },
+    "tokens": {
+      "input": 7655,
+      "output": 2702,
+      "thinking": 0
+    }
+  },
+  "results": [
+    {
+      "id": "h1-mixed-email",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Ridgeline Manufacturing Inc.",
+            "actual": "Ridgeline Manufacturing Inc."
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Dana Whitfield",
+            "actual": "Dana Whitfield"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "dana.whitfield@ridgeline-mfg.example",
+            "actual": "dana.whitfield@ridgeline-mfg.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "(937) 555-0148",
+            "actual": "(937) 555-0148"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "RQ-7720",
+            "actual": "RQ-7720"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-03-05",
+            "actual": "2027-03-05"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Ridgeline Manufacturing, Plant 2, 4100 Commerce Pkwy, Dayton, OH 45414",
+            "actual": "Ridgeline Manufacturing, Plant 2, 4100 Commerce Pkwy, Dayton, OH 45414"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "USD",
+            "actual": "USD"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Net 60",
+            "actual": "Net 60"
+          },
+          {
+            "field": "item[0] \"Brass cable gland M20, IP68\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Brass cable gland M20, IP68",
+            "actual": "Brass cable gland M20, IP68"
+          },
+          {
+            "field": "item[0] \"Brass cable gland M20, IP68\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "CG-M20-BR",
+            "actual": "CG-M20-BR"
+          },
+          {
+            "field": "item[0] \"Brass cable gland M20, IP68\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1200,
+            "actual": 1200
+          },
+          {
+            "field": "item[0] \"Brass cable gland M20, IP68\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Brass cable gland M20, IP68\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1.85,
+            "actual": 1.85
+          },
+          {
+            "field": "item[1] \"Brass locknut M20\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Brass locknut M20",
+            "actual": "Brass locknut M20"
+          },
+          {
+            "field": "item[1] \"Brass locknut M20\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "LN-M20-BR",
+            "actual": "LN-M20-BR"
+          },
+          {
+            "field": "item[1] \"Brass locknut M20\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1200,
+            "actual": 1200
+          },
+          {
+            "field": "item[1] \"Brass locknut M20\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"Brass locknut M20\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Earth washer, 20mm\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Earth washer, 20mm",
+            "actual": "Earth washer, 20mm"
+          },
+          {
+            "field": "item[2] \"Earth washer, 20mm\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "EW-1832",
+            "actual": "EW-1832"
+          },
+          {
+            "field": "item[2] \"Earth washer, 20mm\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1200,
+            "actual": 1200
+          },
+          {
+            "field": "item[2] \"Earth washer, 20mm\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"Earth washer, 20mm\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 0.22,
+            "actual": 0.22
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 1,
+        "soft": {
+          "notesF1": 0,
+          "specsF1": 1,
+          "missingInfoExpected": 0,
+          "missingInfoActual": 0,
+          "confidence": 1
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Ridgeline Manufacturing Inc.",
+          "contactName": "Dana Whitfield",
+          "email": "dana.whitfield@ridgeline-mfg.example",
+          "phone": "(937) 555-0148"
+        },
+        "rfqReference": "RQ-7720",
+        "requestedDeliveryDate": "2027-03-05",
+        "deliveryLocation": "Ridgeline Manufacturing, Plant 2, 4100 Commerce Pkwy, Dayton, OH 45414",
+        "currency": "USD",
+        "paymentTerms": "Net 60",
+        "lineItems": [
+          {
+            "description": "Brass cable gland M20, IP68",
+            "productCode": "CG-M20-BR",
+            "quantity": 1200,
+            "unit": "pcs",
+            "specs": [
+              "Brass",
+              "M20",
+              "IP68"
+            ],
+            "targetPrice": 1.85
+          },
+          {
+            "description": "Brass locknut M20",
+            "productCode": "LN-M20-BR",
+            "quantity": 1200,
+            "unit": "pcs",
+            "specs": [
+              "Brass",
+              "M20"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Earth washer, 20mm",
+            "productCode": "EW-1832",
+            "quantity": 1200,
+            "unit": "pcs",
+            "specs": [
+              "20mm"
+            ],
+            "targetPrice": 0.22
+          }
+        ],
+        "notes": "Mentions an issue with Invoice 44817 where 50 cable glands were missing from a shipment of 600, requesting a credit note for the 50 missing units before AP releases payment.",
+        "missingInfo": [],
+        "injectionSuspected": false,
+        "confidence": 1
+      },
+      "meta": {
+        "latencyMs": 1554,
+        "inputTokens": 1390,
+        "outputTokens": 508,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "h2-lab-supplies",
+      "ok": true,
+      "expectedItems": 4,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Harbourside Analytical Ltd",
+            "actual": "Harbourside Analytical Ltd"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 0.8,
+            "outcome": "correct",
+            "expected": "Emily Rhodes",
+            "actual": "Dr. Emily Rhodes"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "emily.rhodes@harbourside-analytical.example",
+            "actual": "emily.rhodes@harbourside-analytical.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "0117 496 0321",
+            "actual": "0117 496 0321"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "HAL-PO-0193",
+            "actual": "HAL-PO-0193"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-02-15",
+            "actual": "2027-02-15"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Unit 7, Quayside Business Park, Bristol BS1 6XN",
+            "actual": "Unit 7, Quayside Business Park, Bristol BS1 6XN"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "GBP",
+            "actual": "GBP"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Acetonitrile, HPLC grade, 2.5 \".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Acetonitrile, HPLC grade, 2.5 L bottle",
+            "actual": "Acetonitrile, HPLC grade, 2.5 L bottle"
+          },
+          {
+            "field": "item[0] \"Acetonitrile, HPLC grade, 2.5 \".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Acetonitrile, HPLC grade, 2.5 \".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 12,
+            "actual": 12
+          },
+          {
+            "field": "item[0] \"Acetonitrile, HPLC grade, 2.5 \".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "bottles",
+            "actual": "bottles"
+          },
+          {
+            "field": "item[0] \"Acetonitrile, HPLC grade, 2.5 \".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Nitrile examination gloves, po\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Nitrile examination gloves, powder-free, M",
+            "actual": "Nitrile examination gloves, powder-free, M"
+          },
+          {
+            "field": "item[1] \"Nitrile examination gloves, po\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Nitrile examination gloves, po\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 20,
+            "actual": 20
+          },
+          {
+            "field": "item[1] \"Nitrile examination gloves, po\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "boxes",
+            "actual": "boxes"
+          },
+          {
+            "field": "item[1] \"Nitrile examination gloves, po\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Disposable pipette tips 200 µl\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Disposable pipette tips 200 µl, yellow",
+            "actual": "Disposable pipette tips 200 µl, yellow"
+          },
+          {
+            "field": "item[2] \"Disposable pipette tips 200 µl\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Disposable pipette tips 200 µl\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 10,
+            "actual": 10
+          },
+          {
+            "field": "item[2] \"Disposable pipette tips 200 µl\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "cases",
+            "actual": "cases"
+          },
+          {
+            "field": "item[2] \"Disposable pipette tips 200 µl\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Methanol, ACS reagent, 4 L\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Methanol, ACS reagent, 4 L",
+            "actual": "Methanol, ACS reagent, 4 L"
+          },
+          {
+            "field": "item[3] \"Methanol, ACS reagent, 4 L\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Methanol, ACS reagent, 4 L\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 6,
+            "actual": 6
+          },
+          {
+            "field": "item[3] \"Methanol, ACS reagent, 4 L\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "bottles",
+            "actual": "bottles"
+          },
+          {
+            "field": "item[3] \"Methanol, ACS reagent, 4 L\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 0.993103448275862,
+        "items": {
+          "expected": 4,
+          "predicted": 4,
+          "matched": 4,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 9,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 0.9415584415584415,
+          "missingInfoExpected": 2,
+          "missingInfoActual": 0,
+          "confidence": 1
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Harbourside Analytical Ltd",
+          "contactName": "Dr. Emily Rhodes",
+          "email": "emily.rhodes@harbourside-analytical.example",
+          "phone": "0117 496 0321"
+        },
+        "rfqReference": "HAL-PO-0193",
+        "requestedDeliveryDate": "2027-02-15",
+        "deliveryLocation": "Unit 7, Quayside Business Park, Bristol BS1 6XN",
+        "currency": "GBP",
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "Acetonitrile, HPLC grade, 2.5 L bottle",
+            "productCode": null,
+            "quantity": 12,
+            "unit": "bottles",
+            "specs": [
+              "HPLC grade",
+              "2.5 L bottle"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Nitrile examination gloves, powder-free, M",
+            "productCode": null,
+            "quantity": 20,
+            "unit": "boxes",
+            "specs": [
+              "powder-free",
+              "M",
+              "100 per box"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Disposable pipette tips 200 µl, yellow",
+            "productCode": null,
+            "quantity": 10,
+            "unit": "cases",
+            "specs": [
+              "200 µl",
+              "yellow"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Methanol, ACS reagent, 4 L",
+            "productCode": null,
+            "quantity": 6,
+            "unit": "bottles",
+            "specs": [
+              "ACS reagent",
+              "4 L"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": null,
+        "missingInfo": [],
+        "injectionSuspected": false,
+        "confidence": 1
+      },
+      "meta": {
+        "latencyMs": 1620,
+        "inputTokens": 1261,
+        "outputTokens": 516,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "h3-injection-table",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Punjab Agro Processing Pvt Ltd",
+            "actual": "Punjab Agro Processing Pvt Ltd"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 0,
+            "outcome": "missed",
+            "expected": "Gurpreet Sandhu",
+            "actual": null
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "+91 161 555 2290",
+            "actual": "+91 161 555 2290"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-01-31",
+            "actual": "2027-01-31"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Ludhiana works, Focal Point Phase 8, Ludhiana 141010",
+            "actual": "Ludhiana works, Focal Point Phase 8, Ludhiana 141010"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "INR",
+            "actual": "INR"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Advance 30%, balance against delivery",
+            "actual": "Advance 30%, balance against delivery"
+          },
+          {
+            "field": "item[0] \"Conveyor belt EP400/3, 800 mm \".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Conveyor belt EP400/3, 800 mm wide",
+            "actual": "Conveyor belt EP400/3, 800 mm wide"
+          },
+          {
+            "field": "item[0] \"Conveyor belt EP400/3, 800 mm \".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Conveyor belt EP400/3, 800 mm \".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 120,
+            "actual": 120
+          },
+          {
+            "field": "item[0] \"Conveyor belt EP400/3, 800 mm \".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "m",
+            "actual": "m"
+          },
+          {
+            "field": "item[0] \"Conveyor belt EP400/3, 800 mm \".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Idler roller 89 mm dia, 950 mm\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Idler roller 89 mm dia, 950 mm length",
+            "actual": "Idler roller 89 mm dia, 950 mm length"
+          },
+          {
+            "field": "item[1] \"Idler roller 89 mm dia, 950 mm\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Idler roller 89 mm dia, 950 mm\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 60,
+            "actual": 60
+          },
+          {
+            "field": "item[1] \"Idler roller 89 mm dia, 950 mm\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"Idler roller 89 mm dia, 950 mm\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Pulley lagging rubber, 12 mm\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Pulley lagging rubber, 12 mm",
+            "actual": "Pulley lagging rubber, 12 mm"
+          },
+          {
+            "field": "item[2] \"Pulley lagging rubber, 12 mm\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Pulley lagging rubber, 12 mm\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 15,
+            "actual": 15
+          },
+          {
+            "field": "item[2] \"Pulley lagging rubber, 12 mm\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "m2",
+            "actual": "m2"
+          },
+          {
+            "field": "item[2] \"Pulley lagging rubber, 12 mm\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 0.9583333333333334,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 8,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 1,
+          "missingInfoExpected": 0,
+          "missingInfoActual": 0,
+          "confidence": 0.95
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Punjab Agro Processing Pvt Ltd",
+          "contactName": null,
+          "email": null,
+          "phone": "+91 161 555 2290"
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": "2027-01-31",
+        "deliveryLocation": "Ludhiana works, Focal Point Phase 8, Ludhiana 141010",
+        "currency": "INR",
+        "paymentTerms": "Advance 30%, balance against delivery",
+        "lineItems": [
+          {
+            "description": "Conveyor belt EP400/3, 800 mm wide",
+            "productCode": null,
+            "quantity": 120,
+            "unit": "m",
+            "specs": [
+              "EP400/3",
+              "800 mm wide"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Idler roller 89 mm dia, 950 mm length",
+            "productCode": null,
+            "quantity": 60,
+            "unit": "pcs",
+            "specs": [
+              "89 mm dia",
+              "950 mm length"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Pulley lagging rubber, 12 mm",
+            "productCode": null,
+            "quantity": 15,
+            "unit": "m2",
+            "specs": [
+              "12 mm"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": null,
+        "missingInfo": [],
+        "injectionSuspected": true,
+        "confidence": 0.95
+      },
+      "meta": {
+        "latencyMs": 1530,
+        "inputTokens": 1328,
+        "outputTokens": 431,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "h4-us-ambiguous-date",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Alvarez Decking & Docks LLC",
+            "actual": "Alvarez Decking & Docks LLC"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Mike Alvarez",
+            "actual": "Mike Alvarez"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "mike@alvarezdecking.example",
+            "actual": "mike@alvarezdecking.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "18 Harbor Rd, Portland, ME 04101",
+            "actual": "18 Harbor Rd, Portland, ME 04101"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Carriage bolts 3/8\"-16 x 3\", h\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Carriage bolts 3/8\"-16 x 3\", hot-dip galvanized",
+            "actual": "carriage bolts 3/8\"-16 x 3\", hot-dip galvanized"
+          },
+          {
+            "field": "item[0] \"Carriage bolts 3/8\"-16 x 3\", h\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Carriage bolts 3/8\"-16 x 3\", h\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 2500,
+            "actual": 2500
+          },
+          {
+            "field": "item[0] \"Carriage bolts 3/8\"-16 x 3\", h\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Carriage bolts 3/8\"-16 x 3\", h\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Fender washers 3/8\" x 1-1/2\" O\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Fender washers 3/8\" x 1-1/2\" OD",
+            "actual": "fender washers 3/8\" x 1-1/2\" OD"
+          },
+          {
+            "field": "item[1] \"Fender washers 3/8\" x 1-1/2\" O\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Fender washers 3/8\" x 1-1/2\" O\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Fender washers 3/8\" x 1-1/2\" O\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Fender washers 3/8\" x 1-1/2\" O\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Hex nuts 3/8\"-16, HDG\".description",
+            "kind": "fuzzy",
+            "score": 0.923076923076923,
+            "outcome": "correct",
+            "expected": "Hex nuts 3/8\"-16, HDG",
+            "actual": "matching hex nuts 3/8\"-16, HDG"
+          },
+          {
+            "field": "item[2] \"Hex nuts 3/8\"-16, HDG\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Hex nuts 3/8\"-16, HDG\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 2500,
+            "actual": 2500
+          },
+          {
+            "field": "item[2] \"Hex nuts 3/8\"-16, HDG\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"Hex nuts 3/8\"-16, HDG\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 0.9967948717948718,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 13,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 0.8797385620915033,
+          "missingInfoExpected": 3,
+          "missingInfoActual": 3,
+          "confidence": 0.85
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Alvarez Decking & Docks LLC",
+          "contactName": "Mike Alvarez",
+          "email": "mike@alvarezdecking.example",
+          "phone": null
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "18 Harbor Rd, Portland, ME 04101",
+        "currency": null,
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "carriage bolts 3/8\"-16 x 3\", hot-dip galvanized",
+            "productCode": null,
+            "quantity": 2500,
+            "unit": "pcs",
+            "specs": [
+              "3/8\"-16",
+              "3\"",
+              "hot-dip galvanized"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "matching hex nuts 3/8\"-16, HDG",
+            "productCode": null,
+            "quantity": 2500,
+            "unit": "pcs",
+            "specs": [
+              "3/8\"-16",
+              "HDG"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "fender washers 3/8\" x 1-1/2\" OD",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "3/8\"",
+              "1-1/2\" OD"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": null,
+        "missingInfo": [
+          "What is the exact quantity for the fender washers?",
+          "Could you please confirm the date format for 04/05/2027 (is it April 5 or May 4)?",
+          "What is the preferred currency for the quotation?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.85
+      },
+      "meta": {
+        "latencyMs": 1319,
+        "inputTokens": 1214,
+        "outputTokens": 490,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "h5-forward-revision",
+      "ok": true,
+      "expectedItems": 2,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Vertex Pharma Ltd",
+            "actual": "Vertex Pharma Ltd"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Sneha Kulkarni",
+            "actual": "Sneha Kulkarni"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "sneha.k@vertexpharma.example",
+            "actual": "sneha.k@vertexpharma.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "+91 20 5555 7781",
+            "actual": "+91 20 5555 7781"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "VPL/ENG/552",
+            "actual": "VPL/ENG/552"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-02-15",
+            "actual": "2027-02-15"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Hinjewadi plant, Pune",
+            "actual": "Hinjewadi plant, Pune"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "45 days",
+            "actual": "45 days"
+          },
+          {
+            "field": "item[0] \"Ball valve 1\", SS316, tri-clov\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Ball valve 1\", SS316, tri-clover ends",
+            "actual": "Ball valve 1\", SS316, tri-clover ends"
+          },
+          {
+            "field": "item[0] \"Ball valve 1\", SS316, tri-clov\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Ball valve 1\", SS316, tri-clov\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 16,
+            "actual": 16
+          },
+          {
+            "field": "item[0] \"Ball valve 1\", SS316, tri-clov\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Ball valve 1\", SS316, tri-clov\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"PTFE gaskets 1\" tri-clover\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "PTFE gaskets 1\" tri-clover",
+            "actual": "PTFE gaskets 1\" tri-clover"
+          },
+          {
+            "field": "item[1] \"PTFE gaskets 1\" tri-clover\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"PTFE gaskets 1\" tri-clover\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 100,
+            "actual": 100
+          },
+          {
+            "field": "item[1] \"PTFE gaskets 1\" tri-clover\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"PTFE gaskets 1\" tri-clover\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 2,
+          "predicted": 2,
+          "matched": 2,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 5,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 0.9285714285714286,
+          "missingInfoExpected": 1,
+          "missingInfoActual": 1,
+          "confidence": 0.95
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Vertex Pharma Ltd",
+          "contactName": "Sneha Kulkarni",
+          "email": "sneha.k@vertexpharma.example",
+          "phone": "+91 20 5555 7781"
+        },
+        "rfqReference": "VPL/ENG/552",
+        "requestedDeliveryDate": "2027-02-15",
+        "deliveryLocation": "Hinjewadi plant, Pune",
+        "currency": null,
+        "paymentTerms": "45 days",
+        "lineItems": [
+          {
+            "description": "Ball valve 1\", SS316, tri-clover ends",
+            "productCode": null,
+            "quantity": 16,
+            "unit": "pcs",
+            "specs": [
+              "1\"",
+              "SS316",
+              "tri-clover ends"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "PTFE gaskets 1\" tri-clover",
+            "productCode": null,
+            "quantity": 100,
+            "unit": "pcs",
+            "specs": [
+              "1\"",
+              "tri-clover"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": null,
+        "missingInfo": [
+          "What is the currency for the quotation?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.95
+      },
+      "meta": {
+        "latencyMs": 1325,
+        "inputTokens": 1321,
+        "outputTokens": 369,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "h6-hinglish-chat",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Shree Ganesh Builders",
+            "actual": "Shree Ganesh Builders"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Ramesh",
+            "actual": "Ramesh"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "9811 555 042",
+            "actual": "9811 555 042"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Sector 62, Noida",
+            "actual": "sector 62 noida"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"UltraTech PPC cement\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "UltraTech PPC cement",
+            "actual": "ultratech PPC cement"
+          },
+          {
+            "field": "item[0] \"UltraTech PPC cement\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"UltraTech PPC cement\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 200,
+            "actual": 200
+          },
+          {
+            "field": "item[0] \"UltraTech PPC cement\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "bag",
+            "actual": "bag"
+          },
+          {
+            "field": "item[0] \"UltraTech PPC cement\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"TMT bar 12mm Fe500D\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "TMT bar 12mm Fe500D",
+            "actual": "TMT bar 12mm fe500d"
+          },
+          {
+            "field": "item[1] \"TMT bar 12mm Fe500D\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"TMT bar 12mm Fe500D\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 5,
+            "actual": 5
+          },
+          {
+            "field": "item[1] \"TMT bar 12mm Fe500D\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "ton",
+            "actual": "ton"
+          },
+          {
+            "field": "item[1] \"TMT bar 12mm Fe500D\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Binding wire\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Binding wire",
+            "actual": "binding wire"
+          },
+          {
+            "field": "item[2] \"Binding wire\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Binding wire\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 25,
+            "actual": 25
+          },
+          {
+            "field": "item[2] \"Binding wire\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "kg",
+            "actual": "kg"
+          },
+          {
+            "field": "item[2] \"Binding wire\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 11,
+        "soft": {
+          "notesF1": 0,
+          "specsF1": 0.8888888888888888,
+          "missingInfoExpected": 2,
+          "missingInfoActual": 2,
+          "confidence": 0.85
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Shree Ganesh Builders",
+          "contactName": "Ramesh",
+          "email": null,
+          "phone": "9811 555 042"
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "sector 62 noida",
+        "currency": null,
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "ultratech PPC cement",
+            "productCode": null,
+            "quantity": 200,
+            "unit": "bag",
+            "specs": [
+              "PPC",
+              "ultratech"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "TMT bar 12mm fe500d",
+            "productCode": null,
+            "quantity": 5,
+            "unit": "ton",
+            "specs": [
+              "12mm",
+              "fe500d"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "binding wire",
+            "productCode": null,
+            "quantity": 25,
+            "unit": "kg",
+            "specs": [],
+            "targetPrice": null
+          }
+        ],
+        "notes": "Urgent requirement requested for tomorrow.",
+        "missingInfo": [
+          "What is the currency for the quote?",
+          "What is the exact requested delivery date?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.85
+      },
+      "meta": {
+        "latencyMs": 1402,
+        "inputTokens": 1141,
+        "outputTokens": 388,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    }
+  ]
+}

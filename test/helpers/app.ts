@@ -4,7 +4,9 @@ import { buildApp } from "../../src/app.js";
 import { ExtractionError, type ExtractionResult } from "../../src/extraction/extract.js";
 import { RFQSchema, type RFQ } from "../../src/extraction/schema.js";
 import type { Extractor } from "../../src/rfqs/service.js";
-import { memberships } from "../../src/db/schema.js";
+import type { RankInput, Ranking } from "../../src/matching/rank.js";
+import type { Matcher } from "../../src/matching/suggest.js";
+import { EMBEDDING_DIMENSIONS, memberships } from "../../src/db/schema.js";
 import { signToken, testVerifier } from "./auth.js";
 import { createTestDb } from "./db.js";
 
@@ -13,14 +15,34 @@ export const sampleRfq: RFQ = RFQSchema.parse(
   JSON.parse(readFileSync("evals/expected/01-clean-email.json", "utf8")),
 );
 
+/** Fake AI. `read` fakes the document reader; by default every document reads as one line of text. */
 export function fakeExtractor(
   respond: (text: string) => RFQ | Error = () => sampleRfq,
-): Extractor & { calls: string[] } {
+  read: (bytes: Uint8Array) => { text: string; readable: boolean; problem?: string } | Error = () => ({
+    text: "Transcribed RFQ text",
+    readable: true,
+  }),
+): Extractor & { calls: string[]; reads: number } {
   const calls: string[] = [];
-  return {
+  const self = {
     calls,
+    reads: 0,
+    async transcribe(bytes: Uint8Array) {
+      self.reads++;
+      const out = read(bytes);
+      if (out instanceof Error) throw out;
+      return {
+        text: out.text,
+        readable: out.readable,
+        problem: out.problem ?? null,
+        meta: {
+          model: "fake-model", modelVersion: "fake-model-001", promptVersion: "t1",
+          latencyMs: 2000, inputTokens: 1500, outputTokens: 400, thinkingTokens: 0, attempts: 1,
+        },
+      };
+    },
     info: { model: "fake-model", promptVersion: "v2", thinking: "low" },
-    async extract(text): Promise<ExtractionResult> {
+    async extract(text: string): Promise<ExtractionResult> {
       calls.push(text);
       const out = respond(text);
       if (out instanceof Error) throw out;
@@ -40,6 +62,35 @@ export function fakeExtractor(
       };
     },
   };
+  return self;
+}
+
+/** Embeds by hashing words, so texts sharing words are close. By default nothing fits. */
+export function fakeMatcher(
+  rank: (input: RankInput) => (Ranking | null)[] = (input) =>
+    input.map(() => ({ fits: [], reason: "Nothing fits.", confidence: "high" })),
+): Matcher & { calls: RankInput[] } {
+  const calls: RankInput[] = [];
+  return {
+    calls,
+    embed: async (texts) =>
+      texts.map((text) => {
+        const v = new Array<number>(EMBEDDING_DIMENSIONS).fill(0.001);
+        for (const word of text.split(/\W+/)) {
+          let h = 0;
+          for (const c of word) h = (h * 31 + c.charCodeAt(0)) % EMBEDDING_DIMENSIONS;
+          v[h]! += 1;
+        }
+        return v;
+      }),
+    ranker: {
+      info: { model: "fake-model", promptVersion: "v1" },
+      async rank(input) {
+        calls.push(input);
+        return { rankings: rank(input), inputTokens: 100, outputTokens: 20 };
+      },
+    },
+  };
 }
 
 /** Seeded by migration 0001; the default test user belongs to it. */
@@ -50,10 +101,10 @@ export const TEST_USER_ID = "11111111-1111-4111-8111-111111111111";
  * `app.inject` sends the default test user's token unless the request sets its
  * own authorization header; `rawApp` sends exactly what it is given.
  */
-export async function createTestApp(extractor: Extractor = fakeExtractor()) {
+export async function createTestApp(extractor: Extractor = fakeExtractor(), matcher: Matcher = fakeMatcher()) {
   const t = await createTestDb();
   await t.db.insert(memberships).values({ userId: TEST_USER_ID, organizationId: DEMO_ORG_ID, role: "owner" });
-  const rawApp = await buildApp({ db: t.db, extractor, verifyToken: testVerifier });
+  const rawApp = await buildApp({ db: t.db, extractor, matcher, verifyToken: testVerifier });
   const authorization = `Bearer ${await signToken({ sub: TEST_USER_ID })}`;
   return {
     app: {

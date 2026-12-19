@@ -29,6 +29,27 @@
       "when": 1797338034066,
       "tag": "0003_rfq_review",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797502104135,
+      "tag": "0004_products_matching",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797663068902,
+      "tag": "0005_quotes",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797700558896,
+      "tag": "0006_document_intake",
+      "breakpoints": true
     }
   ]
 }

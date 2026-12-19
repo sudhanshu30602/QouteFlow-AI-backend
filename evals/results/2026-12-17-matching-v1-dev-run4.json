@@ -1,0 +1,406 @@
+[
+  {
+    "id": "d01",
+    "description": "Ball valve, 2 inch, stainless steel 316",
+    "why": "plain wording",
+    "expected": [
+      "BV-200-SS"
+    ],
+    "got": [
+      "BV-200-SS"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "BV-200-SS matches the 2-inch size, stainless steel 316 material, and ball valve type."
+  },
+  {
+    "id": "d02",
+    "description": "Ball valve, 2 inch, stainless steel 316",
+    "why": "exact SKU, other case",
+    "expected": [
+      "BV-200-SS"
+    ],
+    "got": [
+      "BV-200-SS"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "exact_sku",
+    "confidence": "high",
+    "reason": "The customer's product code is this SKU."
+  },
+  {
+    "id": "d03",
+    "description": "SS ball valve",
+    "why": "SKU without dashes",
+    "expected": [
+      "BV-200-SS"
+    ],
+    "got": [
+      "BV-200-SS"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "BV-200-SS matches the stainless steel 2-inch ball valve specified by the customer code and description."
+  },
+  {
+    "id": "d04",
+    "description": "2 inch ball valves",
+    "why": "material not stated",
+    "expected": [
+      "BV-200-SS",
+      "BV-200-BR"
+    ],
+    "got": [
+      "BV-200-SS",
+      "BV-200-BR"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "ambiguous",
+    "source": "ai",
+    "confidence": "medium",
+    "reason": "BV-200-BR and BV-200-SS are 2-inch ball valves in brass and stainless steel respectively."
+  },
+  {
+    "id": "d05",
+    "description": "Ball valve 3 inch SS316",
+    "why": "size not stocked",
+    "expected": [],
+    "got": [],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "none",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "No candidate fits a 3-inch stainless steel ball valve."
+  },
+  {
+    "id": "d06",
+    "description": "Hex bolts M10x50, stainless A2",
+    "why": "near duplicates",
+    "expected": [
+      "HB-M10-50-A2"
+    ],
+    "got": [
+      "HB-M10-50-A2"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "HB-M10-50-A2 matches the M10x50 size, stainless steel A2 material, and bolt type."
+  },
+  {
+    "id": "d07",
+    "description": "M10 x 50mm bolts grade 8.8 zinc",
+    "why": "near duplicates",
+    "expected": [
+      "HB-M10-50-88"
+    ],
+    "got": [
+      "HB-M10-50-88"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "HB-M10-50-88 matches the M10x50 size, grade 8.8, and zinc plating."
+  },
+  {
+    "id": "d08",
+    "description": "M10 bolts 60mm long, 8.8",
+    "why": "length not stocked",
+    "expected": [],
+    "got": [],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "none",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "No candidate matches the requested 60mm length for M10 bolts."
+  },
+  {
+    "id": "d09",
+    "description": "NRV 2 inch stainless 316",
+    "why": "abbreviation: non-return valve",
+    "expected": [
+      "CV-200-SS"
+    ],
+    "got": [
+      "CV-200-SS"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "CV-200-SS matches the non-return valve (NRV), 2-inch size, and stainless steel 316 material."
+  },
+  {
+    "id": "d10",
+    "description": "plumbers tape",
+    "why": "colloquial name",
+    "expected": [
+      "PTFE-12"
+    ],
+    "got": [
+      "PTFE-12"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "PTFE-12 matches plumbers tape as PTFE thread seal tape."
+  },
+  {
+    "id": "d11",
+    "description": "hard hats, yellow",
+    "why": "synonym",
+    "expected": [
+      "HLM-YEL"
+    ],
+    "got": [
+      "HLM-YEL"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "HLM-YEL matches yellow hard hats as a safety helmet in yellow."
+  },
+  {
+    "id": "d12",
+    "description": "Safety helmets",
+    "why": "colour not stated",
+    "expected": [
+      "HLM-YEL",
+      "HLM-WHT"
+    ],
+    "got": [],
+    "correct": false,
+    "wrongSuggestion": false,
+    "outcome": "unranked",
+    "source": "search",
+    "confidence": null,
+    "reason": null
+  },
+  {
+    "id": "d13",
+    "description": "Allen bolts M6x20 high tensile",
+    "why": "trade name",
+    "expected": [
+      "SC-M6-20-129"
+    ],
+    "got": [],
+    "correct": false,
+    "wrongSuggestion": false,
+    "outcome": "unranked",
+    "source": "search",
+    "confidence": null,
+    "reason": null
+  },
+  {
+    "id": "d14",
+    "description": "2x2 feet LED panel lights, 40W",
+    "why": "wattage decides",
+    "expected": [
+      "LED-P22-40"
+    ],
+    "got": [],
+    "correct": false,
+    "wrongSuggestion": false,
+    "outcome": "unranked",
+    "source": "search",
+    "confidence": null,
+    "reason": null
+  },
+  {
+    "id": "d15",
+    "description": "Non-return valve 6 inch flanged",
+    "why": "type stocked, size is not",
+    "expected": [],
+    "got": [],
+    "correct": false,
+    "wrongSuggestion": false,
+    "outcome": "unranked",
+    "source": "search",
+    "confidence": null,
+    "reason": null
+  },
+  {
+    "id": "d16",
+    "description": "2.5 sqmm wire, black, FRLS",
+    "why": "colour decides",
+    "expected": [
+      "FRLS-25-B"
+    ],
+    "got": [],
+    "correct": false,
+    "wrongSuggestion": false,
+    "outcome": "unranked",
+    "source": "search",
+    "confidence": null,
+    "reason": null
+  },
+  {
+    "id": "d17",
+    "description": "6205 bearing rubber sealed",
+    "why": "suffix meaning",
+    "expected": [
+      "BRG-6205-2RS"
+    ],
+    "got": [],
+    "correct": false,
+    "wrongSuggestion": false,
+    "outcome": "unranked",
+    "source": "search",
+    "confidence": null,
+    "reason": null
+  },
+  {
+    "id": "d18",
+    "description": "6205 bearings",
+    "why": "seal type not stated",
+    "expected": [
+      "BRG-6205-2RS",
+      "BRG-6205-ZZ"
+    ],
+    "got": [],
+    "correct": false,
+    "wrongSuggestion": false,
+    "outcome": "unranked",
+    "source": "search",
+    "confidence": null,
+    "reason": null
+  },
+  {
+    "id": "d19",
+    "description": "Network cable Cat6, 305 m box",
+    "why": "synonym",
+    "expected": [
+      "CAT6-305"
+    ],
+    "got": [],
+    "correct": false,
+    "wrongSuggestion": false,
+    "outcome": "unranked",
+    "source": "search",
+    "confidence": null,
+    "reason": null
+  },
+  {
+    "id": "d20",
+    "description": "Sariya 12mm Fe500",
+    "why": "Hindi trade word for rebar",
+    "expected": [
+      "TMT-12"
+    ],
+    "got": [],
+    "correct": false,
+    "wrongSuggestion": false,
+    "outcome": "unranked",
+    "source": "search",
+    "confidence": null,
+    "reason": null
+  },
+  {
+    "id": "d21",
+    "description": "Thin cutting wheels 4.5 inch for angle grinder, stainless",
+    "why": "inch to mm",
+    "expected": [
+      "CD-115-1"
+    ],
+    "got": [],
+    "correct": false,
+    "wrongSuggestion": false,
+    "outcome": "unranked",
+    "source": "search",
+    "confidence": null,
+    "reason": null
+  },
+  {
+    "id": "d22",
+    "description": "Laptop stand, aluminium",
+    "why": "unrelated product",
+    "expected": [],
+    "got": [],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "none",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "No candidate matches the requested aluminium laptop stand."
+  },
+  {
+    "id": "d23",
+    "description": "Diesel generator 10 kVA",
+    "why": "unrelated product",
+    "expected": [],
+    "got": [],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "none",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "No candidate matches the requested diesel generator."
+  },
+  {
+    "id": "d24",
+    "description": "Hex bolt M8 x 40, 8.8",
+    "why": "only an inactive product fits",
+    "expected": [],
+    "got": [],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "none",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "No candidate matches the requested M8 x 40 hex bolt."
+  },
+  {
+    "id": "d25",
+    "description": "32 amp MCB 3 phase",
+    "why": "3 phase = triple pole",
+    "expected": [
+      "MCB-C32-3P"
+    ],
+    "got": [
+      "MCB-C32-3P"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "MCB-C32-3P is a 32A triple pole MCB matching the request."
+  },
+  {
+    "id": "d26",
+    "description": "Welding rods 3.2mm low hydrogen",
+    "why": "property decides",
+    "expected": [
+      "WR-7018-32"
+    ],
+    "got": [
+      "WR-7018-32"
+    ],
+    "correct": true,
+    "wrongSuggestion": false,
+    "outcome": "match",
+    "source": "ai",
+    "confidence": "high",
+    "reason": "WR-7018-32 matches the requested 3.2mm low hydrogen welding electrodes."
+  }
+]

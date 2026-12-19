@@ -1,0 +1,51 @@
+{
+  "customer": {
+    "company": "Riverbend Manufacturing",
+    "contactName": "Maria Gonzalez",
+    "email": "mgonzalez@riverbend-mfg.example",
+    "phone": "(937) 555-0148"
+  },
+  "rfqReference": "RB-5520",
+  "requestedDeliveryDate": "2027-06-30",
+  "deliveryLocation": "1450 Industrial Pkwy, Dayton, OH 45414",
+  "currency": null,
+  "paymentTerms": "Net 60",
+  "lineItems": [
+    {
+      "description": "Hydraulic cylinder 2\" bore x 12\" stroke",
+      "productCode": "HC-2012",
+      "quantity": 10,
+      "unit": "pcs",
+      "specs": [
+        "2\" bore",
+        "12\" stroke"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Pressure relief valve 3000 psi",
+      "productCode": "PRV-30",
+      "quantity": 4,
+      "unit": "pcs",
+      "specs": [
+        "3000 psi"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Spare seal kits for HC-2012",
+      "productCode": "SK-2012",
+      "quantity": null,
+      "unit": null,
+      "specs": [],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Recommended quantity of spare seal kits?",
+    "Currency for the quotation?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.8
+}

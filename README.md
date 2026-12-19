@@ -1,8 +1,8 @@
 # QuoteFlow AI — Backend
 
-API for QuoteFlow AI (B2B RFQ → quote workflow). Owns business rules, persistence and all AI calls; the Next.js frontend ([QouteFlow-AI](https://github.com/sudhanshu30602/QouteFlow-AI)) never sees provider keys.
+API for QuoteFlow AI (B2B RFQ → quote workflow). Product overview, architecture and eval results: see the [web app README](https://github.com/sudhanshu30602/QouteFlow-AI#readme). Owns business rules, persistence and all AI calls; the Next.js frontend ([QouteFlow-AI](https://github.com/sudhanshu30602/QouteFlow-AI)) never sees provider keys.
 
-**Stack:** Node 22 · TypeScript · Fastify 5 · zod · Drizzle ORM · Supabase Postgres · Google Gemini · Vitest + PGlite
+**Stack:** Node 22 · TypeScript · Fastify 5 · zod · Drizzle ORM · Supabase Postgres + pgvector · Google Gemini · pdfkit · Vitest + PGlite
 
 ## Setup
 ```bash
@@ -20,6 +20,8 @@ npm run dev        # http://127.0.0.1:4000/docs
 | `npm test` | Unit + API tests (in-memory Postgres via PGlite, fake AI; no network) |
 | `npm run db:generate` / `npm run db:migrate` | Create / apply migrations from `src/db/schema.ts` |
 | `npm run eval` | Extraction accuracy evals (see `evals/README.md`; `-- --set holdout`, `-- --self-test`) |
+| `npm run eval:documents` | Document intake evals: PDFs and scans vs pasted text (see `evals/documents/README.md`) |
+| `npm run eval:matching` | Product matching evals (see `evals/matching/README.md`; `-- --set holdout`) |
 | `npm run typecheck` / `npm run lint` | Static checks |
 | `npm run build` && `npm start` | Production build and run |
 
@@ -29,6 +31,9 @@ Defaults come from evals: `gemini-flash-lite-latest`, thinking `low`, prompt `v2
 
 Each Gemini call times out after 20 s and is retried, within 60 s per extraction. RFQs left `extracting` by a crash are marked `extraction_failed` automatically.
 
+## Document intake
+`src/extraction/transcribe.ts` turns a PDF or photo into plain text (Gemini reads the file; tables become ` | ` rows; injected text is kept word for word so extraction can flag it). The text then goes through normal extraction, so the extraction evals still apply. On 12 rendered PDFs and degraded scans, accuracy from documents matched pasted text (99.4–99.7% vs 99.3–99.5%, 3 runs); see `evals/documents/README.md` for the limits.
+
 ## API
 Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 
@@ -37,13 +42,35 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | GET | `/v1/me` | Signed-in user and their organization (`membership: null` until they create one) |
 | POST | `/v1/organizations` | Create an organization and become its owner (one per user for now) |
 | POST | `/v1/rfqs/extract` | Save RFQ text, run AI extraction, return structured RFQ (201). On AI failure: 502 with `rfqId`, RFQ kept as `extraction_failed` |
+| POST | `/v1/rfqs/extract-document` | Same, from a PDF/PNG/JPEG/WebP up to 5 MB (base64). AI transcribes it to text first; the file is kept. Type checked from content |
+| GET | `/v1/rfqs/:id/document` | Download the file an RFQ was created from |
 | GET | `/v1/rfqs` | List RFQs, newest first (`limit`, `cursor`) |
 | GET | `/v1/rfqs/:id` | RFQ with line items and latest extraction run (model, prompt, latency, tokens) |
 | PUT | `/v1/rfqs/:id/review` | Save corrected fields and items as a draft, or confirm them (`reviewed`). 422 if required details are missing, 409 if the RFQ changed since it was loaded |
+| GET | `/v1/products` | Search or list the catalogue (`q`, `active`, `limit`, `after`) |
+| POST | `/v1/products` | Add a product. 409 if the SKU exists (case is ignored) |
+| GET, PUT | `/v1/products/:id` | Read or replace a product. Deactivate with `active: false`; products are never deleted |
+| POST | `/v1/products/import` | Add or update products from CSV, all or nothing |
+| GET | `/v1/rfqs/:id/matches` | Product match of every item |
+| POST | `/v1/rfqs/:id/matches` | Suggest products for undecided items of a confirmed RFQ |
+| PUT | `/v1/rfqs/:id/matches/:itemId` | Choose a product, or `null` if nothing fits |
+| GET | `/v1/ai-usage` | AI runs, failures, retries, p50/p95 latency, tokens, optional cost estimate, daily runs, review corrections and suggestion outcomes (`days`, default 30) |
+| GET, PUT | `/v1/settings` | Workspace quote settings: currency, default tax, member discount limit, validity, seller details. PUT is owner only |
+| POST | `/v1/rfqs/:id/quotes` | Create the RFQ's quote (one per RFQ). 409 until the RFQ is confirmed and every item has a decision; 422 until a currency is set |
+| GET | `/v1/quotes` | Quotes with their latest version (`rfqId` to filter) |
+| GET | `/v1/quotes/:id` | Quote with one version (`version`, default latest), version list and the RFQ's open questions |
+| POST | `/v1/quotes/:id/price` | Totals for unsaved edits, from the same code that saves them. Saves nothing |
+| PUT | `/v1/quotes/:id/draft` | Replace the draft's lines, charges and terms. 409 if issued or changed since loaded; 422 for invalid numbers or a discount above the member limit |
+| POST | `/v1/quotes/:id/issue` | Freeze the draft. 422 lists what's missing (prices, validity, customer, seller name) |
+| POST | `/v1/quotes/:id/versions` | New draft version copied from the latest issued one |
+| GET | `/v1/quotes/:id/versions/:n/pdf` | The version as PDF, drawn from stored values; drafts are marked DRAFT |
 
 Errors: `{ "error": { "code": "VALIDATION_ERROR" \| "UNAUTHORIZED" \| "TOKEN_EXPIRED" \| "NO_ORGANIZATION" \| "NOT_FOUND" \| "EXTRACTION_FAILED" \| ..., "message": "..." } }`
 
 **Auth:** send `Authorization: Bearer <Supabase access token>` on every `/v1` route. Tokens are verified locally with the project's public keys (ES256/RS256). The organization is looked up from the user's membership, never taken from the request; RFQ routes return 403 `NO_ORGANIZATION` until the user has one.
 
+## Pricing (F12)
+`src/quotes/pricing.ts` is the only code that calculates quote amounts. It uses integers (bigint), not floating point. For each line: gross = quantity × unit price, then discount, then net, then tax, each rounded half up to the currency's decimals (INR 2, JPY 0, KWD 3, from Node's ICU data). Totals are sums of the rounded lines, so the lines always add up. Limits: quantity 3 decimals, unit price 4, percentages 2. Unpriced lines are left out of the totals and block issuing. The rules are stored with every quote version.
+
 ## Data model
-`memberships` (Supabase user → organization, role) · `organizations` → `rfqs` → `rfq_items`, plus `extraction_runs` (audit trail of every AI call). Row Level Security is enabled on all tables with no policies, so Supabase's public REST API cannot read them; the backend enforces tenant scoping itself.
+`memberships` (Supabase user → organization, role) · `organizations` (with quote settings) → `rfqs` → `rfq_items` → `item_matches`, plus `extraction_runs` and `match_runs` (audit trail of every AI call) · `products` (with embeddings) · `quotes` → `quote_versions` → `quote_lines`. Issued versions are never updated; products are deactivated, never deleted. Row Level Security is enabled on all tables with no policies, so Supabase's public REST API cannot read them; the backend enforces tenant scoping itself.

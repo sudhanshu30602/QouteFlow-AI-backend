@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   char,
+  customType,
   date,
   index,
   integer,
@@ -11,7 +12,9 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
+  vector,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -32,6 +35,24 @@ const updatedAt = timestamp("updated_at", { withTimezone: true })
 export const organizations = pgTable("organizations", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
+
+  // Quote settings (F12). Changing them never alters quote versions already saved.
+  /** Currency of new quotes; a quote can't be created until it is set. */
+  currency: char("currency", { length: 3 }),
+  defaultTaxRate: numeric("default_tax_rate", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
+  /** Members may give line discounts up to this; owners may give more. */
+  maxDiscountPercent: numeric("max_discount_percent", { precision: 5, scale: 2, mode: "number" }).notNull().default(10),
+  quoteValidityDays: integer("quote_validity_days").notNull().default(30),
+  /** Next quote number; taken and incremented in the same transaction that creates a quote. */
+  nextQuoteNumber: integer("next_quote_number").notNull().default(1),
+
+  // Seller details printed on quotes (F15).
+  legalName: text("legal_name"),
+  address: text("address"),
+  email: text("email"),
+  phone: text("phone"),
+  taxId: text("tax_id"),
+
   createdAt,
 }).enableRLS();
 
@@ -60,6 +81,11 @@ export const rfqStatus = pgEnum("rfq_status", [
   "reviewed", // a human confirmed the fields
 ]);
 
+export const rfqSourceKind = pgEnum("rfq_source_kind", [
+  "text", // pasted text
+  "document", // uploaded PDF or image; sourceText holds its transcription
+]);
+
 export const rfqs = pgTable(
   "rfqs",
   {
@@ -69,6 +95,7 @@ export const rfqs = pgTable(
       .references(() => organizations.id, { onDelete: "cascade" }),
     status: rfqStatus("status").notNull().default("extracting"),
     sourceText: text("source_text").notNull(),
+    sourceKind: rfqSourceKind("source_kind").notNull().default("text"),
 
     // Customer as written in the RFQ. Linking to a customers table (with
     // de-duplication) comes later; a snapshot keeps the original evidence.
@@ -120,6 +147,29 @@ export const rfqItems = pgTable(
 ).enableRLS();
 
 export const extractionStatus = pgEnum("extraction_status", ["succeeded", "failed"]);
+export const aiRunKind = pgEnum("ai_run_kind", [
+  "extract", // text → structured RFQ
+  "transcribe", // document → text
+]);
+
+const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({
+  dataType: () => "bytea",
+  fromDriver: (v) => Buffer.from(v),
+});
+
+/** The file an RFQ was created from, kept as evidence next to its transcription. */
+export const rfqDocuments = pgTable("rfq_documents", {
+  rfqId: uuid("rfq_id")
+    .primaryKey()
+    .references(() => rfqs.id, { onDelete: "cascade" }),
+  fileName: text("file_name").notNull(),
+  /** Detected from the file's bytes, not taken from the upload. */
+  mimeType: text("mime_type").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+  sha256: char("sha256", { length: 64 }).notNull(),
+  data: bytea("data").notNull(),
+  createdAt,
+}).enableRLS();
 
 /** One row per AI extraction attempt: the audit trail for cost, latency and quality. */
 export const extractionRuns = pgTable(
@@ -130,6 +180,7 @@ export const extractionRuns = pgTable(
       .notNull()
       .references(() => rfqs.id, { onDelete: "cascade" }),
     status: extractionStatus("status").notNull(),
+    kind: aiRunKind("kind").notNull().default("extract"),
     model: text("model").notNull(),
     modelVersion: text("model_version"),
     promptVersion: text("prompt_version").notNull(),
@@ -145,4 +196,221 @@ export const extractionRuns = pgTable(
     createdAt,
   },
   (t) => [index("extraction_runs_rfq_idx").on(t.rfqId, t.createdAt.desc())],
+).enableRLS();
+
+export const EMBEDDING_DIMENSIONS = 768;
+
+/** An organization's catalogue. Products are deactivated, never deleted: quotes will refer to them. */
+export const products = pgTable(
+  "products",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    sku: text("sku").notNull(),
+    /** Upper-cased SKU. SKUs are unique per organization, ignoring case. */
+    skuKey: text("sku_key").notNull(),
+    name: text("name").notNull(),
+    description: text("description"),
+    category: text("category"),
+    unit: text("unit").notNull(),
+    /** null = not known. Never filled in by AI. */
+    price: numeric("price", { precision: 14, scale: 4, mode: "number" }),
+    currency: char("currency", { length: 3 }),
+    leadTimeDays: integer("lead_time_days"),
+    active: boolean("active").notNull().default(true),
+    /** Normalised text that is searched and embedded. Written by the app with every change. */
+    searchText: text("search_text").notNull(),
+    /** Embedding of searchText; null until computed. Compared within one organization, so no vector index yet. */
+    embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [
+    uniqueIndex("products_org_sku_idx").on(t.organizationId, t.skuKey),
+    index("products_search_idx").using("gin", sql`to_tsvector('english', ${t.searchText})`),
+  ],
+).enableRLS();
+
+/** One row per matching attempt that used AI: the audit trail for cost, latency and quality. */
+export const matchRuns = pgTable(
+  "match_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    rfqId: uuid("rfq_id")
+      .notNull()
+      .references(() => rfqs.id, { onDelete: "cascade" }),
+    model: text("model").notNull(),
+    embeddingModel: text("embedding_model").notNull(),
+    promptVersion: text("prompt_version").notNull(),
+    itemCount: integer("item_count").notNull(),
+    latencyMs: integer("latency_ms").notNull(),
+    inputTokens: integer("input_tokens").notNull(),
+    outputTokens: integer("output_tokens").notNull(),
+    /** Set when the AI was unavailable for some items and they only got search results. */
+    error: text("error"),
+    createdAt,
+  },
+  (t) => [index("match_runs_rfq_idx").on(t.rfqId, t.createdAt.desc())],
+).enableRLS();
+
+export const matchStatus = pgEnum("match_status", [
+  "suggested", // waiting for a person
+  "accepted", // a person chose productId
+  "no_match", // a person decided nothing in the catalogue fits
+]);
+export const matchOutcome = pgEnum("match_outcome", [
+  "match", // one product fits
+  "ambiguous", // several fit; the request doesn't say which
+  "none", // nothing fits
+  "unranked", // AI unavailable: search results only
+]);
+export const matchSource = pgEnum("match_source", ["exact_sku", "ai", "search"]);
+export const matchConfidence = pgEnum("match_confidence", ["high", "medium", "low"]);
+
+/** The suggestion for an RFQ item and the person's decision. Deleted when the item's wording changes. */
+export const itemMatches = pgTable(
+  "item_matches",
+  {
+    rfqItemId: uuid("rfq_item_id")
+      .primaryKey()
+      .references(() => rfqItems.id, { onDelete: "cascade" }),
+    status: matchStatus("status").notNull().default("suggested"),
+    /** The person's choice. null unless accepted. */
+    productId: uuid("product_id").references(() => products.id),
+
+    // What was suggested, kept after the decision to measure how often people correct it.
+    // All null if a person chose a product before matching ran.
+    outcome: matchOutcome("outcome"),
+    source: matchSource("source"),
+    suggestedProductId: uuid("suggested_product_id").references(() => products.id),
+    confidence: matchConfidence("confidence"),
+    reason: text("reason"),
+    /** Best first. */
+    candidateIds: uuid("candidate_ids").array().notNull().default(sql`'{}'::uuid[]`),
+
+    decidedBy: uuid("decided_by"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [index("item_matches_product_idx").on(t.productId)],
+).enableRLS();
+
+export const quoteVersionStatus = pgEnum("quote_version_status", [
+  "draft", // editable
+  "issued", // frozen: never changed again; changes go into a new version
+]);
+
+/** The quotation for an RFQ (one per RFQ; changes become new versions). */
+export const quotes = pgTable(
+  "quotes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    rfqId: uuid("rfq_id")
+      .notNull()
+      .references(() => rfqs.id),
+    /** Shown as Q-0001; unique within the organization. */
+    number: integer("number").notNull(),
+    createdBy: uuid("created_by").notNull(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [
+    uniqueIndex("quotes_org_number_idx").on(t.organizationId, t.number),
+    uniqueIndex("quotes_rfq_idx").on(t.rfqId),
+    index("quotes_org_updated_idx").on(t.organizationId, t.updatedAt.desc()),
+  ],
+).enableRLS();
+
+export interface PartySnapshot {
+  name: string | null;
+  contactName?: string | null;
+  address: string | null;
+  email: string | null;
+  phone: string | null;
+  taxId?: string | null;
+}
+
+export interface ChargeRow {
+  label: string;
+  amount: number;
+  taxRate: number;
+  tax: number;
+  total: number;
+}
+
+/** One version of a quote: terms, totals and the rules used to compute them. */
+export const quoteVersions = pgTable(
+  "quote_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    quoteId: uuid("quote_id")
+      .notNull()
+      .references(() => quotes.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    status: quoteVersionStatus("status").notNull().default("draft"),
+
+    currency: char("currency", { length: 3 }).notNull(),
+    /** PricingRules used for every amount in this version. */
+    pricingRules: jsonb("pricing_rules").notNull(),
+    /** Customer as confirmed on the RFQ when this version was created. */
+    customer: jsonb("customer").$type<PartySnapshot>().notNull(),
+    /** Seller details, copied from the organization when the version is issued. */
+    seller: jsonb("seller").$type<PartySnapshot>(),
+
+    validUntil: date("valid_until", { mode: "string" }),
+    deliveryEstimate: text("delivery_estimate"),
+    paymentTerms: text("payment_terms"),
+    notes: text("notes"),
+    exclusions: text("exclusions"),
+    charges: jsonb("charges").$type<ChargeRow[]>().notNull().default(sql`'[]'::jsonb`),
+
+    subtotal: numeric("subtotal", { precision: 16, scale: 3, mode: "number" }).notNull().default(0),
+    discountTotal: numeric("discount_total", { precision: 16, scale: 3, mode: "number" }).notNull().default(0),
+    chargesTotal: numeric("charges_total", { precision: 16, scale: 3, mode: "number" }).notNull().default(0),
+    taxTotal: numeric("tax_total", { precision: 16, scale: 3, mode: "number" }).notNull().default(0),
+    grandTotal: numeric("grand_total", { precision: 16, scale: 3, mode: "number" }).notNull().default(0),
+    unpricedLines: integer("unpriced_lines").notNull().default(0),
+
+    issuedAt: timestamp("issued_at", { withTimezone: true }),
+    issuedBy: uuid("issued_by"),
+    createdBy: uuid("created_by").notNull(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [uniqueIndex("quote_versions_quote_version_idx").on(t.quoteId, t.version)],
+).enableRLS();
+
+export const quoteLines = pgTable(
+  "quote_lines",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    versionId: uuid("version_id")
+      .notNull()
+      .references(() => quoteVersions.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    /** The RFQ item this line answers; null for lines a person added. */
+    rfqItemId: uuid("rfq_item_id").references(() => rfqItems.id, { onDelete: "set null" }),
+    productId: uuid("product_id").references(() => products.id),
+    // Copied from the product, so later catalogue edits don't change the quote.
+    sku: text("sku"),
+    description: text("description").notNull(),
+    unit: text("unit").notNull(),
+    quantity: numeric("quantity", { precision: 14, scale: 3, mode: "number" }).notNull(),
+    /** null = not priced yet; the version can't be issued. */
+    unitPrice: numeric("unit_price", { precision: 14, scale: 4, mode: "number" }),
+    discountPercent: numeric("discount_percent", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
+    taxRate: numeric("tax_rate", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
+    gross: numeric("gross", { precision: 16, scale: 3, mode: "number" }),
+    discount: numeric("discount", { precision: 16, scale: 3, mode: "number" }),
+    net: numeric("net", { precision: 16, scale: 3, mode: "number" }),
+    tax: numeric("tax", { precision: 16, scale: 3, mode: "number" }),
+    total: numeric("total", { precision: 16, scale: 3, mode: "number" }),
+  },
+  (t) => [index("quote_lines_version_idx").on(t.versionId, t.position)],
 ).enableRLS();

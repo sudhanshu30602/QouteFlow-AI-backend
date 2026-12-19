@@ -1,0 +1,56 @@
+{
+  "customer": {
+    "company": "Meera Kitchenware Pvt Ltd",
+    "contactName": "Suresh Patil",
+    "email": "suresh.patil@meerakitchen.example",
+    "phone": "98201 44730"
+  },
+  "rfqReference": "MKT/2027/044",
+  "requestedDeliveryDate": null,
+  "deliveryLocation": "Bhiwandi godown",
+  "currency": "INR",
+  "paymentTerms": "30 days from invoice",
+  "lineItems": [
+    {
+      "description": "BOPP tape 48mm x 65m, brown",
+      "productCode": null,
+      "quantity": 300,
+      "unit": "rolls",
+      "specs": [
+        "48mm x 65m",
+        "brown"
+      ],
+      "targetPrice": 38
+    },
+    {
+      "description": "Stretch film 23 micron, 500mm",
+      "productCode": null,
+      "quantity": 40,
+      "unit": "rolls",
+      "specs": [
+        "23 micron",
+        "500mm"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Corrugated boxes 5 ply 18x12x10 inch",
+      "productCode": null,
+      "quantity": null,
+      "unit": null,
+      "specs": [
+        "5 ply",
+        "18x12x10 inch"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Quantity of corrugated boxes (to be confirmed after sample approval)?",
+    "Required delivery date?",
+    "Full delivery address of the Bhiwandi godown?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.75
+}

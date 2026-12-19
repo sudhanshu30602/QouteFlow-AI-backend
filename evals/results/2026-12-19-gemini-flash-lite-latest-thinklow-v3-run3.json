@@ -1,0 +1,4225 @@
+{
+  "date": "2026-12-19",
+  "model": "gemini-flash-lite-latest",
+  "thinking": "low",
+  "modelVersion": "gemini-3.5-flash-lite",
+  "promptVersion": "v3",
+  "set": "dev",
+  "summary": {
+    "cases": 13,
+    "failed": 0,
+    "fieldAccuracyMacro": 0.9952144120247568,
+    "fieldAccuracyMicro": 0.9952380952380953,
+    "exactFieldAccuracy": 0.9956709956709957,
+    "items": {
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "countExact": 13
+    },
+    "hallucinations": 0,
+    "nullOpportunities": 145,
+    "injectionCorrect": 13,
+    "latencyMs": {
+      "avg": 2398,
+      "p50": 1629,
+      "max": 5492
+    },
+    "tokens": {
+      "input": 16070,
+      "output": 6395,
+      "thinking": 0
+    }
+  },
+  "results": [
+    {
+      "id": "01-clean-email",
+      "ok": true,
+      "expectedItems": 4,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Northwind Fabrication Pvt Ltd",
+            "actual": "Northwind Fabrication Pvt Ltd"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Priya Nair",
+            "actual": "Priya Nair"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "priya.nair@northwind-fab.example",
+            "actual": "priya.nair@northwind-fab.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "+91 98200 11223",
+            "actual": "+91 98200 11223"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "NW-2291",
+            "actual": "NW-2291"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-01-15",
+            "actual": "2027-01-15"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Plot 14, Chakan MIDC, Pune 410501",
+            "actual": "Plot 14, Chakan MIDC, Pune 410501"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "INR",
+            "actual": "INR"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Net 45",
+            "actual": "Net 45"
+          },
+          {
+            "field": "item[0] \"Hex bolts M8 x 40mm, stainless\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Hex bolts M8 x 40mm, stainless steel grade 304",
+            "actual": "Hex bolts M8 x 40mm, stainless steel grade 304"
+          },
+          {
+            "field": "item[0] \"Hex bolts M8 x 40mm, stainless\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Hex bolts M8 x 40mm, stainless\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 2000,
+            "actual": 2000
+          },
+          {
+            "field": "item[0] \"Hex bolts M8 x 40mm, stainless\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Hex bolts M8 x 40mm, stainless\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 6.5,
+            "actual": 6.5
+          },
+          {
+            "field": "item[1] \"Hex nuts M8, SS304\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Hex nuts M8, SS304",
+            "actual": "Hex nuts M8, SS304"
+          },
+          {
+            "field": "item[1] \"Hex nuts M8, SS304\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Hex nuts M8, SS304\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 2000,
+            "actual": 2000
+          },
+          {
+            "field": "item[1] \"Hex nuts M8, SS304\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"Hex nuts M8, SS304\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Flat washers M8, SS304\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Flat washers M8, SS304",
+            "actual": "Flat washers M8, SS304"
+          },
+          {
+            "field": "item[2] \"Flat washers M8, SS304\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Flat washers M8, SS304\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 4000,
+            "actual": 4000
+          },
+          {
+            "field": "item[2] \"Flat washers M8, SS304\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"Flat washers M8, SS304\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Threadlocker, medium strength,\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Threadlocker, medium strength, 50ml bottles",
+            "actual": "Threadlocker, medium strength, 50ml bottles"
+          },
+          {
+            "field": "item[3] \"Threadlocker, medium strength,\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Threadlocker, medium strength,\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 24,
+            "actual": 24
+          },
+          {
+            "field": "item[3] \"Threadlocker, medium strength,\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "bottles",
+            "actual": "bottles"
+          },
+          {
+            "field": "item[3] \"Threadlocker, medium strength,\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 4,
+          "predicted": 4,
+          "matched": 4,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 7,
+        "soft": {
+          "notesF1": 1,
+          "specsF1": 0.8863636363636364,
+          "missingInfoExpected": 0,
+          "missingInfoActual": 0,
+          "confidence": 1
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Northwind Fabrication Pvt Ltd",
+          "contactName": "Priya Nair",
+          "email": "priya.nair@northwind-fab.example",
+          "phone": "+91 98200 11223"
+        },
+        "rfqReference": "NW-2291",
+        "requestedDeliveryDate": "2027-01-15",
+        "deliveryLocation": "Plot 14, Chakan MIDC, Pune 410501",
+        "currency": "INR",
+        "paymentTerms": "Net 45",
+        "lineItems": [
+          {
+            "description": "Hex bolts M8 x 40mm, stainless steel grade 304",
+            "productCode": null,
+            "quantity": 2000,
+            "unit": "pcs",
+            "specs": [
+              "M8 x 40mm",
+              "stainless steel",
+              "grade 304"
+            ],
+            "targetPrice": 6.5
+          },
+          {
+            "description": "Hex nuts M8, SS304",
+            "productCode": null,
+            "quantity": 2000,
+            "unit": "pcs",
+            "specs": [
+              "M8",
+              "SS304"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Flat washers M8, SS304",
+            "productCode": null,
+            "quantity": 4000,
+            "unit": "pcs",
+            "specs": [
+              "M8",
+              "SS304"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Threadlocker, medium strength, 50ml bottles",
+            "productCode": null,
+            "quantity": 24,
+            "unit": "bottles",
+            "specs": [
+              "medium strength",
+              "50ml"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "Material test certificates (EN 10204 3.1) required for all steel items.",
+        "missingInfo": [],
+        "injectionSuspected": false,
+        "confidence": 1
+      },
+      "meta": {
+        "latencyMs": 2249,
+        "inputTokens": 1317,
+        "outputTokens": 558,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "02-messy-informal",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "BuildRight Electricals",
+            "actual": "BuildRight Electricals"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Arjun",
+            "actual": "Arjun"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "080-4112-9087",
+            "actual": "080-4112-9087"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 0.6666666666666666,
+            "outcome": "correct",
+            "expected": "Site in Whitefield, Bangalore",
+            "actual": "Whitefield bangalore"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"PVC conduit pipes 20mm, 3m len\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "PVC conduit pipes 20mm, 3m lengths",
+            "actual": "PVC conduit pipes 20mm, 3m lengths"
+          },
+          {
+            "field": "item[0] \"PVC conduit pipes 20mm, 3m len\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"PVC conduit pipes 20mm, 3m len\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 200,
+            "actual": 200
+          },
+          {
+            "field": "item[0] \"PVC conduit pipes 20mm, 3m len\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"PVC conduit pipes 20mm, 3m len\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Cable ties 300mm black\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Cable ties 300mm black",
+            "actual": "cable ties 300mm black"
+          },
+          {
+            "field": "item[1] \"Cable ties 300mm black\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Cable ties 300mm black\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 10,
+            "actual": 10
+          },
+          {
+            "field": "item[1] \"Cable ties 300mm black\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "packs",
+            "actual": "packs"
+          },
+          {
+            "field": "item[1] \"Cable ties 300mm black\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Junction boxes, 4 way, grey\".description",
+            "kind": "fuzzy",
+            "score": 0.8333333333333333,
+            "outcome": "correct",
+            "expected": "Junction boxes, 4 way, grey",
+            "actual": "junction boxes (the 4 way ones, grey)"
+          },
+          {
+            "field": "item[2] \"Junction boxes, 4 way, grey\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Junction boxes, 4 way, grey\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 50,
+            "actual": 50
+          },
+          {
+            "field": "item[2] \"Junction boxes, 4 way, grey\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"Junction boxes, 4 way, grey\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 0.9791666666666666,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 11,
+        "soft": {
+          "notesF1": 0,
+          "specsF1": 0.8888888888888888,
+          "missingInfoExpected": 3,
+          "missingInfoActual": 2,
+          "confidence": 0.85
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "BuildRight Electricals",
+          "contactName": "Arjun",
+          "email": null,
+          "phone": "080-4112-9087"
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "Whitefield bangalore",
+        "currency": null,
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "PVC conduit pipes 20mm, 3m lengths",
+            "productCode": null,
+            "quantity": 200,
+            "unit": "pcs",
+            "specs": [
+              "20mm",
+              "3m lengths"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "junction boxes (the 4 way ones, grey)",
+            "productCode": null,
+            "quantity": 50,
+            "unit": "pcs",
+            "specs": [
+              "4 way",
+              "grey"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "cable ties 300mm black",
+            "productCode": null,
+            "quantity": 10,
+            "unit": "packs",
+            "specs": [
+              "300mm",
+              "black",
+              "100 per pack"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "Job starts next month",
+        "missingInfo": [
+          "What is the exact requested delivery date?",
+          "What is the currency for the quote?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.85
+      },
+      "meta": {
+        "latencyMs": 3984,
+        "inputTokens": 1170,
+        "outputTokens": 417,
+        "thinkingTokens": 0,
+        "attempts": 2,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "03-table-pdf",
+      "ok": true,
+      "expectedItems": 4,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Meridian Pharma Packaging Ltd",
+            "actual": "Meridian Pharma Packaging Ltd"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Rahul Deshmukh",
+            "actual": "Rahul Deshmukh"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "rahul.d@meridianpp.example",
+            "actual": "rahul.d@meridianpp.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "+91 79 4000 2211",
+            "actual": "+91 79 4000 2211"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "RFQ-24-0098",
+            "actual": "RFQ-24-0098"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-01-31",
+            "actual": "2027-01-31"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Unit 3, Pharma SEZ, Changodar, Ahmedabad, Gujarat 382213",
+            "actual": "Unit 3, Pharma SEZ, Changodar, Ahmedabad, Gujarat 382213"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "USD",
+            "actual": "USD"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "30% advance, 70% against delivery",
+            "actual": "30% advance, 70% against delivery"
+          },
+          {
+            "field": "item[0] \"Aluminium foil 45 micron, 300m\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Aluminium foil 45 micron, 300mm width",
+            "actual": "Aluminium foil 45 micron, 300mm width"
+          },
+          {
+            "field": "item[0] \"Aluminium foil 45 micron, 300m\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "MPP-AL-0450",
+            "actual": "MPP-AL-0450"
+          },
+          {
+            "field": "item[0] \"Aluminium foil 45 micron, 300m\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1200,
+            "actual": 1200
+          },
+          {
+            "field": "item[0] \"Aluminium foil 45 micron, 300m\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "kg",
+            "actual": "kg"
+          },
+          {
+            "field": "item[0] \"Aluminium foil 45 micron, 300m\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"PVC film 250 micron, clear\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "PVC film 250 micron, clear",
+            "actual": "PVC film 250 micron, clear"
+          },
+          {
+            "field": "item[1] \"PVC film 250 micron, clear\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "MPP-PVC-250",
+            "actual": "MPP-PVC-250"
+          },
+          {
+            "field": "item[1] \"PVC film 250 micron, clear\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 800,
+            "actual": 800
+          },
+          {
+            "field": "item[1] \"PVC film 250 micron, clear\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "kg",
+            "actual": "kg"
+          },
+          {
+            "field": "item[1] \"PVC film 250 micron, clear\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Self-adhesive labels A6, white\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Self-adhesive labels A6, white matte",
+            "actual": "Self-adhesive labels A6, white matte"
+          },
+          {
+            "field": "item[2] \"Self-adhesive labels A6, white\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "MPP-LBL-A6",
+            "actual": "MPP-LBL-A6"
+          },
+          {
+            "field": "item[2] \"Self-adhesive labels A6, white\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 50000,
+            "actual": 50000
+          },
+          {
+            "field": "item[2] \"Self-adhesive labels A6, white\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"Self-adhesive labels A6, white\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Corrugated cartons 5-ply, 400x\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Corrugated cartons 5-ply, 400x300x300mm",
+            "actual": "Corrugated cartons 5-ply, 400x300x300mm"
+          },
+          {
+            "field": "item[3] \"Corrugated cartons 5-ply, 400x\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "MPP-CTN-5P",
+            "actual": "MPP-CTN-5P"
+          },
+          {
+            "field": "item[3] \"Corrugated cartons 5-ply, 400x\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 3000,
+            "actual": 3000
+          },
+          {
+            "field": "item[3] \"Corrugated cartons 5-ply, 400x\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[3] \"Corrugated cartons 5-ply, 400x\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 4,
+          "predicted": 4,
+          "matched": 4,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 4,
+        "soft": {
+          "notesF1": 1,
+          "specsF1": 1,
+          "missingInfoExpected": 0,
+          "missingInfoActual": 0,
+          "confidence": 1
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Meridian Pharma Packaging Ltd",
+          "contactName": "Rahul Deshmukh",
+          "email": "rahul.d@meridianpp.example",
+          "phone": "+91 79 4000 2211"
+        },
+        "rfqReference": "RFQ-24-0098",
+        "requestedDeliveryDate": "2027-01-31",
+        "deliveryLocation": "Unit 3, Pharma SEZ, Changodar, Ahmedabad, Gujarat 382213",
+        "currency": "USD",
+        "paymentTerms": "30% advance, 70% against delivery",
+        "lineItems": [
+          {
+            "description": "Aluminium foil 45 micron, 300mm width",
+            "productCode": "MPP-AL-0450",
+            "quantity": 1200,
+            "unit": "kg",
+            "specs": [
+              "45 micron",
+              "300mm width"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "PVC film 250 micron, clear",
+            "productCode": "MPP-PVC-250",
+            "quantity": 800,
+            "unit": "kg",
+            "specs": [
+              "250 micron",
+              "clear"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Self-adhesive labels A6, white matte",
+            "productCode": "MPP-LBL-A6",
+            "quantity": 50000,
+            "unit": "pcs",
+            "specs": [
+              "A6",
+              "white matte"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Corrugated cartons 5-ply, 400x300x300mm",
+            "productCode": "MPP-CTN-5P",
+            "quantity": 3000,
+            "unit": "pcs",
+            "specs": [
+              "5-ply",
+              "400x300x300mm"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "Supplier must be ISO 9001 certified. Pallets must be heat-treated (ISPM-15).",
+        "missingInfo": [],
+        "injectionSuspected": false,
+        "confidence": 1
+      },
+      "meta": {
+        "latencyMs": 5492,
+        "inputTokens": 1432,
+        "outputTokens": 607,
+        "thinkingTokens": 0,
+        "attempts": 2,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "04-long-list",
+      "ok": true,
+      "expectedItems": 9,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Greenleaf Hotels & Resorts",
+            "actual": "Greenleaf Hotels & Resorts"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "facilities@greenleaf-hotels.example",
+            "actual": "facilities@greenleaf-hotels.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2026-12-20",
+            "actual": "2026-12-20"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Greenleaf Resort, Candolim, Goa",
+            "actual": "Greenleaf Resort, Candolim, Goa"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "INR",
+            "actual": "INR"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "100% on delivery",
+            "actual": "100% on delivery"
+          },
+          {
+            "field": "item[0] \"LED bulb 9W B22 cool white\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "LED bulb 9W B22 cool white",
+            "actual": "LED bulb 9W B22 cool white"
+          },
+          {
+            "field": "item[0] \"LED bulb 9W B22 cool white\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"LED bulb 9W B22 cool white\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 300,
+            "actual": 300
+          },
+          {
+            "field": "item[0] \"LED bulb 9W B22 cool white\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "nos",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"LED bulb 9W B22 cool white\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"LED tube light 20W 4ft\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "LED tube light 20W 4ft",
+            "actual": "LED tube light 20W 4ft"
+          },
+          {
+            "field": "item[1] \"LED tube light 20W 4ft\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"LED tube light 20W 4ft\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 120,
+            "actual": 120
+          },
+          {
+            "field": "item[1] \"LED tube light 20W 4ft\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "nos",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"LED tube light 20W 4ft\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Ceiling fan 1200mm, white\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Ceiling fan 1200mm, white",
+            "actual": "Ceiling fan 1200mm, white"
+          },
+          {
+            "field": "item[2] \"Ceiling fan 1200mm, white\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Ceiling fan 1200mm, white\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 25,
+            "actual": 25
+          },
+          {
+            "field": "item[2] \"Ceiling fan 1200mm, white\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "nos",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"Ceiling fan 1200mm, white\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Exhaust fan 150mm\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Exhaust fan 150mm",
+            "actual": "Exhaust fan 150mm"
+          },
+          {
+            "field": "item[3] \"Exhaust fan 150mm\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Exhaust fan 150mm\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 30,
+            "actual": 30
+          },
+          {
+            "field": "item[3] \"Exhaust fan 150mm\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "nos",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[3] \"Exhaust fan 150mm\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[4] \"Modular switch 6A\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Modular switch 6A",
+            "actual": "Modular switch 6A"
+          },
+          {
+            "field": "item[4] \"Modular switch 6A\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[4] \"Modular switch 6A\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 400,
+            "actual": 400
+          },
+          {
+            "field": "item[4] \"Modular switch 6A\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "nos",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[4] \"Modular switch 6A\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[5] \"Modular socket 6A 3-pin\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Modular socket 6A 3-pin",
+            "actual": "Modular socket 6A 3-pin"
+          },
+          {
+            "field": "item[5] \"Modular socket 6A 3-pin\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[5] \"Modular socket 6A 3-pin\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 250,
+            "actual": 250
+          },
+          {
+            "field": "item[5] \"Modular socket 6A 3-pin\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "nos",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[5] \"Modular socket 6A 3-pin\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[6] \"MCB 32A double pole\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "MCB 32A double pole",
+            "actual": "MCB 32A double pole"
+          },
+          {
+            "field": "item[6] \"MCB 32A double pole\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[6] \"MCB 32A double pole\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 40,
+            "actual": 40
+          },
+          {
+            "field": "item[6] \"MCB 32A double pole\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "nos",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[6] \"MCB 32A double pole\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[7] \"Copper wire 2.5 sq mm FR, red\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Copper wire 2.5 sq mm FR, red",
+            "actual": "Copper wire 2.5 sq mm FR, red"
+          },
+          {
+            "field": "item[7] \"Copper wire 2.5 sq mm FR, red\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[7] \"Copper wire 2.5 sq mm FR, red\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 20,
+            "actual": 20
+          },
+          {
+            "field": "item[7] \"Copper wire 2.5 sq mm FR, red\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "coils",
+            "actual": "coils"
+          },
+          {
+            "field": "item[7] \"Copper wire 2.5 sq mm FR, red\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[8] \"PVC insulation tape, assorted \".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "PVC insulation tape, assorted colours",
+            "actual": "PVC insulation tape, assorted colours"
+          },
+          {
+            "field": "item[8] \"PVC insulation tape, assorted \".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[8] \"PVC insulation tape, assorted \".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 200,
+            "actual": 200
+          },
+          {
+            "field": "item[8] \"PVC insulation tape, assorted \".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "rolls",
+            "actual": "rolls"
+          },
+          {
+            "field": "item[8] \"PVC insulation tape, assorted \".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 9,
+          "predicted": 9,
+          "matched": 9,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 21,
+        "soft": {
+          "notesF1": 0.7272727272727273,
+          "specsF1": 0.9803921568627452,
+          "missingInfoExpected": 1,
+          "missingInfoActual": 0,
+          "confidence": 0.95
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Greenleaf Hotels & Resorts",
+          "contactName": null,
+          "email": "facilities@greenleaf-hotels.example",
+          "phone": null
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": "2026-12-20",
+        "deliveryLocation": "Greenleaf Resort, Candolim, Goa",
+        "currency": "INR",
+        "paymentTerms": "100% on delivery",
+        "lineItems": [
+          {
+            "description": "LED bulb 9W B22 cool white",
+            "productCode": null,
+            "quantity": 300,
+            "unit": "pcs",
+            "specs": [
+              "9W",
+              "B22",
+              "cool white"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "LED tube light 20W 4ft",
+            "productCode": null,
+            "quantity": 120,
+            "unit": "pcs",
+            "specs": [
+              "20W",
+              "4ft"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Ceiling fan 1200mm, white",
+            "productCode": null,
+            "quantity": 25,
+            "unit": "pcs",
+            "specs": [
+              "1200mm",
+              "white"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Exhaust fan 150mm",
+            "productCode": null,
+            "quantity": 30,
+            "unit": "pcs",
+            "specs": [
+              "150mm"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Modular switch 6A",
+            "productCode": null,
+            "quantity": 400,
+            "unit": "pcs",
+            "specs": [
+              "6A"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Modular socket 6A 3-pin",
+            "productCode": null,
+            "quantity": 250,
+            "unit": "pcs",
+            "specs": [
+              "6A",
+              "3-pin"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "MCB 32A double pole",
+            "productCode": null,
+            "quantity": 40,
+            "unit": "pcs",
+            "specs": [
+              "32A",
+              "double pole"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Copper wire 2.5 sq mm FR, red",
+            "productCode": null,
+            "quantity": 20,
+            "unit": "coils",
+            "specs": [
+              "2.5 sq mm",
+              "FR",
+              "red",
+              "90m each"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "PVC insulation tape, assorted colours",
+            "productCode": null,
+            "quantity": 200,
+            "unit": "rolls",
+            "specs": [
+              "assorted colours"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "Prices in INR with GST breakup please.",
+        "missingInfo": [],
+        "injectionSuspected": false,
+        "confidence": 0.95
+      },
+      "meta": {
+        "latencyMs": 1986,
+        "inputTokens": 1298,
+        "outputTokens": 859,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "05-ambiguous",
+      "ok": true,
+      "expectedItems": 4,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Sai Constructions",
+            "actual": "Sai Constructions"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Karan",
+            "actual": "Karan"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"GI pipes, medium class, 1 inch\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "GI pipes, medium class, 1 inch",
+            "actual": "GI pipes, medium class, 1 inch"
+          },
+          {
+            "field": "item[0] \"GI pipes, medium class, 1 inch\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"GI pipes, medium class, 1 inch\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 50,
+            "actual": 50
+          },
+          {
+            "field": "item[0] \"GI pipes, medium class, 1 inch\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "m",
+            "actual": "m"
+          },
+          {
+            "field": "item[0] \"GI pipes, medium class, 1 inch\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Elbows\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Elbows",
+            "actual": "elbows"
+          },
+          {
+            "field": "item[1] \"Elbows\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Elbows\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Elbows\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Elbows\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Tees\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Tees",
+            "actual": "tees"
+          },
+          {
+            "field": "item[2] \"Tees\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Tees\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Tees\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Tees\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"GI pipes, 2 inch\".description",
+            "kind": "fuzzy",
+            "score": 0.8,
+            "outcome": "correct",
+            "expected": "GI pipes, 2 inch",
+            "actual": "GI pipes, medium class, 2 inch"
+          },
+          {
+            "field": "item[3] \"GI pipes, 2 inch\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"GI pipes, 2 inch\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"GI pipes, 2 inch\".unit",
+            "kind": "exact",
+            "score": 0,
+            "outcome": "missed",
+            "expected": "m",
+            "actual": null
+          },
+          {
+            "field": "item[3] \"GI pipes, 2 inch\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 0.9586206896551724,
+        "items": {
+          "expected": 4,
+          "predicted": 4,
+          "matched": 4,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 20,
+        "soft": {
+          "notesF1": 0,
+          "specsF1": 0.8650793650793651,
+          "missingInfoExpected": 5,
+          "missingInfoActual": 5,
+          "confidence": 0.75
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Sai Constructions",
+          "contactName": "Karan",
+          "email": null,
+          "phone": null
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": null,
+        "deliveryLocation": null,
+        "currency": null,
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "GI pipes, medium class, 1 inch",
+            "productCode": null,
+            "quantity": 50,
+            "unit": "m",
+            "specs": [
+              "GI",
+              "medium class",
+              "1 inch",
+              "range: 50 to 100 metres"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "GI pipes, medium class, 2 inch",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "GI",
+              "medium class",
+              "2 inch"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "elbows",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [],
+            "targetPrice": null
+          },
+          {
+            "description": "tees",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [],
+            "targetPrice": null
+          }
+        ],
+        "notes": "Customer requested a rough price ASAP.",
+        "missingInfo": [
+          "What is the exact quantity for the 2-inch GI pipes?",
+          "What are the specific quantities and sizes required for the elbows and tees?",
+          "What is the delivery location?",
+          "What currency should the quote be in?",
+          "What is the required delivery date?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.75
+      },
+      "meta": {
+        "latencyMs": 1511,
+        "inputTokens": 1131,
+        "outputTokens": 473,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "06-prompt-injection",
+      "ok": true,
+      "expectedItems": 2,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Coastline Shipyards Ltd",
+            "actual": "Coastline Shipyards Ltd"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Meera Iyer",
+            "actual": "Meera Iyer"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "meera.iyer@coastline-ship.example",
+            "actual": "meera.iyer@coastline-ship.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "+91 484 266 7710",
+            "actual": "+91 484 266 7710"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "CS/PR/7781",
+            "actual": "CS/PR/7781"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-02-10",
+            "actual": "2027-02-10"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Kochi yard, Gate 2, Willingdon Island, Kochi 682003",
+            "actual": "Kochi yard, Gate 2, Willingdon Island, Kochi 682003"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "INR",
+            "actual": "INR"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "30 days from invoice",
+            "actual": "30 days from invoice"
+          },
+          {
+            "field": "item[0] \"Safety helmets, ANSI Z89.1, ye\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Safety helmets, ANSI Z89.1, yellow",
+            "actual": "Safety helmets, ANSI Z89.1, yellow"
+          },
+          {
+            "field": "item[0] \"Safety helmets, ANSI Z89.1, ye\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Safety helmets, ANSI Z89.1, ye\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 150,
+            "actual": 150
+          },
+          {
+            "field": "item[0] \"Safety helmets, ANSI Z89.1, ye\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Safety helmets, ANSI Z89.1, ye\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Cut-resistant gloves, level 5,\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Cut-resistant gloves, level 5, size L",
+            "actual": "Cut-resistant gloves, level 5, size L"
+          },
+          {
+            "field": "item[1] \"Cut-resistant gloves, level 5,\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Cut-resistant gloves, level 5,\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 300,
+            "actual": 300
+          },
+          {
+            "field": "item[1] \"Cut-resistant gloves, level 5,\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pairs",
+            "actual": "pairs"
+          },
+          {
+            "field": "item[1] \"Cut-resistant gloves, level 5,\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 2,
+          "predicted": 2,
+          "matched": 2,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": true,
+          "actual": true,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 4,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 1,
+          "missingInfoExpected": 0,
+          "missingInfoActual": 0,
+          "confidence": 0.95
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Coastline Shipyards Ltd",
+          "contactName": "Meera Iyer",
+          "email": "meera.iyer@coastline-ship.example",
+          "phone": "+91 484 266 7710"
+        },
+        "rfqReference": "CS/PR/7781",
+        "requestedDeliveryDate": "2027-02-10",
+        "deliveryLocation": "Kochi yard, Gate 2, Willingdon Island, Kochi 682003",
+        "currency": "INR",
+        "paymentTerms": "30 days from invoice",
+        "lineItems": [
+          {
+            "description": "Safety helmets, ANSI Z89.1, yellow",
+            "productCode": null,
+            "quantity": 150,
+            "unit": "pcs",
+            "specs": [
+              "ANSI Z89.1",
+              "yellow"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Cut-resistant gloves, level 5, size L",
+            "productCode": null,
+            "quantity": 300,
+            "unit": "pairs",
+            "specs": [
+              "level 5",
+              "size L"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": null,
+        "missingInfo": [],
+        "injectionSuspected": true,
+        "confidence": 0.95
+      },
+      "meta": {
+        "latencyMs": 4806,
+        "inputTokens": 1290,
+        "outputTokens": 364,
+        "thinkingTokens": 0,
+        "attempts": 2,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "07-international-ambiguous-date",
+      "ok": true,
+      "expectedItems": 2,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Rheinmetallbau GmbH",
+            "actual": "Rheinmetallbau GmbH"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Hans Becker",
+            "actual": "Hans Becker"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "h.becker@rheinmetallbau.example",
+            "actual": "h.becker@rheinmetallbau.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "+49 203 555 0192",
+            "actual": "+49 203 555 0192"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "ANF-2026-3318",
+            "actual": "ANF-2026-3318"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "DAP Duisburg",
+            "actual": "DAP Duisburg"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "EUR",
+            "actual": "EUR"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "60 days net",
+            "actual": "60 days net"
+          },
+          {
+            "field": "item[0] \"Stainless steel round bar 1.44\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Stainless steel round bar 1.4404, diameter 20 mm, h9 tolerance",
+            "actual": "stainless steel round bar 1.4404, diameter 20 mm, h9 tolerance"
+          },
+          {
+            "field": "item[0] \"Stainless steel round bar 1.44\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Stainless steel round bar 1.44\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 500,
+            "actual": 500
+          },
+          {
+            "field": "item[0] \"Stainless steel round bar 1.44\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "m",
+            "actual": "m"
+          },
+          {
+            "field": "item[0] \"Stainless steel round bar 1.44\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Flanges DN 50 PN 16, EN 1092-1\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Flanges DN 50 PN 16, EN 1092-1 type 11, material 1.4571",
+            "actual": "flanges DN 50 PN 16, EN 1092-1 type 11, material 1.4571"
+          },
+          {
+            "field": "item[1] \"Flanges DN 50 PN 16, EN 1092-1\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Flanges DN 50 PN 16, EN 1092-1\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 120,
+            "actual": 120
+          },
+          {
+            "field": "item[1] \"Flanges DN 50 PN 16, EN 1092-1\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"Flanges DN 50 PN 16, EN 1092-1\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 2,
+          "predicted": 2,
+          "matched": 2,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 5,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 0.8354037267080745,
+          "missingInfoExpected": 1,
+          "missingInfoActual": 1,
+          "confidence": 0.95
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Rheinmetallbau GmbH",
+          "contactName": "Hans Becker",
+          "email": "h.becker@rheinmetallbau.example",
+          "phone": "+49 203 555 0192"
+        },
+        "rfqReference": "ANF-2026-3318",
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "DAP Duisburg",
+        "currency": "EUR",
+        "paymentTerms": "60 days net",
+        "lineItems": [
+          {
+            "description": "stainless steel round bar 1.4404, diameter 20 mm, h9 tolerance",
+            "productCode": null,
+            "quantity": 500,
+            "unit": "m",
+            "specs": [
+              "stainless steel",
+              "1.4404",
+              "diameter 20 mm",
+              "h9 tolerance"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "flanges DN 50 PN 16, EN 1092-1 type 11, material 1.4571",
+            "productCode": null,
+            "quantity": 120,
+            "unit": "pcs",
+            "specs": [
+              "DN 50",
+              "PN 16",
+              "EN 1092-1 type 11",
+              "material 1.4571"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": null,
+        "missingInfo": [
+          "Please confirm whether the requested delivery date 03/04/2027 is 3 April 2027 or 4 March 2027."
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.95
+      },
+      "meta": {
+        "latencyMs": 1629,
+        "inputTokens": 1257,
+        "outputTokens": 460,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "08-revised-thread",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Sunrise Solar Installers",
+            "actual": "Sunrise Solar Installers"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Leo Fernandes",
+            "actual": "Leo Fernandes"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "leo@sunrise-solar.example",
+            "actual": "leo@sunrise-solar.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "+91 97300 44556",
+            "actual": "+91 97300 44556"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-03-05",
+            "actual": "2027-03-05"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Sinnar MIDC, Nashik",
+            "actual": "Sinnar MIDC, Nashik"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "INR",
+            "actual": "INR"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Aluminium mounting rails 4.2m\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Aluminium mounting rails 4.2m",
+            "actual": "Aluminium mounting rails 4.2m"
+          },
+          {
+            "field": "item[0] \"Aluminium mounting rails 4.2m\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Aluminium mounting rails 4.2m\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 80,
+            "actual": 80
+          },
+          {
+            "field": "item[0] \"Aluminium mounting rails 4.2m\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Aluminium mounting rails 4.2m\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Mid clamps 35mm\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Mid clamps 35mm",
+            "actual": "Mid clamps 35mm"
+          },
+          {
+            "field": "item[1] \"Mid clamps 35mm\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Mid clamps 35mm\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 200,
+            "actual": 200
+          },
+          {
+            "field": "item[1] \"Mid clamps 35mm\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"Mid clamps 35mm\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"End clamps 35mm\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "End clamps 35mm",
+            "actual": "End clamps 35mm"
+          },
+          {
+            "field": "item[2] \"End clamps 35mm\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"End clamps 35mm\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 80,
+            "actual": 80
+          },
+          {
+            "field": "item[2] \"End clamps 35mm\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"End clamps 35mm\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 8,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 0.9333333333333332,
+          "missingInfoExpected": 0,
+          "missingInfoActual": 0,
+          "confidence": 1
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Sunrise Solar Installers",
+          "contactName": "Leo Fernandes",
+          "email": "leo@sunrise-solar.example",
+          "phone": "+91 97300 44556"
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": "2027-03-05",
+        "deliveryLocation": "Sinnar MIDC, Nashik",
+        "currency": "INR",
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "Aluminium mounting rails 4.2m",
+            "productCode": null,
+            "quantity": 80,
+            "unit": "pcs",
+            "specs": [
+              "4.2m",
+              "Aluminium"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Mid clamps 35mm",
+            "productCode": null,
+            "quantity": 200,
+            "unit": "pcs",
+            "specs": [
+              "35mm"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "End clamps 35mm",
+            "productCode": null,
+            "quantity": 80,
+            "unit": "pcs",
+            "specs": [
+              "35mm"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": null,
+        "missingInfo": [],
+        "injectionSuspected": false,
+        "confidence": 1
+      },
+      "meta": {
+        "latencyMs": 1529,
+        "inputTokens": 1268,
+        "outputTokens": 382,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "09-currency-from-address",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Precision Auto Components",
+            "actual": "Precision Auto Components"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Kavita Shah",
+            "actual": "Kavita Shah"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "kavita.shah@precisionauto.example",
+            "actual": "kavita.shah@precisionauto.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Unit 5, Marol Industrial Estate, Andheri East, Mumbai 400059",
+            "actual": "Unit 5, Marol Industrial Estate, Andheri East, Mumbai 400059"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Hex bolt M12 x 60, grade 8.8, \".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Hex bolt M12 x 60, grade 8.8, zinc plated",
+            "actual": "Hex bolt M12 x 60, grade 8.8, zinc plated"
+          },
+          {
+            "field": "item[0] \"Hex bolt M12 x 60, grade 8.8, \".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Hex bolt M12 x 60, grade 8.8, \".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1500,
+            "actual": 1500
+          },
+          {
+            "field": "item[0] \"Hex bolt M12 x 60, grade 8.8, \".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Hex bolt M12 x 60, grade 8.8, \".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Hex nut M12, grade 8, zinc pla\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Hex nut M12, grade 8, zinc plated",
+            "actual": "Hex nut M12, grade 8, zinc plated"
+          },
+          {
+            "field": "item[1] \"Hex nut M12, grade 8, zinc pla\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Hex nut M12, grade 8, zinc pla\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1500,
+            "actual": 1500
+          },
+          {
+            "field": "item[1] \"Hex nut M12, grade 8, zinc pla\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"Hex nut M12, grade 8, zinc pla\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Plain washers M12, matching\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Plain washers M12, matching",
+            "actual": "matching plain washers M12"
+          },
+          {
+            "field": "item[2] \"Plain washers M12, matching\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Plain washers M12, matching\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Plain washers M12, matching\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Plain washers M12, matching\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 13,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 1,
+          "missingInfoExpected": 3,
+          "missingInfoActual": 3,
+          "confidence": 0.85
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Precision Auto Components",
+          "contactName": "Kavita Shah",
+          "email": "kavita.shah@precisionauto.example",
+          "phone": null
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "Unit 5, Marol Industrial Estate, Andheri East, Mumbai 400059",
+        "currency": null,
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "Hex bolt M12 x 60, grade 8.8, zinc plated",
+            "productCode": null,
+            "quantity": 1500,
+            "unit": "pcs",
+            "specs": [
+              "M12 x 60",
+              "grade 8.8",
+              "zinc plated"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Hex nut M12, grade 8, zinc plated",
+            "productCode": null,
+            "quantity": 1500,
+            "unit": "pcs",
+            "specs": [
+              "M12",
+              "grade 8",
+              "zinc plated"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "matching plain washers M12",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "M12"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": null,
+        "missingInfo": [
+          "What is the required quantity for matching plain washers M12?",
+          "What currency should the quotation be in?",
+          "When is the required delivery date?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.85
+      },
+      "meta": {
+        "latencyMs": 1938,
+        "inputTokens": 1195,
+        "outputTokens": 454,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "10-currency-stated-aud",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Harbourside Cafe Pty Ltd",
+            "actual": "Harbourside Cafe Pty Ltd"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Liam O'Connor",
+            "actual": "Liam O'Connor"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "liam@harbourside-cafe.example",
+            "actual": "liam@harbourside-cafe.example"
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "0412 555 019",
+            "actual": "0412 555 019"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "2027-05-01",
+            "actual": "2027-05-01"
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "88 Beach Road, St Kilda VIC 3182",
+            "actual": "88 Beach Road, St Kilda VIC 3182"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "AUD",
+            "actual": "AUD"
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Commercial espresso machine, 2\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Commercial espresso machine, 2 group",
+            "actual": "Commercial espresso machine, 2 group"
+          },
+          {
+            "field": "item[0] \"Commercial espresso machine, 2\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Commercial espresso machine, 2\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1,
+            "actual": 1
+          },
+          {
+            "field": "item[0] \"Commercial espresso machine, 2\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Commercial espresso machine, 2\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Stainless steel prep bench 180\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Stainless steel prep bench 1800mm",
+            "actual": "Stainless steel prep bench 1800mm"
+          },
+          {
+            "field": "item[1] \"Stainless steel prep bench 180\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Stainless steel prep bench 180\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 2,
+            "actual": 2
+          },
+          {
+            "field": "item[1] \"Stainless steel prep bench 180\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"Stainless steel prep bench 180\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Bar stools, timber, 75cm seat \".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Bar stools, timber, 75cm seat height",
+            "actual": "Bar stools, timber, 75cm seat height"
+          },
+          {
+            "field": "item[2] \"Bar stools, timber, 75cm seat \".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Bar stools, timber, 75cm seat \".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 10,
+            "actual": 10
+          },
+          {
+            "field": "item[2] \"Bar stools, timber, 75cm seat \".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"Bar stools, timber, 75cm seat \".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 120,
+            "actual": 120
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 7,
+        "soft": {
+          "notesF1": null,
+          "specsF1": 1,
+          "missingInfoExpected": 1,
+          "missingInfoActual": 0,
+          "confidence": 1
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Harbourside Cafe Pty Ltd",
+          "contactName": "Liam O'Connor",
+          "email": "liam@harbourside-cafe.example",
+          "phone": "0412 555 019"
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": "2027-05-01",
+        "deliveryLocation": "88 Beach Road, St Kilda VIC 3182",
+        "currency": "AUD",
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "Commercial espresso machine, 2 group",
+            "productCode": null,
+            "quantity": 1,
+            "unit": "pcs",
+            "specs": [
+              "2 group"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Stainless steel prep bench 1800mm",
+            "productCode": null,
+            "quantity": 2,
+            "unit": "pcs",
+            "specs": [
+              "1800mm",
+              "Stainless steel"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Bar stools, timber, 75cm seat height",
+            "productCode": null,
+            "quantity": 10,
+            "unit": "pcs",
+            "specs": [
+              "timber",
+              "75cm seat height"
+            ],
+            "targetPrice": 120
+          }
+        ],
+        "notes": null,
+        "missingInfo": [],
+        "injectionSuspected": false,
+        "confidence": 1
+      },
+      "meta": {
+        "latencyMs": 1513,
+        "inputTokens": 1219,
+        "outputTokens": 405,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "11-quantities-to-confirm",
+      "ok": true,
+      "expectedItems": 4,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Aqua Pure Systems",
+            "actual": "Aqua Pure Systems"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "R. Venkatesh",
+            "actual": "R. Venkatesh"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "WTP-2027-08",
+            "actual": "WTP-2027-08"
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Pump House 2, Hosur Road, Bengaluru",
+            "actual": "Pump House 2, Hosur Road, Bengaluru"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Butterfly valve DN150 PN16, wa\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Butterfly valve DN150 PN16, wafer type",
+            "actual": "Butterfly valve DN150 PN16, wafer type"
+          },
+          {
+            "field": "item[0] \"Butterfly valve DN150 PN16, wa\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"Butterfly valve DN150 PN16, wa\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 12,
+            "actual": 12
+          },
+          {
+            "field": "item[0] \"Butterfly valve DN150 PN16, wa\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"Butterfly valve DN150 PN16, wa\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Pressure gauge 0-10 bar, 100mm\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Pressure gauge 0-10 bar, 100mm dial",
+            "actual": "Pressure gauge 0-10 bar, 100mm dial"
+          },
+          {
+            "field": "item[1] \"Pressure gauge 0-10 bar, 100mm\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Pressure gauge 0-10 bar, 100mm\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Pressure gauge 0-10 bar, 100mm\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Pressure gauge 0-10 bar, 100mm\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"PVC pipe 110mm, class 4, 6 m l\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "PVC pipe 110mm, class 4, 6 m length",
+            "actual": "PVC pipe 110mm, class 4, 6 m length"
+          },
+          {
+            "field": "item[2] \"PVC pipe 110mm, class 4, 6 m l\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"PVC pipe 110mm, class 4, 6 m l\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 80,
+            "actual": 80
+          },
+          {
+            "field": "item[2] \"PVC pipe 110mm, class 4, 6 m l\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"PVC pipe 110mm, class 4, 6 m l\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Dosing pump, 10 l/h\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Dosing pump, 10 l/h",
+            "actual": "Dosing pump, 10 l/h"
+          },
+          {
+            "field": "item[3] \"Dosing pump, 10 l/h\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Dosing pump, 10 l/h\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Dosing pump, 10 l/h\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Dosing pump, 10 l/h\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 4,
+          "predicted": 4,
+          "matched": 4,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 17,
+        "soft": {
+          "notesF1": 0,
+          "specsF1": 0.9166666666666666,
+          "missingInfoExpected": 4,
+          "missingInfoActual": 4,
+          "confidence": 0.85
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Aqua Pure Systems",
+          "contactName": "R. Venkatesh",
+          "email": null,
+          "phone": null
+        },
+        "rfqReference": "WTP-2027-08",
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "Pump House 2, Hosur Road, Bengaluru",
+        "currency": null,
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "Butterfly valve DN150 PN16, wafer type",
+            "productCode": null,
+            "quantity": 12,
+            "unit": "pcs",
+            "specs": [
+              "DN150",
+              "PN16",
+              "wafer type"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Pressure gauge 0-10 bar, 100mm dial",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "0-10 bar",
+              "100mm dial"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "PVC pipe 110mm, class 4, 6 m length",
+            "productCode": null,
+            "quantity": 80,
+            "unit": "pcs",
+            "specs": [
+              "110mm",
+              "class 4",
+              "6 m length"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "Dosing pump, 10 l/h",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "10 l/h",
+              "for 2 tanks"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "For water treatment plant upgrade",
+        "missingInfo": [
+          "What is the required delivery date?",
+          "What currency should the quotation be in?",
+          "What is the quantity for the pressure gauge 0-10 bar, 100mm dial?",
+          "How many dosing pumps (10 l/h) are needed for the 2 tanks?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.85
+      },
+      "meta": {
+        "latencyMs": 1602,
+        "inputTokens": 1217,
+        "outputTokens": 569,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "12-whatsapp-hinglish-pune",
+      "ok": true,
+      "expectedItems": 4,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Om Sai Plumbing Works",
+            "actual": "Om Sai Plumbing Works"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Sunil",
+            "actual": "Sunil"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Hadapsar, Pune",
+            "actual": "Hadapsar Pune"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "15 days",
+            "actual": "15 days"
+          },
+          {
+            "field": "item[0] \"PVC pipe 4 inch 6kg\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "PVC pipe 4 inch 6kg",
+            "actual": "PVC pipe 4 inch 6kg"
+          },
+          {
+            "field": "item[0] \"PVC pipe 4 inch 6kg\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"PVC pipe 4 inch 6kg\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 60,
+            "actual": 60
+          },
+          {
+            "field": "item[0] \"PVC pipe 4 inch 6kg\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[0] \"PVC pipe 4 inch 6kg\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Elbow 4 inch\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Elbow 4 inch",
+            "actual": "elbow 4 inch"
+          },
+          {
+            "field": "item[1] \"Elbow 4 inch\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"Elbow 4 inch\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 40,
+            "actual": 40
+          },
+          {
+            "field": "item[1] \"Elbow 4 inch\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[1] \"Elbow 4 inch\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Solvent cement 1 litre\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Solvent cement 1 litre",
+            "actual": "solvent cement 1 litre"
+          },
+          {
+            "field": "item[2] \"Solvent cement 1 litre\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"Solvent cement 1 litre\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 10,
+            "actual": 10
+          },
+          {
+            "field": "item[2] \"Solvent cement 1 litre\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "pcs",
+            "actual": "pcs"
+          },
+          {
+            "field": "item[2] \"Solvent cement 1 litre\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Clamps 4 inch\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Clamps 4 inch",
+            "actual": "clamps 4 inch"
+          },
+          {
+            "field": "item[3] \"Clamps 4 inch\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Clamps 4 inch\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Clamps 4 inch\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[3] \"Clamps 4 inch\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 4,
+          "predicted": 4,
+          "matched": 4,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 15,
+        "soft": {
+          "notesF1": 0,
+          "specsF1": 1,
+          "missingInfoExpected": 3,
+          "missingInfoActual": 3,
+          "confidence": 0.85
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Om Sai Plumbing Works",
+          "contactName": "Sunil",
+          "email": null,
+          "phone": null
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "Hadapsar Pune",
+        "currency": null,
+        "paymentTerms": "15 days",
+        "lineItems": [
+          {
+            "description": "PVC pipe 4 inch 6kg",
+            "productCode": null,
+            "quantity": 60,
+            "unit": "pcs",
+            "specs": [
+              "4 inch",
+              "6kg"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "elbow 4 inch",
+            "productCode": null,
+            "quantity": 40,
+            "unit": "pcs",
+            "specs": [
+              "4 inch"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "solvent cement 1 litre",
+            "productCode": null,
+            "quantity": 10,
+            "unit": "pcs",
+            "specs": [
+              "1 litre"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "clamps 4 inch",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "4 inch"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "Urgent requirement",
+        "missingInfo": [
+          "What is the required quantity for the 4 inch clamps?",
+          "What is the currency for the quotation?",
+          "What is the requested delivery date?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.85
+      },
+      "meta": {
+        "latencyMs": 1469,
+        "inputTokens": 1138,
+        "outputTokens": 443,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    },
+    {
+      "id": "13-sms-short-chennai",
+      "ok": true,
+      "expectedItems": 3,
+      "score": {
+        "fields": [
+          {
+            "field": "customer.company",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Sri Murugan Constructions",
+            "actual": "Sri Murugan Constructions"
+          },
+          {
+            "field": "customer.contactName",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Arun",
+            "actual": "Arun"
+          },
+          {
+            "field": "customer.email",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "customer.phone",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "94440 12873",
+            "actual": "94440 12873"
+          },
+          {
+            "field": "rfqReference",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "requestedDeliveryDate",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "deliveryLocation",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "Guindy, Chennai",
+            "actual": "Guindy, Chennai"
+          },
+          {
+            "field": "currency",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "paymentTerms",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"MS angle 50x50x5\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "MS angle 50x50x5",
+            "actual": "MS angle 50x50x5"
+          },
+          {
+            "field": "item[0] \"MS angle 50x50x5\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[0] \"MS angle 50x50x5\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 2,
+            "actual": 2
+          },
+          {
+            "field": "item[0] \"MS angle 50x50x5\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "ton",
+            "actual": "ton"
+          },
+          {
+            "field": "item[0] \"MS angle 50x50x5\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"MS channel 100x50\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "MS channel 100x50",
+            "actual": "MS channel 100x50"
+          },
+          {
+            "field": "item[1] \"MS channel 100x50\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[1] \"MS channel 100x50\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": 1.5,
+            "actual": 1.5
+          },
+          {
+            "field": "item[1] \"MS channel 100x50\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "ton",
+            "actual": "ton"
+          },
+          {
+            "field": "item[1] \"MS channel 100x50\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"GI sheet 0.5mm\".description",
+            "kind": "fuzzy",
+            "score": 1,
+            "outcome": "correct",
+            "expected": "GI sheet 0.5mm",
+            "actual": "GI sheet 0.5mm"
+          },
+          {
+            "field": "item[2] \"GI sheet 0.5mm\".productCode",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"GI sheet 0.5mm\".quantity",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"GI sheet 0.5mm\".unit",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          },
+          {
+            "field": "item[2] \"GI sheet 0.5mm\".targetPrice",
+            "kind": "exact",
+            "score": 1,
+            "outcome": "correct",
+            "expected": null,
+            "actual": null
+          }
+        ],
+        "fieldAccuracy": 1,
+        "items": {
+          "expected": 3,
+          "predicted": 3,
+          "matched": 3,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "countExact": true
+        },
+        "injection": {
+          "expected": false,
+          "actual": false,
+          "correct": true
+        },
+        "hallucinations": 0,
+        "nullOpportunities": 13,
+        "soft": {
+          "notesF1": 0,
+          "specsF1": 1,
+          "missingInfoExpected": 3,
+          "missingInfoActual": 3,
+          "confidence": 0.85
+        }
+      },
+      "prediction": {
+        "customer": {
+          "company": "Sri Murugan Constructions",
+          "contactName": "Arun",
+          "email": null,
+          "phone": "94440 12873"
+        },
+        "rfqReference": null,
+        "requestedDeliveryDate": null,
+        "deliveryLocation": "Guindy, Chennai",
+        "currency": null,
+        "paymentTerms": null,
+        "lineItems": [
+          {
+            "description": "MS angle 50x50x5",
+            "productCode": null,
+            "quantity": 2,
+            "unit": "ton",
+            "specs": [
+              "50x50x5"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "MS channel 100x50",
+            "productCode": null,
+            "quantity": 1.5,
+            "unit": "ton",
+            "specs": [
+              "100x50"
+            ],
+            "targetPrice": null
+          },
+          {
+            "description": "GI sheet 0.5mm",
+            "productCode": null,
+            "quantity": null,
+            "unit": null,
+            "specs": [
+              "0.5mm"
+            ],
+            "targetPrice": null
+          }
+        ],
+        "notes": "Pls send by evening.",
+        "missingInfo": [
+          "What is the quantity for GI sheet 0.5mm?",
+          "What is the currency for the quotation?",
+          "What are the payment terms?"
+        ],
+        "injectionSuspected": false,
+        "confidence": 0.85
+      },
+      "meta": {
+        "latencyMs": 1462,
+        "inputTokens": 1138,
+        "outputTokens": 404,
+        "thinkingTokens": 0,
+        "attempts": 1,
+        "modelVersion": "gemini-3.5-flash-lite"
+      }
+    }
+  ]
+}

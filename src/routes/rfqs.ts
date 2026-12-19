@@ -3,6 +3,7 @@ import type { Db } from "../db/client.js";
 import {
   ErrorResponse,
   ExtractBody,
+  ExtractDocumentBody,
   ListQuery,
   ReviewBody,
   RfqDetail,
@@ -10,7 +11,9 @@ import {
   RfqList,
 } from "../rfqs/schemas.js";
 import { saveReview } from "../rfqs/review.js";
-import { extractAndStore, getRfq, listRfqs, type Extractor } from "../rfqs/service.js";
+import {
+  extractAndStore, extractDocumentAndStore, getRfq, getRfqDocument, listRfqs, type Extractor,
+} from "../rfqs/service.js";
 
 export interface RfqRoutesOptions {
   db: Db;
@@ -34,6 +37,49 @@ export const rfqRoutes: FastifyPluginAsyncZod<RfqRoutesOptions> = async (app, { 
     async (req, reply) => {
       const rfq = await extractAndStore(db, extractor, req.organizationId, req.body.text);
       return reply.code(201).send(rfq);
+    },
+  );
+
+  app.post(
+    "/v1/rfqs/extract-document",
+    {
+      // base64 makes a 5 MB file about 6.7 MB of JSON
+      bodyLimit: 7_500_000,
+      schema: {
+        tags: ["RFQs"],
+        summary: "Create an RFQ from a PDF or image and extract its fields with AI",
+        description:
+          "Stores the file, transcribes it to text with AI, then extracts fields from that text like /v1/rfqs/extract. " +
+          "If the document can't be read the RFQ is kept as extraction_failed (502 includes its id).",
+        body: ExtractDocumentBody,
+        response: { 201: RfqDetail, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 413: ErrorResponse, 502: ErrorResponse },
+      },
+    },
+    async (req, reply) => {
+      const bytes = Buffer.from(req.body.data, "base64");
+      const rfq = await extractDocumentAndStore(db, extractor, req.organizationId, { fileName: req.body.fileName, bytes });
+      return reply.code(201).send(rfq);
+    },
+  );
+
+  app.get(
+    "/v1/rfqs/:id/document",
+    {
+      schema: {
+        tags: ["RFQs"],
+        summary: "Download the file an RFQ was created from",
+        params: RfqIdParams,
+        response: { 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse },
+      },
+    },
+    async (req, reply) => {
+      const doc = await getRfqDocument(db, req.organizationId, req.params.id);
+      return reply
+        .type(doc.mimeType)
+        .header("content-disposition", `inline; filename="${doc.fileName.replace(/[^\w. -]/g, "_")}"`)
+        .header("x-content-type-options", "nosniff")
+        .header("cache-control", "private, no-store")
+        .send(doc.data as never); // binary body; the zod response schemas only describe errors
     },
   );
 

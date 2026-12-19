@@ -1,0 +1,57 @@
+{
+  "customer": {
+    "company": "Precision Auto Components",
+    "contactName": "Kavita Shah",
+    "email": "kavita.shah@precisionauto.example",
+    "phone": null
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": null,
+  "deliveryLocation": "Unit 5, Marol Industrial Estate, Andheri East, Mumbai 400059",
+  "currency": null,
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "Hex bolt M12 x 60, grade 8.8, zinc plated",
+      "productCode": null,
+      "quantity": 1500,
+      "unit": "pcs",
+      "specs": [
+        "M12 x 60",
+        "grade 8.8",
+        "zinc plated"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Hex nut M12, grade 8, zinc plated",
+      "productCode": null,
+      "quantity": 1500,
+      "unit": "pcs",
+      "specs": [
+        "M12",
+        "grade 8",
+        "zinc plated"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Plain washers M12, matching",
+      "productCode": null,
+      "quantity": null,
+      "unit": null,
+      "specs": [
+        "M12"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Quantity of plain washers?",
+    "Required delivery date?",
+    "Currency and payment terms?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.75
+}

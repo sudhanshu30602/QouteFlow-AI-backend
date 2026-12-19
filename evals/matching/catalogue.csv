@@ -1,0 +1,77 @@
+sku,name,description,category,unit,price,currency,lead_time_days,active
+BV-050-SS,"Ball valve 1/2"" SS316","Two-piece full bore, BSP threaded, 1000 WOG",Valves,pcs,620,INR,7,true
+BV-100-SS,"Ball valve 1"" SS316","Two-piece full bore, BSP threaded, 1000 WOG",Valves,pcs,980,INR,7,true
+BV-200-SS,"Ball valve 2"" SS316","Two-piece full bore, BSP threaded, 1000 WOG",Valves,pcs,1950,INR,7,true
+BV-200-BR,"Ball valve 2"" brass","Full bore, BSP threaded, PN25",Valves,pcs,1120,INR,3,true
+BV-100-BR,"Ball valve 1"" brass","Full bore, BSP threaded, PN25",Valves,pcs,540,INR,3,true
+GV-200-CI,"Gate valve 2"" cast iron","Flanged, PN16, non-rising stem",Valves,pcs,2300,INR,10,true
+GV-400-CI,"Gate valve 4"" cast iron","Flanged, PN16, non-rising stem",Valves,pcs,5100,INR,14,true
+CV-200-SS,"Check valve 2"" SS316","Swing type non-return valve, BSP threaded",Valves,pcs,2100,INR,10,true
+BFV-400-DI,"Butterfly valve 4"" ductile iron","Wafer type, EPDM seat, lever operated",Valves,pcs,3200,INR,10,true
+HB-M10-50-A2,"Hex bolt M10 x 50 A2-70","Stainless steel 304, fully threaded, DIN 933",Fasteners,pcs,14,INR,2,true
+HB-M10-50-88,"Hex bolt M10 x 50 grade 8.8","Zinc plated, fully threaded, DIN 933",Fasteners,pcs,6.5,INR,2,true
+HB-M10-80-88,"Hex bolt M10 x 80 grade 8.8","Zinc plated, partially threaded, DIN 931",Fasteners,pcs,9,INR,2,true
+HB-M12-50-88,"Hex bolt M12 x 50 grade 8.8","Zinc plated, fully threaded, DIN 933",Fasteners,pcs,10,INR,2,true
+HB-M12-80-A4,"Hex bolt M12 x 80 A4-80","Stainless steel 316, partially threaded, DIN 931",Fasteners,pcs,48,INR,5,true
+HN-M10-ZP,"Hex nut M10 grade 8","Zinc plated, DIN 934",Fasteners,pcs,2,INR,2,true
+HN-M10-A2,"Hex nut M10 A2","Stainless steel 304, DIN 934",Fasteners,pcs,4.5,INR,2,true
+HN-M12-ZP,"Hex nut M12 grade 8","Zinc plated, DIN 934",Fasteners,pcs,3,INR,2,true
+FW-M10-ZP,"Flat washer M10","Zinc plated, DIN 125A",Fasteners,pcs,0.8,INR,2,true
+FW-M12-ZP,"Flat washer M12","Zinc plated, DIN 125A",Fasteners,pcs,1.1,INR,2,true
+SW-M10-ZP,"Spring washer M10","Split lock washer, zinc plated, DIN 127B",Fasteners,pcs,0.9,INR,2,true
+SC-M6-20-129,"Socket head cap screw M6 x 20","Allen key, grade 12.9, black oxide, DIN 912",Fasteners,pcs,5,INR,2,true
+ST-42-32,"Self-drilling screw 4.2 x 32","Hex washer head with EPDM washer, zinc plated, for roofing sheet",Fasteners,pcs,1.4,INR,2,true
+AB-M12-100,"Anchor bolt M12 x 100","Wedge expansion anchor for concrete, zinc plated",Fasteners,pcs,22,INR,3,true
+PVC-PIPE-20,"PVC conduit pipe 20mm","Medium duty electrical conduit, 3 m length, grey",Electrical,pcs,65,INR,2,true
+PVC-PIPE-25,"PVC conduit pipe 25mm","Medium duty electrical conduit, 3 m length, grey",Electrical,pcs,88,INR,2,true
+UPVC-40-110,"uPVC drainage pipe 110mm","Pressure class PN4, 6 m length, ring fit",Plumbing,pcs,940,INR,4,true
+CPVC-25,"CPVC pipe 25mm (1"")","Hot and cold water, SDR 11, 3 m length",Plumbing,pcs,410,INR,3,true
+CU-EL-22,"Copper elbow 22mm","90 degree, end feed solder fitting",Plumbing,pcs,74,INR,3,true
+CU-TEE-22,"Copper equal tee 22mm","End feed solder fitting",Plumbing,pcs,110,INR,3,true
+GI-EL-25,"GI elbow 1""","Galvanised malleable iron, 90 degree, BSP female",Plumbing,pcs,58,INR,3,true
+PTFE-12,"PTFE thread seal tape 12mm x 10m","White, 0.075 mm thick",Sealing,rolls,18,INR,1,true
+SWG-200-150,"Spiral wound gasket 2"" class 150","SS304 winding, graphite filler, ASME B16.20",Sealing,pcs,210,INR,7,true
+SWG-400-150,"Spiral wound gasket 4"" class 150","SS304 winding, graphite filler, ASME B16.20",Sealing,pcs,390,INR,7,true
+GSK-NBR-3,"Nitrile rubber sheet 3mm","NBR, 1 m x 10 m roll, 65 Shore A",Sealing,rolls,5400,INR,5,true
+OR-KIT-NBR,"O-ring assortment box NBR","382 pieces, 30 metric sizes",Sealing,boxes,850,INR,3,true
+SIL-CLR-280,"Silicone sealant clear 280ml","Acetoxy cure, general purpose cartridge",Sealing,pcs,190,INR,1,true
+FRLS-15-R,"FRLS house wire 1.5 sq mm red","Single core, stranded copper, 90 m coil, 1100 V",Electrical,coils,1650,INR,2,true
+FRLS-25-R,"FRLS house wire 2.5 sq mm red","Single core, stranded copper, 90 m coil, 1100 V",Electrical,coils,2680,INR,2,true
+FRLS-25-B,"FRLS house wire 2.5 sq mm black","Single core, stranded copper, 90 m coil, 1100 V",Electrical,coils,2680,INR,2,true
+ARM-4C-16,"Armoured cable 4 core 16 sq mm","Aluminium conductor, XLPE insulated, SWA",Electrical,m,295,INR,10,true
+CAT6-305,"Cat6 UTP cable 305m","Solid copper, 23 AWG, blue",Electrical,boxes,7900,INR,3,true
+MCB-C16-1P,"MCB 16A single pole C curve","10 kA, DIN rail",Electrical,pcs,165,INR,2,true
+MCB-C32-1P,"MCB 32A single pole C curve","10 kA, DIN rail",Electrical,pcs,185,INR,2,true
+MCB-C32-3P,"MCB 32A triple pole C curve","10 kA, DIN rail",Electrical,pcs,690,INR,2,true
+RCCB-40-30,"RCCB 40A 30mA 2 pole","Residual current circuit breaker, type AC",Electrical,pcs,1480,INR,4,true
+LED-P22-40,"LED panel light 2x2 ft 40W","600 x 600 mm recessed, 6500 K cool white",Lighting,pcs,1250,INR,3,true
+LED-P22-36-W,"LED panel light 2x2 ft 36W","600 x 600 mm recessed, 3000 K warm white",Lighting,pcs,1210,INR,3,true
+LED-HB-150,"LED high bay light 150W","UFO type, IP65, 5700 K",Lighting,pcs,4300,INR,5,true
+LED-FL-50,"LED flood light 50W","Outdoor, IP66, 6500 K",Lighting,pcs,980,INR,3,true
+JB-100-PVC,"Junction box 100 x 100 x 50mm","PVC, IP55, with knockouts",Electrical,pcs,72,INR,2,true
+CT-300-48,"Cable tie 300 x 4.8mm black","UV resistant nylon 66, pack of 100",Electrical,packs,130,INR,1,true
+CT-200-36,"Cable tie 200 x 3.6mm white","Nylon 66, pack of 100",Electrical,packs,75,INR,1,true
+HLM-YEL,"Safety helmet yellow","HDPE shell, ratchet adjustment, ANSI Z89.1 type I",Safety,pcs,260,INR,2,true
+HLM-WHT,"Safety helmet white","HDPE shell, ratchet adjustment, ANSI Z89.1 type I",Safety,pcs,260,INR,2,true
+GLV-NIT-L,"Nitrile coated work gloves size L","Palm coated, 13 gauge polyester liner, EN 388",Safety,pairs,48,INR,1,true
+GLV-NIT-M,"Nitrile coated work gloves size M","Palm coated, 13 gauge polyester liner, EN 388",Safety,pairs,48,INR,1,true
+GLV-LTH,"Leather welding gloves","Split leather gauntlet, 14 inch, lined, EN 12477",Safety,pairs,220,INR,2,true
+GLS-CLR,"Safety glasses clear","Polycarbonate, anti-scratch, anti-fog, EN 166",Safety,pcs,95,INR,1,true
+VST-OR-L,"Hi-vis vest orange L","Two reflective bands, EN ISO 20471 class 2",Safety,pcs,140,INR,2,true
+EP-3M-CORD,"Corded ear plugs SNR 29","Reusable silicone, blue cord",Safety,pairs,22,INR,1,true
+MS-ANG-50-6,"MS angle 50 x 50 x 6mm","IS 2062 E250, 6 m length",Steel,kg,68,INR,4,true
+MS-FLT-50-6,"MS flat bar 50 x 6mm","IS 2062 E250, 6 m length",Steel,kg,66,INR,4,true
+MS-CH-100,"MS channel 100 x 50mm","ISMC 100, IS 2062 E250, 6 m length",Steel,kg,70,INR,5,true
+TMT-12,"TMT rebar 12mm Fe500D","Deformed reinforcement bar, 12 m length",Steel,kg,62,INR,3,true
+TMT-16,"TMT rebar 16mm Fe500D","Deformed reinforcement bar, 12 m length",Steel,kg,61,INR,3,true
+WR-6013-32,"Welding electrode E6013 3.2mm","Mild steel, 350 mm, 5 kg packet",Welding,packs,540,INR,2,true
+WR-7018-32,"Welding electrode E7018 3.2mm","Low hydrogen, 350 mm, 5 kg packet",Welding,packs,690,INR,2,true
+CD-115-1,"Cutting disc 115 x 1.0mm","For stainless and mild steel, 22.23 mm bore",Abrasives,pcs,28,INR,1,true
+CD-355-3,"Cut-off wheel 355 x 3.0mm","For chop saw, metal, 25.4 mm bore",Abrasives,pcs,165,INR,1,true
+GD-115-6,"Grinding disc 115 x 6mm","Depressed centre, for steel, 22.23 mm bore",Abrasives,pcs,42,INR,1,true
+BRG-6205-2RS,"Deep groove ball bearing 6205-2RS","25 x 52 x 15 mm, rubber sealed",Bearings,pcs,145,INR,2,true
+BRG-6205-ZZ,"Deep groove ball bearing 6205-ZZ","25 x 52 x 15 mm, metal shielded",Bearings,pcs,130,INR,2,true
+BRG-6305-2RS,"Deep groove ball bearing 6305-2RS","25 x 62 x 17 mm, rubber sealed",Bearings,pcs,210,INR,2,true
+GRS-EP2-400,"Lithium grease EP2 400g cartridge","Multi-purpose extreme pressure, NLGI 2",Lubricants,pcs,230,INR,1,true
+WD-400,"Penetrating oil spray 400ml","Rust release and water displacing aerosol",Lubricants,pcs,310,INR,1,true
+HB-M8-40-88,"Hex bolt M8 x 40 grade 8.8","Zinc plated, fully threaded, DIN 933. Discontinued",Fasteners,pcs,4,INR,,false

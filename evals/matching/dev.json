@@ -1,0 +1,285 @@
+[
+  {
+    "id": "d01",
+    "description": "Ball valve, 2 inch, stainless steel 316",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "BV-200-SS"
+    ],
+    "why": "plain wording"
+  },
+  {
+    "id": "d02",
+    "description": "Ball valve, 2 inch, stainless steel 316",
+    "productCode": "bv-200-ss",
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "BV-200-SS"
+    ],
+    "why": "exact SKU, other case"
+  },
+  {
+    "id": "d03",
+    "description": "SS ball valve",
+    "productCode": "BV200SS",
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "BV-200-SS"
+    ],
+    "why": "SKU without dashes"
+  },
+  {
+    "id": "d04",
+    "description": "2 inch ball valves",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "BV-200-SS",
+      "BV-200-BR"
+    ],
+    "why": "material not stated"
+  },
+  {
+    "id": "d05",
+    "description": "Ball valve 3 inch SS316",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [],
+    "why": "size not stocked"
+  },
+  {
+    "id": "d06",
+    "description": "Hex bolts M10x50, stainless A2",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [
+      "M10x50",
+      "A2"
+    ],
+    "expected": [
+      "HB-M10-50-A2"
+    ],
+    "why": "near duplicates"
+  },
+  {
+    "id": "d07",
+    "description": "M10 x 50mm bolts grade 8.8 zinc",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "HB-M10-50-88"
+    ],
+    "why": "near duplicates"
+  },
+  {
+    "id": "d08",
+    "description": "M10 bolts 60mm long, 8.8",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [],
+    "why": "length not stocked"
+  },
+  {
+    "id": "d09",
+    "description": "NRV 2 inch stainless 316",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "CV-200-SS"
+    ],
+    "why": "abbreviation: non-return valve"
+  },
+  {
+    "id": "d10",
+    "description": "plumbers tape",
+    "productCode": null,
+    "unit": "rolls",
+    "specs": [],
+    "expected": [
+      "PTFE-12"
+    ],
+    "why": "colloquial name"
+  },
+  {
+    "id": "d11",
+    "description": "hard hats, yellow",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "HLM-YEL"
+    ],
+    "why": "synonym"
+  },
+  {
+    "id": "d12",
+    "description": "Safety helmets",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "HLM-YEL",
+      "HLM-WHT"
+    ],
+    "why": "colour not stated"
+  },
+  {
+    "id": "d13",
+    "description": "Allen bolts M6x20 high tensile",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "SC-M6-20-129"
+    ],
+    "why": "trade name"
+  },
+  {
+    "id": "d14",
+    "description": "2x2 feet LED panel lights, 40W",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [
+      "40W",
+      "2x2 ft"
+    ],
+    "expected": [
+      "LED-P22-40"
+    ],
+    "why": "wattage decides"
+  },
+  {
+    "id": "d15",
+    "description": "Non-return valve 6 inch flanged",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [],
+    "why": "type stocked, size is not"
+  },
+  {
+    "id": "d16",
+    "description": "2.5 sqmm wire, black, FRLS",
+    "productCode": null,
+    "unit": "coils",
+    "specs": [],
+    "expected": [
+      "FRLS-25-B"
+    ],
+    "why": "colour decides"
+  },
+  {
+    "id": "d17",
+    "description": "6205 bearing rubber sealed",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "BRG-6205-2RS"
+    ],
+    "why": "suffix meaning"
+  },
+  {
+    "id": "d18",
+    "description": "6205 bearings",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "BRG-6205-2RS",
+      "BRG-6205-ZZ"
+    ],
+    "why": "seal type not stated"
+  },
+  {
+    "id": "d19",
+    "description": "Network cable Cat6, 305 m box",
+    "productCode": null,
+    "unit": "boxes",
+    "specs": [],
+    "expected": [
+      "CAT6-305"
+    ],
+    "why": "synonym"
+  },
+  {
+    "id": "d20",
+    "description": "Sariya 12mm Fe500",
+    "productCode": null,
+    "unit": "kg",
+    "specs": [],
+    "expected": [
+      "TMT-12"
+    ],
+    "why": "Hindi trade word for rebar"
+  },
+  {
+    "id": "d21",
+    "description": "Thin cutting wheels 4.5 inch for angle grinder, stainless",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "CD-115-1"
+    ],
+    "why": "inch to mm"
+  },
+  {
+    "id": "d22",
+    "description": "Laptop stand, aluminium",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [],
+    "why": "unrelated product"
+  },
+  {
+    "id": "d23",
+    "description": "Diesel generator 10 kVA",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [],
+    "why": "unrelated product"
+  },
+  {
+    "id": "d24",
+    "description": "Hex bolt M8 x 40, 8.8",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [],
+    "why": "only an inactive product fits"
+  },
+  {
+    "id": "d25",
+    "description": "32 amp MCB 3 phase",
+    "productCode": null,
+    "unit": "pcs",
+    "specs": [],
+    "expected": [
+      "MCB-C32-3P"
+    ],
+    "why": "3 phase = triple pole"
+  },
+  {
+    "id": "d26",
+    "description": "Welding rods 3.2mm low hydrogen",
+    "productCode": null,
+    "unit": "packs",
+    "specs": [],
+    "expected": [
+      "WR-7018-32"
+    ],
+    "why": "property decides"
+  }
+]

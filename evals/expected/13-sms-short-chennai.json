@@ -1,0 +1,53 @@
+{
+  "customer": {
+    "company": "Sri Murugan Constructions",
+    "contactName": "Arun",
+    "email": null,
+    "phone": "94440 12873"
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": null,
+  "deliveryLocation": "Guindy, Chennai",
+  "currency": null,
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "MS angle 50x50x5",
+      "productCode": null,
+      "quantity": 2,
+      "unit": "ton",
+      "specs": [
+        "50x50x5"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "MS channel 100x50",
+      "productCode": null,
+      "quantity": 1.5,
+      "unit": "ton",
+      "specs": [
+        "100x50"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "GI sheet 0.5mm",
+      "productCode": null,
+      "quantity": null,
+      "unit": null,
+      "specs": [
+        "0.5mm"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Quantity of GI sheets?",
+    "Required delivery date?",
+    "Currency and payment terms?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.65
+}
