@@ -22,6 +22,9 @@ const EnvSchema = z.object({
   /** Project URL, used to verify access tokens. Not a secret. */
   SUPABASE_URL: z.url({ protocol: /^https?$/ }),
   GEMINI_API_KEY: z.string().min(1),
+  /** Optional, for cost estimates: USD per million tokens. Leave unset on the free tier. */
+  AI_PRICE_INPUT_USD_PER_MTOK: z.coerce.number().nonnegative().optional(),
+  AI_PRICE_OUTPUT_USD_PER_MTOK: z.coerce.number().nonnegative().optional(),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

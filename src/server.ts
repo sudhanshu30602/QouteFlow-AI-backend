@@ -28,6 +28,10 @@ const app = await buildApp({
   verifyToken: createTokenVerifier(env.SUPABASE_URL),
   logger: { level: env.LOG_LEVEL },
   corsOrigins: env.CORS_ORIGINS,
+  tokenPrices:
+    env.AI_PRICE_INPUT_USD_PER_MTOK !== undefined && env.AI_PRICE_OUTPUT_USD_PER_MTOK !== undefined
+      ? { input: env.AI_PRICE_INPUT_USD_PER_MTOK, output: env.AI_PRICE_OUTPUT_USD_PER_MTOK }
+      : null,
 });
 
 // Clean up RFQs a crashed process left in "extracting": now, then every minute.

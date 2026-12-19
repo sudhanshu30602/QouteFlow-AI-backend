@@ -17,6 +17,8 @@ import { healthRoutes } from "./routes/health.js";
 import { matchRoutes } from "./routes/matches.js";
 import { productRoutes } from "./routes/products.js";
 import { quoteRoutes } from "./routes/quotes.js";
+import { usageRoutes } from "./routes/usage.js";
+import type { TokenPrices } from "./usage/service.js";
 import { QuoteError } from "./quotes/service.js";
 import { rfqRoutes } from "./routes/rfqs.js";
 import { MatchError } from "./matching/service.js";
@@ -39,6 +41,8 @@ export interface AppOptions {
   verifyToken: TokenVerifier;
   logger?: FastifyServerOptions["logger"];
   corsOrigins?: string[];
+  /** Token prices for cost estimates on the AI usage page; null = not configured. */
+  tokenPrices?: TokenPrices | null;
 }
 
 /** Builds the Fastify app without listening, so tests can use app.inject(). */
@@ -146,6 +150,7 @@ export async function buildApp(opts: AppOptions) {
       await tenant.register(productRoutes, { db: opts.db });
       await tenant.register(matchRoutes, { db: opts.db, matcher: opts.matcher });
       await tenant.register(quoteRoutes, { db: opts.db });
+      await tenant.register(usageRoutes, { db: opts.db, prices: opts.tokenPrices ?? null });
     });
   });
   return app;

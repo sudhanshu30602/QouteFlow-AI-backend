@@ -54,6 +54,7 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | GET | `/v1/rfqs/:id/matches` | Product match of every item |
 | POST | `/v1/rfqs/:id/matches` | Suggest products for undecided items of a confirmed RFQ |
 | PUT | `/v1/rfqs/:id/matches/:itemId` | Choose a product, or `null` if nothing fits |
+| GET | `/v1/ai-usage` | AI runs, failures, retries, p50/p95 latency, tokens, optional cost estimate, daily runs, review corrections and suggestion outcomes (`days`, default 30) |
 | GET, PUT | `/v1/settings` | Workspace quote settings: currency, default tax, member discount limit, validity, seller details. PUT is owner only |
 | POST | `/v1/rfqs/:id/quotes` | Create the RFQ's quote (one per RFQ). 409 until the RFQ is confirmed and every item has a decision; 422 until a currency is set |
 | GET | `/v1/quotes` | Quotes with their latest version (`rfqId` to filter) |

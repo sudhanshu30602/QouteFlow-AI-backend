@@ -20,6 +20,7 @@
 | B12 | Quote PDF from the stored version (F15) | ✅ Done | `src/quotes/pdf.ts`, `GET /v1/quotes/:id/versions/:n/pdf`, branch `feat/pricing-quotes` |
 | B13 | Prompt v3 trial: 5 new dev cases, fresh holdout2 labelled first | ✅ Done · **not adopted**: dev 99.5% vs 99.0%, but unseen holdout2 98.5% vs v2's 99.9%. v2 stays default | `evals/holdout2/`, `evals/README.md`, branch `feat/ai-intake` |
 | B14 | Document intake: PDF/image upload → AI transcription → extraction; file kept; transcription runs audited (F07/F09) | ✅ Done · 7 tests · document eval 99.4–99.7% vs text 99.3–99.5% (3 runs) · migration `0006` | `src/extraction/transcribe.ts`, `evals/documents/`, branch `feat/ai-intake` |
+| B15 | AI usage API: volume, failures, retries, latency, tokens, optional cost, corrections made in review, suggestion outcomes | ✅ Done · 3 tests | `src/usage/`, `GET /v1/ai-usage`, branch `feat/ai-intake` |
 
 **Branches:** `feat/rfq-api` (B2–B5.1) merged. `feat/rfq-review` (B6, B7) merged. `feat/catalogue-matching` (B8, B9) → PR to `main`. `feat/pricing-quotes` (B10–B12) is stacked on it: merge `feat/catalogue-matching` first.
 
@@ -40,6 +41,7 @@
 - **No cost or margin field yet:** F06 hides those from roles without permission, and roles arrive with F03.
 
 ## Known issues
+- AI usage cost leaves out embedding calls: their tokens aren't logged yet.
 - 2026-12-14: `DATABASE_URL` pointed at an **older, unrelated Supabase project**; migrations 0000–0001 were applied there (4 empty tables, 2 enums, `drizzle` schema, 1 demo-org row; nothing existing touched). 2026-12-15: `DATABASE_URL` corrected and connection verified and migrations applied to the QuoteFlow DB. Cleanup SQL written for Boss to run in the old project. `db:migrate` now refuses databases with foreign tables.
 - `drizzle-kit` pulls an old `esbuild` (4 moderate dev-only advisories); not shipped in production.
 - A real Supabase sign-in has not been tested against the API yet (no user exists for it). Covered so far: signed test tokens, and forged/missing tokens on the live server.
