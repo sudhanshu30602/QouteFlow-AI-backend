@@ -1,0 +1,14 @@
+REQUEST FOR QUOTATION - Reference: VDB-RFQ-2027-019
+
+Buyer: Van der Berg Marine B.V.
+Contact: Pieter Jansen, Purchasing (p.jansen@vdb-marine.example, +31 10 555 7731)
+
+Please submit prices in EUR for:
+
+Pos. 1 - Stainless steel shackle, bow type, 10 mm, AISI 316 - 50 pcs
+Pos. 2 - Mooring rope, polyester, 24 mm, 100 m coils - 6 coils
+Pos. 3 - Fender, cylindrical, 200 x 800 mm - 8 sets of 2
+
+Delivery location: Waalhaven Z.z. 41, Rotterdam.
+Delivery date: 15 April 2027.
+Payment terms: 30 days net.

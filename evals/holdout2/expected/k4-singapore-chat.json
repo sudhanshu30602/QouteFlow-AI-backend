@@ -1,0 +1,55 @@
+{
+  "customer": {
+    "company": "Tan & Lim Networks Pte Ltd",
+    "contactName": "Jason Tan",
+    "email": null,
+    "phone": null
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": null,
+  "deliveryLocation": "10 Ubi Crescent, #05-12, Singapore 408564",
+  "currency": "SGD",
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "Cat6 cable 305m box",
+      "productCode": null,
+      "quantity": 8,
+      "unit": "box",
+      "specs": [
+        "Cat6",
+        "305m"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "RJ45 connectors Cat6",
+      "productCode": null,
+      "quantity": 2,
+      "unit": "packs",
+      "specs": [
+        "Cat6",
+        "100 per pack"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Patch panel 24 port Cat6",
+      "productCode": null,
+      "quantity": 3,
+      "unit": "pcs",
+      "specs": [
+        "24 port",
+        "Cat6"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": "Target total under S$2,500",
+  "missingInfo": [
+    "Required delivery date?",
+    "Contact email or phone?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.7
+}

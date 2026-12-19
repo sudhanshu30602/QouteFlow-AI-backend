@@ -26,12 +26,27 @@ All data is **fictional** (`.example` domains) — safe for the Gemini free tier
 | h5-forward-revision | Forwarded request; forwarder drops an item and doubles another |
 | h6-hinglish-chat | Hinglish chat, "kal" (tomorrow) → null date; bag/ton/kg; no currency stated |
 
+**Status (2026-12-19):** v2's holdout errors were read to plan prompt v3, so `holdout/` now counts as *seen*. Results for v3 on it are reported but are no longer a clean test.
+
+## Holdout set 2 (`holdout2/`)
+6 cases written on 2026-12-19 **before prompt v3 existed**, labels committed before any run. **Report-only.** Mixes currency stated by symbol or code (£, Rs., S$, "in EUR") with currency only hinted by an address, and items that have no quantity yet.
+
+| ID | What it tests |
+|----|---------------|
+| k1-dubai-no-currency | Dubai address but no currency stated → null; gaskets with no quantity → quantity and unit null; "4 weeks from PO" → null date |
+| k2-uk-pound-target | Target price with £ → GBP; "12th March 2027"; "12 x" counts |
+| k3-india-rs-qty-tbd | "Rs." → INR; one item "qty TBD" → quantity and unit null; rolls |
+| k4-singapore-chat | Chat style; "S$" in a note → SGD; box / packs of 100 |
+| k5-us-advise-qty | US address, no currency → null; table with part numbers; "please advise quantity" → null |
+| k6-eur-tender | Formal RFQ, "prices in EUR" → EUR; coils; "8 sets of 2" |
+
 ## Running
 ```
 npm run eval                      # all cases → evals/results/<date>-<model>-<prompt>.{json,md}
 npm run eval -- --case 06         # subset
 npm run eval -- --model <name>    # compare models (default gemini-flash-lite-latest)
-npm run eval -- --set holdout     # holdout set (report only)
+npm run eval -- --set holdout     # holdout set (report only; seen since 2026-12-19)
+npm run eval -- --set holdout2    # holdout set 2 (report only)
 npm run eval -- --prompt v1        # A/B an older prompt (default: latest)
 npm run eval -- --label run2       # suffix for repeat runs
 npm run eval -- --thinking <lvl>  # default | minimal | low | medium | high (default low)

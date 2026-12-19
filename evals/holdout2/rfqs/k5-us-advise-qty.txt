@@ -1,0 +1,18 @@
+From: Maria Gonzalez <mgonzalez@riverbend-mfg.example>
+Subject: RFQ #RB-5520 Hydraulic components
+
+Hello,
+
+Riverbend Manufacturing requests a quotation for the items below. Please ship to 1450 Industrial Pkwy, Dayton, OH 45414.
+
+Item | Part No. | Qty
+Hydraulic cylinder 2" bore x 12" stroke | HC-2012 | 10
+Pressure relief valve 3000 psi | PRV-30 | 4
+Spare seal kits for HC-2012 | SK-2012 | please advise recommended quantity
+
+Requested delivery: June 30, 2027. Terms: Net 60.
+
+Thank you,
+Maria Gonzalez
+Senior Buyer
+(937) 555-0148

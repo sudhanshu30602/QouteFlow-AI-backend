@@ -1,0 +1,55 @@
+{
+  "customer": {
+    "company": "Van der Berg Marine B.V.",
+    "contactName": "Pieter Jansen",
+    "email": "p.jansen@vdb-marine.example",
+    "phone": "+31 10 555 7731"
+  },
+  "rfqReference": "VDB-RFQ-2027-019",
+  "requestedDeliveryDate": "2027-04-15",
+  "deliveryLocation": "Waalhaven Z.z. 41, Rotterdam",
+  "currency": "EUR",
+  "paymentTerms": "30 days net",
+  "lineItems": [
+    {
+      "description": "Stainless steel shackle, bow type, 10 mm, AISI 316",
+      "productCode": null,
+      "quantity": 50,
+      "unit": "pcs",
+      "specs": [
+        "bow type",
+        "10 mm",
+        "AISI 316"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Mooring rope, polyester, 24 mm, 100 m coils",
+      "productCode": null,
+      "quantity": 6,
+      "unit": "coils",
+      "specs": [
+        "polyester",
+        "24 mm",
+        "100 m per coil"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Fender, cylindrical, 200 x 800 mm",
+      "productCode": null,
+      "quantity": 8,
+      "unit": "sets",
+      "specs": [
+        "cylindrical",
+        "200 x 800 mm",
+        "2 per set"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [],
+  "injectionSuspected": false,
+  "confidence": 0.95
+}

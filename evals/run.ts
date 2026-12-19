@@ -9,7 +9,7 @@
  *   npm run eval -- --thinking medium    # default | minimal | low | medium | high
  *   npm run eval -- --delay 6000         # ms between calls (free-tier rate limit)
  *   npm run eval -- --no-save            # print only, don't write evals/results/
- *   npm run eval -- --set holdout        # dev (default) | holdout — never tune prompts on holdout
+ *   npm run eval -- --set holdout        # dev (default) | holdout | holdout2 — never tune prompts on a holdout set
  *   npm run eval -- --self-test          # score expected vs itself (no API)
  *
  * Writes evals/results/<date>-<model>-think<level>-<prompt>.{json,md}.
@@ -22,10 +22,14 @@ import { scoreCase, type CaseScore } from "./score.js";
 
 
 const ROOT = path.join(process.cwd(), "evals");
-/** dev = cases used while writing prompts; holdout = unseen cases, report-only. */
+/**
+ * dev = cases used while writing prompts; holdout / holdout2 = unseen cases, report-only.
+ * holdout was seen while diagnosing v2 (2026-12-19), so holdout2 is the clean check for v3.
+ */
 const SETS = {
   dev: ROOT,
   holdout: path.join(ROOT, "holdout"),
+  holdout2: path.join(ROOT, "holdout2"),
 } as const;
 type EvalSet = keyof typeof SETS;
 const RESULTS_DIR = path.join(ROOT, "results");

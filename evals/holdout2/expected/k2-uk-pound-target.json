@@ -1,0 +1,54 @@
+{
+  "customer": {
+    "company": "Northgate Analytics Ltd",
+    "contactName": "Hannah Clarke",
+    "email": "hannah.clarke@northgate-analytics.example",
+    "phone": null
+  },
+  "rfqReference": null,
+  "requestedDeliveryDate": "2027-03-12",
+  "deliveryLocation": "3rd Floor, 22 Wharf Street, Leeds LS2 7EQ",
+  "currency": "GBP",
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "Ergonomic mesh office chairs, black",
+      "productCode": null,
+      "quantity": 12,
+      "unit": "pcs",
+      "specs": [
+        "mesh",
+        "black"
+      ],
+      "targetPrice": 145
+    },
+    {
+      "description": "Height-adjustable desks 1600 x 800mm, white frame",
+      "productCode": null,
+      "quantity": 2,
+      "unit": "pcs",
+      "specs": [
+        "1600 x 800mm",
+        "white frame"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Monitor arms, dual, VESA 75/100",
+      "productCode": null,
+      "quantity": 4,
+      "unit": "pcs",
+      "specs": [
+        "dual",
+        "VESA 75/100"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Payment terms?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.85
+}

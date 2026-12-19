@@ -1,0 +1,60 @@
+{
+  "customer": {
+    "company": "Gulfline Trading LLC",
+    "contactName": "Faisal Rahman",
+    "email": "procurement@gulfline-trading.example",
+    "phone": "+971 4 555 0192"
+  },
+  "rfqReference": "GL/ENQ/7781",
+  "requestedDeliveryDate": null,
+  "deliveryLocation": "Jebel Ali Free Zone, Dubai",
+  "currency": null,
+  "paymentTerms": null,
+  "lineItems": [
+    {
+      "description": "Weld neck flange 4\" class 300 RF, ASTM A105",
+      "productCode": null,
+      "quantity": 24,
+      "unit": "pcs",
+      "specs": [
+        "4\"",
+        "class 300",
+        "RF",
+        "ASTM A105"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Blind flange 4\" class 300 RF, ASTM A105",
+      "productCode": null,
+      "quantity": 6,
+      "unit": "pcs",
+      "specs": [
+        "4\"",
+        "class 300",
+        "RF",
+        "ASTM A105"
+      ],
+      "targetPrice": null
+    },
+    {
+      "description": "Spiral wound gaskets to suit the above flanges",
+      "productCode": null,
+      "quantity": null,
+      "unit": null,
+      "specs": [
+        "4\"",
+        "class 300"
+      ],
+      "targetPrice": null
+    }
+  ],
+  "notes": null,
+  "missingInfo": [
+    "Quantity of spiral wound gaskets?",
+    "Currency for the offer?",
+    "Exact delivery date (4 weeks from PO)?"
+  ],
+  "injectionSuspected": false,
+  "confidence": 0.75
+}
