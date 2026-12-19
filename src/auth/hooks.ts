@@ -9,6 +9,8 @@ declare module "fastify" {
     user: AuthUser;
     /** Tenant for this request. Set on organization routes; every query must be scoped by it. */
     organizationId: string;
+    /** The user's role in that organization. */
+    memberRole: "owner" | "member";
   }
 }
 
@@ -31,4 +33,5 @@ export const requireOrganization = (db: Db) => async (req: FastifyRequest) => {
   const membership = await findMembership(db, req.user.id);
   if (!membership) throw new NoOrganizationError();
   req.organizationId = membership.organization.id;
+  req.memberRole = membership.role;
 };

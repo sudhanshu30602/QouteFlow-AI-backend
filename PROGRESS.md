@@ -13,10 +13,13 @@
 | B5.1 | Gemini call timeout + recovery of RFQs stuck in `extracting` | ✅ Done | `src/extraction/extract.ts`, `failStaleExtractions` in `src/rfqs/service.ts`, 4 new tests |
 | B6 | Auth: Supabase JWT → organization membership, replaces demo org | ✅ Done · real sign-in not yet tested (needs a user) | `src/auth/`, `src/organizations/`, migration `0002`, branch `feat/auth` |
 | B7 | RFQ review: edit, confirm, reopen; AI values kept for comparison; version check | ✅ Done · migration `0003` applied to the QuoteFlow DB 2026-12-15 | `src/rfqs/review.ts`, 12 tests, branch `feat/rfq-review` |
-| B8 | Product catalogue: CRUD, search, CSV import, embeddings (F06) | ✅ Done · migration `0004` **not applied** to the QuoteFlow DB yet | `src/products/`, branch `feat/catalogue-matching` |
+| B8 | Product catalogue: CRUD, search, CSV import, embeddings (F06) | ✅ Done · migration `0004` applied to the QuoteFlow DB 2026-12-19 | `src/products/`, branch `feat/catalogue-matching` |
 | B9 | Product matching: exact SKU, hybrid search, AI comparison, human decision, evals (F11) | ✅ Done · holdout 92.3% fully correct, 0 wrong suggestions | `src/matching/`, `evals/matching/`, branch `feat/catalogue-matching` |
+| B10 | Pricing engine + workspace quote settings (F12) | ✅ Done · 13 engine tests | `src/quotes/pricing.ts`, `GET/PUT /v1/settings`, migration `0005`, branch `feat/pricing-quotes` |
+| B11 | Quotes: create from confirmed RFQ, edit draft, price preview, issue, new version (F13) | ✅ Done · 13 API tests | `src/quotes/service.ts`, `src/routes/quotes.ts`, branch `feat/pricing-quotes` |
+| B12 | Quote PDF from the stored version (F15) | ✅ Done | `src/quotes/pdf.ts`, `GET /v1/quotes/:id/versions/:n/pdf`, branch `feat/pricing-quotes` |
 
-**Branches:** `feat/rfq-api` (B2–B5.1) merged. `feat/rfq-review` (B6, B7) merged. `feat/catalogue-matching` (B8, B9) → PR to `main`.
+**Branches:** `feat/rfq-api` (B2–B5.1) merged. `feat/rfq-review` (B6, B7) merged. `feat/catalogue-matching` (B8, B9) → PR to `main`. `feat/pricing-quotes` (B10–B12) is stacked on it: merge `feat/catalogue-matching` first.
 
 ## Decisions
 - **TypeScript backend in its own repo** (Boss, 2026-12-14); Postgres on **Supabase**.
@@ -28,6 +31,10 @@
 
 - **Matching** (2026-12-17): exact SKU wins without AI; otherwise word + vector search finds 10 candidates and Gemini says which ones fit: one, several or none. A suggestion is never final, a person accepts it. If the AI is down, items get plain search results. Rewording an item drops its match.
 - **Embeddings** are filled in by a background job, 50 products a minute, because the free tier allows 100 texts a minute and matching needs some of them. Until then word search finds new products.
+- **Pricing** (2026-12-19): only backend code calculates totals, using integers (no floating point). Order per line: gross, then discount, then net, then tax, each rounded half up to the currency's decimals (from Node's ICU data: INR 2, JPY 0, KWD 3). Totals are sums of the rounded lines. Unpriced lines are left out of the totals and block issuing. Limits: quantity 3 decimals, unit price 4, percentages 2, total below 1 trillion. The AI never sets prices or totals.
+- **Settings per workspace** (Boss, 2026-12-19): currency, default tax %, member discount limit, validity days and seller details. Only the owner edits them. A quote version keeps its currency and rules even if the settings change later.
+- **Quotes** (2026-12-19): one quote per RFQ, changes become versions. Creating one needs a confirmed RFQ and a decision on every item. Catalogue prices are filled in only when the currency and unit match the RFQ; otherwise a person prices the line. Issued versions are frozen, including the seller details copied at issue. Members can't give more than the discount limit; owners can. Draft saves use the same `updatedAt` check as reviews.
+- **PDF** is drawn by the backend (pdfkit) from the stored version, so preview and download are the same file. Drafts say DRAFT. Amounts use the currency code because the built-in fonts have no ₹ glyph. No signatures or approval marks.
 - **No cost or margin field yet:** F06 hides those from roles without permission, and roles arrive with F03.
 
 ## Known issues

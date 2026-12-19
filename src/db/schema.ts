@@ -34,6 +34,24 @@ const updatedAt = timestamp("updated_at", { withTimezone: true })
 export const organizations = pgTable("organizations", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
+
+  // Quote settings (F12). Changing them never alters quote versions already saved.
+  /** Currency of new quotes; a quote can't be created until it is set. */
+  currency: char("currency", { length: 3 }),
+  defaultTaxRate: numeric("default_tax_rate", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
+  /** Members may give line discounts up to this; owners may give more. */
+  maxDiscountPercent: numeric("max_discount_percent", { precision: 5, scale: 2, mode: "number" }).notNull().default(10),
+  quoteValidityDays: integer("quote_validity_days").notNull().default(30),
+  /** Next quote number; taken and incremented in the same transaction that creates a quote. */
+  nextQuoteNumber: integer("next_quote_number").notNull().default(1),
+
+  // Seller details printed on quotes (F15).
+  legalName: text("legal_name"),
+  address: text("address"),
+  email: text("email"),
+  phone: text("phone"),
+  taxId: text("tax_id"),
+
   createdAt,
 }).enableRLS();
 
@@ -247,4 +265,121 @@ export const itemMatches = pgTable(
     updatedAt,
   },
   (t) => [index("item_matches_product_idx").on(t.productId)],
+).enableRLS();
+
+export const quoteVersionStatus = pgEnum("quote_version_status", [
+  "draft", // editable
+  "issued", // frozen: never changed again; changes go into a new version
+]);
+
+/** The quotation for an RFQ (one per RFQ; changes become new versions). */
+export const quotes = pgTable(
+  "quotes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    rfqId: uuid("rfq_id")
+      .notNull()
+      .references(() => rfqs.id),
+    /** Shown as Q-0001; unique within the organization. */
+    number: integer("number").notNull(),
+    createdBy: uuid("created_by").notNull(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [
+    uniqueIndex("quotes_org_number_idx").on(t.organizationId, t.number),
+    uniqueIndex("quotes_rfq_idx").on(t.rfqId),
+    index("quotes_org_updated_idx").on(t.organizationId, t.updatedAt.desc()),
+  ],
+).enableRLS();
+
+export interface PartySnapshot {
+  name: string | null;
+  contactName?: string | null;
+  address: string | null;
+  email: string | null;
+  phone: string | null;
+  taxId?: string | null;
+}
+
+export interface ChargeRow {
+  label: string;
+  amount: number;
+  taxRate: number;
+  tax: number;
+  total: number;
+}
+
+/** One version of a quote: terms, totals and the rules used to compute them. */
+export const quoteVersions = pgTable(
+  "quote_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    quoteId: uuid("quote_id")
+      .notNull()
+      .references(() => quotes.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    status: quoteVersionStatus("status").notNull().default("draft"),
+
+    currency: char("currency", { length: 3 }).notNull(),
+    /** PricingRules used for every amount in this version. */
+    pricingRules: jsonb("pricing_rules").notNull(),
+    /** Customer as confirmed on the RFQ when this version was created. */
+    customer: jsonb("customer").$type<PartySnapshot>().notNull(),
+    /** Seller details, copied from the organization when the version is issued. */
+    seller: jsonb("seller").$type<PartySnapshot>(),
+
+    validUntil: date("valid_until", { mode: "string" }),
+    deliveryEstimate: text("delivery_estimate"),
+    paymentTerms: text("payment_terms"),
+    notes: text("notes"),
+    exclusions: text("exclusions"),
+    charges: jsonb("charges").$type<ChargeRow[]>().notNull().default(sql`'[]'::jsonb`),
+
+    subtotal: numeric("subtotal", { precision: 16, scale: 3, mode: "number" }).notNull().default(0),
+    discountTotal: numeric("discount_total", { precision: 16, scale: 3, mode: "number" }).notNull().default(0),
+    chargesTotal: numeric("charges_total", { precision: 16, scale: 3, mode: "number" }).notNull().default(0),
+    taxTotal: numeric("tax_total", { precision: 16, scale: 3, mode: "number" }).notNull().default(0),
+    grandTotal: numeric("grand_total", { precision: 16, scale: 3, mode: "number" }).notNull().default(0),
+    unpricedLines: integer("unpriced_lines").notNull().default(0),
+
+    issuedAt: timestamp("issued_at", { withTimezone: true }),
+    issuedBy: uuid("issued_by"),
+    createdBy: uuid("created_by").notNull(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [uniqueIndex("quote_versions_quote_version_idx").on(t.quoteId, t.version)],
+).enableRLS();
+
+export const quoteLines = pgTable(
+  "quote_lines",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    versionId: uuid("version_id")
+      .notNull()
+      .references(() => quoteVersions.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    /** The RFQ item this line answers; null for lines a person added. */
+    rfqItemId: uuid("rfq_item_id").references(() => rfqItems.id, { onDelete: "set null" }),
+    productId: uuid("product_id").references(() => products.id),
+    // Copied from the product, so later catalogue edits don't change the quote.
+    sku: text("sku"),
+    description: text("description").notNull(),
+    unit: text("unit").notNull(),
+    quantity: numeric("quantity", { precision: 14, scale: 3, mode: "number" }).notNull(),
+    /** null = not priced yet; the version can't be issued. */
+    unitPrice: numeric("unit_price", { precision: 14, scale: 4, mode: "number" }),
+    discountPercent: numeric("discount_percent", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
+    taxRate: numeric("tax_rate", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
+    gross: numeric("gross", { precision: 16, scale: 3, mode: "number" }),
+    discount: numeric("discount", { precision: 16, scale: 3, mode: "number" }),
+    net: numeric("net", { precision: 16, scale: 3, mode: "number" }),
+    tax: numeric("tax", { precision: 16, scale: 3, mode: "number" }),
+    total: numeric("total", { precision: 16, scale: 3, mode: "number" }),
+  },
+  (t) => [index("quote_lines_version_idx").on(t.versionId, t.position)],
 ).enableRLS();
