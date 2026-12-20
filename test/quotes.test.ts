@@ -293,7 +293,7 @@ describe("approval", () => {
     const q = await ready();
     await settings({ approvalThreshold: 1000 });
     const saved: QuoteDetailDto = (await save(q, { lines: priced(q) })).json();
-    expect(saved.current.approval.reasons).toEqual(["Total is at or above the approval limit of INR 1000"]);
+    expect(saved.current.approval.reasons).toEqual(["Total is at or above the approval limit of INR 1,000"]);
     return saved;
   };
 

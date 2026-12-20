@@ -39,8 +39,13 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 
 | Method | Path | What it does |
 |---|---|---|
-| GET | `/v1/me` | Signed-in user and their organization (`membership: null` until they create one) |
+| GET | `/v1/me` | Signed-in user, their organization, role and permissions (`membership: null` until they create or join one), and open invitations for their email |
 | POST | `/v1/organizations` | Create an organization and become its owner (one per user for now) |
+| POST | `/v1/invitations/:id/accept` | Join the organization that invited your email |
+| GET | `/v1/team` | Members and open invitations |
+| POST | `/v1/team/invitations` | Invite by email with a role (owners and admins; only an owner can invite an owner). No email is sent |
+| POST | `/v1/team/invitations/:id/revoke` | Cancel an open invitation |
+| PUT | `/v1/team/members/:userId` | Change a member's role or turn their access off/on. Not yourself; an active owner always remains |
 | POST | `/v1/rfqs/extract` | Save RFQ text, run AI extraction, return structured RFQ (201). On AI failure: 502 with `rfqId`, RFQ kept as `extraction_failed` |
 | POST | `/v1/rfqs/extract-document` | Same, from a PDF/PNG/JPEG/WebP up to 5 MB (base64). AI transcribes it to text first; the file is kept. Type checked from content |
 | GET | `/v1/rfqs/:id/document` | Download the file an RFQ was created from |
@@ -55,7 +60,11 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | POST | `/v1/rfqs/:id/matches` | Suggest products for undecided items of a confirmed RFQ |
 | PUT | `/v1/rfqs/:id/matches/:itemId` | Choose a product, or `null` if nothing fits |
 | GET | `/v1/ai-usage` | AI runs, failures, retries, p50/p95 latency, tokens, optional cost estimate, daily runs, review corrections and suggestion outcomes (`days`, default 30) |
-| GET, PUT | `/v1/settings` | Workspace quote settings: currency, default tax, member discount limit, validity, seller details. PUT is owner only |
+| GET, PUT | `/v1/settings` | Workspace quote settings: currency, default tax, discount limit, approval threshold, validity, seller details. PUT: owners and admins |
+| POST | `/v1/quotes/:id/submit` | Ask for approval; locks the draft. 409 `APPROVAL_NOT_NEEDED` if the rules don't apply |
+| POST | `/v1/quotes/:id/decision` | `approve`, `reject` or `request_changes` (reason required) on the version waiting. Not on your own submission, unless you're an owner |
+| POST | `/v1/quotes/:id/reopen` | Withdraw a request or reopen an approved version; the approval is dropped |
+| GET | `/v1/approvals` | Versions waiting for a decision, oldest first |
 | POST | `/v1/rfqs/:id/quotes` | Create the RFQ's quote (one per RFQ). 409 until the RFQ is confirmed and every item has a decision; 422 until a currency is set |
 | GET | `/v1/quotes` | Quotes with their latest version (`rfqId` to filter) |
 | GET | `/v1/quotes/:id` | Quote with one version (`version`, default latest), version list and the RFQ's open questions |
@@ -72,5 +81,10 @@ Errors: `{ "error": { "code": "VALIDATION_ERROR" \| "UNAUTHORIZED" \| "TOKEN_EXP
 ## Pricing (F12)
 `src/quotes/pricing.ts` is the only code that calculates quote amounts. It uses integers (bigint), not floating point. For each line: gross = quantity × unit price, then discount, then net, then tax, each rounded half up to the currency's decimals (INR 2, JPY 0, KWD 3, from Node's ICU data). Totals are sums of the rounded lines, so the lines always add up. Limits: quantity 3 decimals, unit price 4, percentages 2. Unpriced lines are left out of the totals and block issuing. The rules are stored with every quote version.
 
+## Roles and approval
+One role per member: owner, admin, sales manager, sales rep, procurement, approver, viewer. `src/auth/permissions.ts` maps roles to permissions (manage team, manage settings, edit RFQs, edit catalogue, match products, edit quotes, approve quotes); every write route checks one, and a member whose access is turned off is refused on every request (403 `ACCESS_TURNED_OFF`).
+
+A quote needs approval when a line discount is above the workspace limit or the grand total is at or above the approval threshold. The backend decides this from the saved version and current settings. A draft that needs approval can't be issued (409 `APPROVAL_REQUIRED`); it is submitted, locked, and approved or sent back. An approved version stays locked, so the approval covers exactly what is issued. Every step goes to `quote_approvals` with the actor, time, total and comment.
+
 ## Data model
-`memberships` (Supabase user → organization, role) · `organizations` (with quote settings) → `rfqs` → `rfq_items` → `item_matches`, plus `extraction_runs` and `match_runs` (audit trail of every AI call) · `products` (with embeddings) · `quotes` → `quote_versions` → `quote_lines`. Issued versions are never updated; products are deactivated, never deleted. Row Level Security is enabled on all tables with no policies, so Supabase's public REST API cannot read them; the backend enforces tenant scoping itself.
+`memberships` (Supabase user → organization, role, email, access) · `invitations` · `organizations` (with quote settings) → `rfqs` → `rfq_items` → `item_matches`, plus `extraction_runs` and `match_runs` (audit trail of every AI call) · `products` (with embeddings) · `quotes` → `quote_versions` → `quote_lines` and `quote_approvals`. Issued versions are never updated; products are deactivated, never deleted. Row Level Security is enabled on all tables with no policies, so Supabase's public REST API cannot read them; the backend enforces tenant scoping itself.

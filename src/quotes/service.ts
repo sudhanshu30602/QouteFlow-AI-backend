@@ -102,7 +102,7 @@ export function approvalReasons(
     reasons.push(`Line${over.length > 1 ? "s" : ""} ${over.join(", ")}: discount above the ${settings.maxDiscountPercent}% limit`);
   }
   if (settings.approvalThreshold !== null && version.grandTotal >= settings.approvalThreshold) {
-    reasons.push(`Total is at or above the approval limit of ${version.currency} ${settings.approvalThreshold}`);
+    reasons.push(`Total is at or above the approval limit of ${version.currency} ${settings.approvalThreshold.toLocaleString("en")}`);
   }
   return reasons;
 }

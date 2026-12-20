@@ -21,6 +21,8 @@
 | B13 | Prompt v3 trial: 5 new dev cases, fresh holdout2 labelled first | ✅ Done · **not adopted**: dev 99.5% vs 99.0%, but unseen holdout2 98.5% vs v2's 99.9%. v2 stays default | `evals/holdout2/`, `evals/README.md`, branch `feat/ai-intake` |
 | B14 | Document intake: PDF/image upload → AI transcription → extraction; file kept; transcription runs audited (F07/F09) | ✅ Done · 7 tests · document eval 99.4–99.7% vs text 99.3–99.5% (3 runs) · migration `0006` | `src/extraction/transcribe.ts`, `evals/documents/`, branch `feat/ai-intake` |
 | B15 | AI usage API: volume, failures, retries, latency, tokens, optional cost, corrections made in review, suggestion outcomes | ✅ Done · 3 tests | `src/usage/`, `GET /v1/ai-usage`, branch `feat/ai-intake` |
+| B16 | Roles and team: 7 roles, permission checks on every write route, invitations by email, role changes, turning access off (F03) | ✅ Done · 4 tests | `src/auth/permissions.ts`, `src/organizations/`, `src/routes/team.ts`, migration 0007 (branch `feat/roles-approval`) |
+| B17 | Approval: rules (discount limit, total threshold), submit, approve / reject / request changes, reopen, queue, recorded history (F14) | ✅ Done · 5 tests | `src/quotes/service.ts`, `quote_approvals` |
 
 **Branches:** `feat/rfq-api` (B2–B5.1) merged. `feat/rfq-review` (B6, B7) merged. `feat/catalogue-matching` (B8, B9) → PR to `main`. `feat/pricing-quotes` (B10–B12) is stacked on it: merge `feat/catalogue-matching` first.
 
