@@ -21,8 +21,9 @@ const email = z
 export const Settings = z.object({
   currency: z.string().nullable().describe("Currency of new quotes, e.g. INR. Quotes can't be created until it is set"),
   defaultTaxRate: z.number().describe("Tax % filled in on new quote lines; can be changed on each line"),
-  maxDiscountPercent: z.number().describe("Members may give line discounts up to this %. Owners may give more"),
+  maxDiscountPercent: z.number().describe("Line discounts above this % need approval before the quote can be issued"),
   quoteValidityDays: z.number().int().describe("New quotes are valid for this many days"),
+  approvalThreshold: z.number().nullable().describe("Quotes with a grand total at or above this need approval; null = no value limit"),
   legalName: z.string().nullable().describe("Seller name printed on quotes; required to issue one"),
   address: z.string().nullable(),
   email: z.string().nullable(),
@@ -39,6 +40,12 @@ export const SettingsBody = z.object({
   defaultTaxRate: percent("Default tax rate"),
   maxDiscountPercent: percent("Maximum discount"),
   quoteValidityDays: z.number().int("Validity must be whole days").min(1, "Validity must be at least 1 day").max(365),
+  approvalThreshold: z
+    .number()
+    .positive("Approval limit must be more than 0")
+    .max(1e12, "Approval limit is too large")
+    .refine((n) => Number(n.toFixed(3)) === n, "Approval limit can have at most 3 decimals")
+    .nullable(),
   legalName: text("Legal name", 200),
   address: text("Address", 1000),
   email,
@@ -102,9 +109,22 @@ export const PricingRules = z.object({
   maxDiscountPercent: z.number(),
 });
 
+export const VersionStatus = z
+  .enum(["draft", "pending_approval", "approved", "issued"])
+  .describe("Only drafts can be edited. issued versions never change; edits go into a new version");
+
+export const ApprovalStep = z.object({
+  action: z.enum(["submitted", "approved", "rejected", "changes_requested", "reopened"]),
+  comment: z.string().nullable(),
+  by: z.string().nullable().describe("Email of the person"),
+  byUserId: z.uuid(),
+  grandTotal: z.number().describe("The version's total at that moment"),
+  at: z.string(),
+});
+
 export const QuoteVersion = z.object({
   version: z.number().int(),
-  status: z.enum(["draft", "issued"]).describe("issued versions never change; edits go into a new version"),
+  status: VersionStatus,
   currency: z.string(),
   pricingRules: PricingRules,
   customer: Party,
@@ -117,6 +137,12 @@ export const QuoteVersion = z.object({
   lines: z.array(QuoteLine),
   charges: z.array(Charge),
   totals: Totals,
+  approval: z.object({
+    reasons: z
+      .array(z.string())
+      .describe("Why approval is needed; empty = not needed. For drafts, evaluated now; otherwise as decided at submission"),
+    history: z.array(ApprovalStep),
+  }),
   issuedAt: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -127,7 +153,7 @@ export const QuoteDetail = z.object({
   number: z.string().describe("e.g. Q-0007"),
   rfqId: z.uuid(),
   versions: z.array(
-    z.object({ version: z.number().int(), status: z.enum(["draft", "issued"]), grandTotal: z.number(), issuedAt: z.string().nullable() }),
+    z.object({ version: z.number().int(), status: VersionStatus, grandTotal: z.number(), issuedAt: z.string().nullable() }),
   ),
   current: QuoteVersion.describe("The version asked for, or the latest"),
   openQuestions: z.array(z.string()).describe("The RFQ's unanswered questions for the customer, shown as a reminder"),
@@ -140,7 +166,7 @@ export const QuoteSummary = z.object({
   rfqId: z.uuid(),
   customerCompany: z.string().nullable(),
   version: z.number().int(),
-  status: z.enum(["draft", "issued"]),
+  status: VersionStatus,
   currency: z.string(),
   grandTotal: z.number(),
   updatedAt: z.string(),
@@ -196,6 +222,40 @@ export const PricePreview = z.object({
   lines: z.array(z.object(Amounts)),
   charges: z.array(z.object({ tax: z.number(), total: z.number() })),
   totals: Totals,
+  approvalReasons: z.array(z.string()).describe("Why these values would need approval; empty = they wouldn't"),
+});
+
+const updatedAtField = z.iso.datetime().describe("updatedAt of the version you're looking at; 409 if it changed since");
+export const VersionActionBody = z.object({ updatedAt: updatedAtField });
+
+export const DecisionBody = z
+  .object({
+    decision: z.enum(["approve", "reject", "request_changes"]),
+    comment: z
+      .string()
+      .trim()
+      .max(2000)
+      .nullable()
+      .transform((c) => c || null),
+    updatedAt: updatedAtField,
+  })
+  .refine((b) => b.decision === "approve" || b.comment, { message: "Give a reason", path: ["comment"] });
+
+export const ApprovalQueue = z.object({
+  items: z.array(
+    z.object({
+      quoteId: z.uuid(),
+      number: z.string(),
+      customerCompany: z.string().nullable(),
+      version: z.number().int(),
+      currency: z.string(),
+      grandTotal: z.number(),
+      reasons: z.array(z.string()),
+      submittedAt: z.string(),
+      submittedBy: z.string().nullable(),
+      submittedByUserId: z.uuid().nullable(),
+    }),
+  ),
 });
 
 export type SettingsDto = z.infer<typeof Settings>;

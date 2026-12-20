@@ -43,6 +43,8 @@ export const organizations = pgTable("organizations", {
   /** Members may give line discounts up to this; owners may give more. */
   maxDiscountPercent: numeric("max_discount_percent", { precision: 5, scale: 2, mode: "number" }).notNull().default(10),
   quoteValidityDays: integer("quote_validity_days").notNull().default(30),
+  /** Quotes with a grand total at or above this (in the workspace currency) need approval; null = no value limit. */
+  approvalThreshold: numeric("approval_threshold", { precision: 16, scale: 3, mode: "number" }),
   /** Next quote number; taken and incremented in the same transaction that creates a quote. */
   nextQuoteNumber: integer("next_quote_number").notNull().default(1),
 
@@ -56,8 +58,16 @@ export const organizations = pgTable("organizations", {
   createdAt,
 }).enableRLS();
 
-/** The full role list from the product spec arrives with role management (F03). */
-export const memberRole = pgEnum("member_role", ["owner", "member"]);
+/** One role per member; what each role may do is in src/auth/permissions.ts. */
+export const memberRole = pgEnum("member_role", [
+  "owner",
+  "sales_rep",
+  "admin",
+  "sales_manager",
+  "procurement",
+  "approver",
+  "viewer",
+]);
 
 /** Links a Supabase Auth user to their organization. One organization per user for now. */
 export const memberships = pgTable(
@@ -69,9 +79,38 @@ export const memberships = pgTable(
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
     role: memberRole("role").notNull(),
+    /** From the sign-in token, so teammates can be shown by email. */
+    email: text("email"),
+    /** Set when an admin turns access off; every request is then refused. */
+    deactivatedAt: timestamp("deactivated_at", { withTimezone: true }),
     createdAt,
   },
   (t) => [index("memberships_org_idx").on(t.organizationId)],
+).enableRLS();
+
+/** An invitation to join an organization, accepted by signing in with the invited email. */
+export const invitations = pgTable(
+  "invitations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    /** Lower-cased. */
+    email: text("email").notNull(),
+    role: memberRole("role").notNull(),
+    invitedBy: uuid("invited_by").notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt,
+  },
+  (t) => [
+    // At most one open invitation per email per organization.
+    uniqueIndex("invitations_open_idx")
+      .on(t.organizationId, t.email)
+      .where(sql`${t.acceptedAt} is null and ${t.revokedAt} is null`),
+    index("invitations_email_idx").on(t.email),
+  ],
 ).enableRLS();
 
 export const rfqStatus = pgEnum("rfq_status", [
@@ -301,6 +340,8 @@ export const itemMatches = pgTable(
 export const quoteVersionStatus = pgEnum("quote_version_status", [
   "draft", // editable
   "issued", // frozen: never changed again; changes go into a new version
+  "pending_approval", // locked while an approver decides
+  "approved", // locked; can be issued, or reopened (which drops the approval)
 ]);
 
 /** The quotation for an RFQ (one per RFQ; changes become new versions). */
@@ -377,6 +418,8 @@ export const quoteVersions = pgTable(
     grandTotal: numeric("grand_total", { precision: 16, scale: 3, mode: "number" }).notNull().default(0),
     unpricedLines: integer("unpriced_lines").notNull().default(0),
 
+    /** Why this version needs approval, decided by the backend when it was submitted. */
+    approvalReasons: jsonb("approval_reasons").$type<string[]>(),
     issuedAt: timestamp("issued_at", { withTimezone: true }),
     issuedBy: uuid("issued_by"),
     createdBy: uuid("created_by").notNull(),
@@ -384,6 +427,32 @@ export const quoteVersions = pgTable(
     updatedAt,
   },
   (t) => [uniqueIndex("quote_versions_quote_version_idx").on(t.quoteId, t.version)],
+).enableRLS();
+
+export const approvalAction = pgEnum("approval_action", [
+  "submitted",
+  "approved",
+  "rejected",
+  "changes_requested",
+  "reopened",
+]);
+
+/** Every approval step on a quote version, with who did it and why. Never updated or deleted. */
+export const quoteApprovals = pgTable(
+  "quote_approvals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    versionId: uuid("version_id")
+      .notNull()
+      .references(() => quoteVersions.id, { onDelete: "cascade" }),
+    action: approvalAction("action").notNull(),
+    comment: text("comment"),
+    /** The version's grand total at that moment, so the record shows what was decided on. */
+    grandTotal: numeric("grand_total", { precision: 16, scale: 3, mode: "number" }).notNull(),
+    actorId: uuid("actor_id").notNull(),
+    createdAt,
+  },
+  (t) => [index("quote_approvals_version_idx").on(t.versionId, t.createdAt)],
 ).enableRLS();
 
 export const quoteLines = pgTable(

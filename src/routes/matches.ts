@@ -1,3 +1,4 @@
+import { requirePermission } from "../auth/hooks.js";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import type { Db } from "../db/client.js";
 import { MatchDecision, MatchParams, RfqMatches } from "../matching/schemas.js";
@@ -24,6 +25,7 @@ export const matchRoutes: FastifyPluginAsyncZod<{ db: Db; matcher: Matcher }> = 
   app.post(
     "/v1/rfqs/:id/matches",
     {
+      preHandler: requirePermission("matchProducts"),
       schema: {
         tags: ["Matching"],
         summary: "Suggest products for all undecided items",
@@ -40,6 +42,7 @@ export const matchRoutes: FastifyPluginAsyncZod<{ db: Db; matcher: Matcher }> = 
   app.put(
     "/v1/rfqs/:id/matches/:itemId",
     {
+      preHandler: requirePermission("matchProducts"),
       schema: {
         tags: ["Matching"],
         summary: "Choose the product for an item, or decide that none fits",

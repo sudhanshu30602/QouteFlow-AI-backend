@@ -50,6 +50,13 @@
       "when": 1797700558896,
       "tag": "0006_document_intake",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797754828548,
+      "tag": "0007_roles_approval",
+      "breakpoints": true
     }
   ]
 }

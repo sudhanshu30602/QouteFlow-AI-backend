@@ -14,7 +14,7 @@ const item = (description: string, quantity: number, unit: string) => ({
   description, productCode: null, quantity, unit, specs: [], targetPrice: null,
 });
 const SETTINGS = {
-  currency: "INR", defaultTaxRate: 18, maxDiscountPercent: 10, quoteValidityDays: 30,
+  currency: "INR", defaultTaxRate: 18, maxDiscountPercent: 10, quoteValidityDays: 30, approvalThreshold: null as number | null,
   legalName: "Acme Industrial Supplies Pvt Ltd", address: "Pune", email: "sales@acme.example", phone: null, taxId: "27AAAAA0000A1Z5",
 };
 
@@ -84,7 +84,7 @@ const priced = (q: QuoteDetailDto) => draftBody(q).lines.map((l) => ({ ...l, uni
 const issue = (q: QuoteDetailDto) => t.app.inject({ method: "POST", url: `/v1/quotes/${q.id}/issue`, payload: { updatedAt: q.current.updatedAt } });
 
 describe("settings", () => {
-  it("starts empty and only the owner can change it", async () => {
+  it("starts empty and only owners and admins can change it", async () => {
     expect((await t.app.inject({ method: "GET", url: "/v1/settings" })).json()).toMatchObject({
       currency: null, defaultTaxRate: 0, maxDiscountPercent: 10, quoteValidityDays: 30, legalName: null,
     });
@@ -93,7 +93,7 @@ describe("settings", () => {
     expect((await settings({ defaultTaxRate: 101 })).statusCode).toBe(400);
 
     const member = "22222222-2222-4222-8222-222222222222";
-    await t.db.insert(memberships).values({ userId: member, organizationId: DEMO_ORG_ID, role: "member" });
+    await t.db.insert(memberships).values({ userId: member, organizationId: DEMO_ORG_ID, role: "sales_manager" });
     const res = await t.app.inject({
       method: "PUT", url: "/v1/settings", payload: SETTINGS, headers: { authorization: `Bearer ${await signToken({ sub: member })}` },
     });
@@ -169,21 +169,17 @@ describe("editing a draft", () => {
     expect(res.json().error).toMatchObject({ code: "INVALID_PRICE", message: "Line 2: Quantity can't be negative" });
   });
 
-  it("limits discounts for members but not owners", async () => {
+  it("lets anyone give a bigger discount, but then the quote needs approval", async () => {
     const q = await ready();
     const lines = priced(q);
     lines[0]!.discountPercent = 25;
-    expect((await save(q, { lines })).statusCode).toBe(200); // owner
-
-    const member = "22222222-2222-4222-8222-222222222222";
-    await t.db.insert(memberships).values({ userId: member, organizationId: DEMO_ORG_ID, role: "member" });
-    const fresh: QuoteDetailDto = (await t.app.inject({ method: "GET", url: `/v1/quotes/${q.id}` })).json();
-    const res = await t.app.inject({
-      method: "PUT", url: `/v1/quotes/${q.id}/draft`, payload: draftBody(fresh),
-      headers: { authorization: `Bearer ${await signToken({ sub: member })}` },
-    });
-    expect(res.statusCode).toBe(422);
-    expect(res.json().error.code).toBe("DISCOUNT_NOT_ALLOWED");
+    const preview = await t.app.inject({ method: "POST", url: `/v1/quotes/${q.id}/price`, payload: { lines, charges: [] } });
+    expect(preview.json().approvalReasons).toEqual(["Line 1: discount above the 10% limit"]);
+    const saved: QuoteDetailDto = (await save(q, { lines })).json();
+    expect(saved.current.approval.reasons).toEqual(["Line 1: discount above the 10% limit"]);
+    const res = await issue(saved);
+    expect(res.statusCode).toBe(409);
+    expect(res.json().error).toMatchObject({ code: "APPROVAL_REQUIRED", details: { reasons: ["Line 1: discount above the 10% limit"] } });
   });
 
   it("refuses stale edits and products from other organizations", async () => {
@@ -278,5 +274,87 @@ describe("issuing and versions", () => {
     expect((await t.app.inject({ method: "GET", url: `/v1/quotes/${q.id}`, headers: auth })).statusCode).toBe(404);
     expect((await t.app.inject({ method: "GET", url: `/v1/quotes/${q.id}/versions/1/pdf`, headers: auth })).statusCode).toBe(404);
     expect((await t.app.inject({ method: "GET", url: "/v1/quotes", headers: auth })).json().items).toEqual([]);
+  });
+});
+
+describe("approval", () => {
+  const SALES = "22222222-2222-4222-8222-222222222222";
+  const APPROVER = "33333333-3333-4333-8333-333333333333";
+  const as = async (sub: string) => ({ authorization: `Bearer ${await signToken({ sub, email: `${sub.slice(0, 4)}@acme.example` })}` });
+  const call = async (sub: string | null, method: "POST" | "GET", url: string, payload?: object) =>
+    t.app.inject({ method, url, payload, headers: sub ? await as(sub) : {} });
+
+  /** A complete quote over the approval limit, made by a sales rep. */
+  const needsApproval = async () => {
+    await t.db.insert(memberships).values([
+      { userId: SALES, organizationId: DEMO_ORG_ID, role: "sales_rep", email: "2222@acme.example" },
+      { userId: APPROVER, organizationId: DEMO_ORG_ID, role: "approver", email: "3333@acme.example" },
+    ]);
+    const q = await ready();
+    await settings({ approvalThreshold: 1000 });
+    const saved: QuoteDetailDto = (await save(q, { lines: priced(q) })).json();
+    expect(saved.current.approval.reasons).toEqual(["Total is at or above the approval limit of INR 1000"]);
+    return saved;
+  };
+
+  it("submit → approve → issue, with each step recorded on that version", async () => {
+    const q = await needsApproval();
+    expect((await issue(q)).json().error.code).toBe("APPROVAL_REQUIRED");
+
+    const pending: QuoteDetailDto = (await call(SALES, "POST", `/v1/quotes/${q.id}/submit`, { updatedAt: q.current.updatedAt })).json();
+    expect(pending.current.status).toBe("pending_approval");
+    expect((await save(pending)).json().error.code).toBe("NOT_EDITABLE"); // locked while waiting
+
+    const queue = (await call(APPROVER, "GET", "/v1/approvals")).json();
+    expect(queue.items).toMatchObject([{ quoteId: q.id, version: 1, submittedBy: "2222@acme.example", reasons: pending.current.approval.reasons }]);
+
+    // The submitter can't approve, a sales rep can't decide at all, and the approver can't issue.
+    expect((await call(SALES, "POST", `/v1/quotes/${q.id}/decision`, { decision: "approve", comment: null, updatedAt: pending.current.updatedAt })).statusCode).toBe(403);
+    const approved: QuoteDetailDto = (
+      await call(APPROVER, "POST", `/v1/quotes/${q.id}/decision`, { decision: "approve", comment: "OK for key account", updatedAt: pending.current.updatedAt })
+    ).json();
+    expect(approved.current.status).toBe("approved");
+    expect((await call(APPROVER, "POST", `/v1/quotes/${q.id}/issue`, { updatedAt: approved.current.updatedAt })).statusCode).toBe(403);
+
+    const issued: QuoteDetailDto = (await call(SALES, "POST", `/v1/quotes/${q.id}/issue`, { updatedAt: approved.current.updatedAt })).json();
+    expect(issued.current.status).toBe("issued");
+    expect(issued.current.approval.history.map((h) => [h.action, h.by, h.grandTotal])).toEqual([
+      ["submitted", "2222@acme.example", q.current.totals.grandTotal],
+      ["approved", "3333@acme.example", q.current.totals.grandTotal],
+    ]);
+    expect(issued.current.approval.history[1]!.comment).toBe("OK for key account");
+  });
+
+  it("reject and request changes need a reason and send the version back to draft", async () => {
+    const q = await needsApproval();
+    let v: QuoteDetailDto = (await call(SALES, "POST", `/v1/quotes/${q.id}/submit`, { updatedAt: q.current.updatedAt })).json();
+    const noReason = await call(APPROVER, "POST", `/v1/quotes/${q.id}/decision`, { decision: "reject", comment: "  ", updatedAt: v.current.updatedAt });
+    expect(noReason.statusCode).toBe(400);
+    v = (await call(APPROVER, "POST", `/v1/quotes/${q.id}/decision`, { decision: "request_changes", comment: "Freight missing", updatedAt: v.current.updatedAt })).json();
+    expect(v.current.status).toBe("draft");
+    expect(v.current.approval.history.at(-1)).toMatchObject({ action: "changes_requested", comment: "Freight missing" });
+    expect((await call(APPROVER, "GET", "/v1/approvals")).json().items).toEqual([]);
+  });
+
+  it("an approval doesn't survive edits: reopening drops it", async () => {
+    const q = await needsApproval();
+    let v: QuoteDetailDto = (await call(SALES, "POST", `/v1/quotes/${q.id}/submit`, { updatedAt: q.current.updatedAt })).json();
+    v = (await call(APPROVER, "POST", `/v1/quotes/${q.id}/decision`, { decision: "approve", comment: null, updatedAt: v.current.updatedAt })).json();
+    expect((await save(v)).json().error.code).toBe("NOT_EDITABLE");
+    v = (await call(SALES, "POST", `/v1/quotes/${q.id}/reopen`, { updatedAt: v.current.updatedAt })).json();
+    expect(v.current.status).toBe("draft");
+    expect((await issue(v)).json().error.code).toBe("APPROVAL_REQUIRED");
+  });
+
+  it("is refused when the rules don't apply, and an owner may approve their own submission", async () => {
+    const q = await ready();
+    const saved: QuoteDetailDto = (await save(q, { lines: priced(q) })).json();
+    expect((await call(null, "POST", `/v1/quotes/${q.id}/submit`, { updatedAt: saved.current.updatedAt })).json().error.code).toBe("APPROVAL_NOT_NEEDED");
+
+    await settings({ approvalThreshold: 1000 });
+    const fresh: QuoteDetailDto = (await t.app.inject({ method: "GET", url: `/v1/quotes/${q.id}` })).json();
+    const v: QuoteDetailDto = (await call(null, "POST", `/v1/quotes/${q.id}/submit`, { updatedAt: fresh.current.updatedAt })).json();
+    const ok = await call(null, "POST", `/v1/quotes/${q.id}/decision`, { decision: "approve", comment: null, updatedAt: v.current.updatedAt });
+    expect(ok.json().current.status).toBe("approved");
   });
 });
