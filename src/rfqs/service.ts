@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { and, asc, desc, eq, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
-import { extractionRuns, rfqDocuments, rfqItems, rfqs } from "../db/schema.js";
+import { customers, extractionRuns, rfqDocuments, rfqItems, rfqs } from "../db/schema.js";
+import { customerNameKey } from "../customers/text.js";
 import { ExtractionError, type ExtractionResult } from "../extraction/extract.js";
 import { MAX_DOCUMENT_BYTES, sniffMime, type DocumentMime, type TranscriptionResult } from "../extraction/transcribe.js";
 import type { RFQ } from "../extraction/schema.js";
@@ -343,6 +344,13 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
     .from(rfqDocuments)
     .where(eq(rfqDocuments.rfqId, id));
 
+  const [linked] = rfq.customerId
+    ? await db
+        .select({ id: customers.id, name: customers.name, archivedAt: customers.archivedAt })
+        .from(customers)
+        .where(eq(customers.id, rfq.customerId))
+    : [];
+
   return {
     id: rfq.id,
     status: rfq.status,
@@ -374,6 +382,8 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
     })),
     extracted: succeeded ? extractedValues(succeeded.output as RFQ) : null,
     reviewedAt: rfq.reviewedAt?.toISOString() ?? null,
+    linkedCustomer: linked ? { id: linked.id, name: linked.name, archived: linked.archivedAt !== null } : null,
+    suggestedCustomers: linked ? [] : await suggestCustomers(db, organizationId, rfq.customerCompany, rfq.customerEmail),
     latestExtraction: run
       ? {
           id: run.id,
@@ -400,6 +410,29 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
     createdAt: rfq.createdAt.toISOString(),
     updatedAt: rfq.updatedAt.toISOString(),
   };
+}
+
+/**
+ * Existing customers that look like the one written in an RFQ: same normalised name (the
+ * duplicate rule) or same email. Only suggestions: a person links the RFQ. Archived ones are left out.
+ */
+async function suggestCustomers(db: Db, organizationId: string, company: string | null, email: string | null) {
+  const nameKey = company ? customerNameKey(company) : "";
+  const mail = email?.trim().toLowerCase() || "";
+  if (!nameKey && !mail) return [];
+  const rows = await db
+    .select({ id: customers.id, name: customers.name, nameKey: customers.nameKey })
+    .from(customers)
+    .where(
+      and(
+        eq(customers.organizationId, organizationId),
+        isNull(customers.archivedAt),
+        or(nameKey ? eq(customers.nameKey, nameKey) : undefined, mail ? eq(customers.email, mail) : undefined),
+      ),
+    )
+    .orderBy(asc(customers.nameKey))
+    .limit(5);
+  return rows.map((r) => ({ id: r.id, name: r.name, reason: r.nameKey === nameKey ? ("same_name" as const) : ("same_email" as const) }));
 }
 
 /** Cursor = base64url("<createdAt ISO>|<id>"): stable keyset pagination, newest first. */
@@ -435,6 +468,8 @@ export async function listRfqs(
       id: rfqs.id,
       status: rfqs.status,
       customerCompany: rfqs.customerCompany,
+      linkedId: customers.id,
+      linkedName: customers.name,
       rfqReference: rfqs.rfqReference,
       confidence: rfqs.confidence,
       injectionSuspected: rfqs.injectionSuspected,
@@ -444,6 +479,7 @@ export async function listRfqs(
       itemCount: sql<number>`(select count(*) from "rfq_items" ri where ri."rfq_id" = "rfqs"."id")::int`,
     })
     .from(rfqs)
+    .leftJoin(customers, eq(customers.id, rfqs.customerId))
     .where(and(eq(rfqs.organizationId, organizationId), after))
     .orderBy(desc(rfqs.createdAt), desc(rfqs.id))
     .limit(opts.limit + 1);
@@ -451,7 +487,12 @@ export async function listRfqs(
   const page = rows.slice(0, opts.limit);
   const last = page.at(-1);
   return {
-    items: page.map((r) => ({ ...r, itemCount: Number(r.itemCount), createdAt: r.createdAt.toISOString() })),
+    items: page.map(({ linkedId, linkedName, ...r }) => ({
+      ...r,
+      linkedCustomer: linkedId ? { id: linkedId, name: linkedName! } : null,
+      itemCount: Number(r.itemCount),
+      createdAt: r.createdAt.toISOString(),
+    })),
     nextCursor: rows.length > opts.limit && last ? encodeCursor(last.createdAt, last.id) : null,
   };
 }

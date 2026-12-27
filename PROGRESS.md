@@ -23,6 +23,7 @@
 | B15 | AI usage API: volume, failures, retries, latency, tokens, optional cost, corrections made in review, suggestion outcomes | ✅ Done · 3 tests | `src/usage/`, `GET /v1/ai-usage`, branch `feat/ai-intake` |
 | B16 | Roles and team: 7 roles, permission checks on every write route, invitations by email, role changes, turning access off (F03) | ✅ Done · 4 tests | `src/auth/permissions.ts`, `src/organizations/`, `src/routes/team.ts`, migration 0007 (branch `feat/roles-approval`) |
 | B17 | Approval: rules (discount limit, total threshold), submit, approve / reject / request changes, reopen, queue, recorded history (F14) | ✅ Done · 5 tests | `src/quotes/service.ts`, `quote_approvals` |
+| B18 | Customers: CRUD, search, archive/restore, documented duplicate rule, link RFQs (suggested by same name or email), customer history with quotes; quotes use the linked record's name, address and tax ID (F05) | ✅ Done · 11 tests · migration `0008` **not yet applied** to the QuoteFlow DB | `src/customers/`, `src/routes/customers.ts`, branch `feat/customers` |
 
 **Branches:** `feat/rfq-api` (B2–B5.1) merged. `feat/rfq-review` (B6, B7) merged. `feat/catalogue-matching` (B8, B9) → PR to `main`. `feat/pricing-quotes` (B10–B12) is stacked on it: merge `feat/catalogue-matching` first.
 

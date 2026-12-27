@@ -56,7 +56,8 @@ export const SettingsBody = z.object({
 const Party = z.object({
   name: z.string().nullable(),
   contactName: z.string().nullable().optional(),
-  address: z.string().nullable(),
+  address: z.string().nullable().describe("Customer: delivery location. Seller: business address"),
+  billingAddress: z.string().nullable().optional().describe("Customer only: address of the linked customer record"),
   email: z.string().nullable(),
   phone: z.string().nullable(),
   taxId: z.string().nullable().optional(),

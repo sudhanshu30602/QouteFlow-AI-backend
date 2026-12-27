@@ -71,9 +71,11 @@ export function renderQuotePdf(quote: QuoteDetailDto, draftSeller: PartySnapshot
   doc.font("Helvetica-Bold").fontSize(9).fillColor(GREY).text("QUOTATION FOR", MARGIN, doc.y);
   doc.font("Helvetica-Bold").fontSize(11).fillColor("black").text(v.customer.name ?? "Customer company missing");
   doc.font("Helvetica").fontSize(9);
+  if (v.customer.billingAddress) doc.text(v.customer.billingAddress);
   if (v.customer.contactName) doc.text(`Attn: ${v.customer.contactName}`);
   if (v.customer.address) doc.text(`Deliver to: ${v.customer.address}`);
   for (const c of [v.customer.email, v.customer.phone]) if (c) doc.text(c);
+  if (v.customer.taxId) doc.text(`Tax ID: ${v.customer.taxId}`);
   doc.moveDown(1.2);
 
   // ---- Lines table

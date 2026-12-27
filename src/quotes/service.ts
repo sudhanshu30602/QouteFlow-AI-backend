@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import {
-  itemMatches, memberships, organizations, products, quoteApprovals, quoteLines, quotes, quoteVersions, rfqItems, rfqs,
+  customers, itemMatches, memberships, organizations, products, quoteApprovals, quoteLines, quotes, quoteVersions, rfqItems, rfqs,
   type ChargeRow, type PartySnapshot,
 } from "../db/schema.js";
 import type { Role } from "../auth/permissions.js";
@@ -339,12 +339,17 @@ export async function createQuote(db: Db, organizationId: string, userId: string
       .returning({ number: sql<number>`${organizations.nextQuoteNumber} - 1` });
     const [quote] = await tx.insert(quotes).values({ organizationId, rfqId, number: org!.number, createdBy: userId }).returning();
 
+    // The RFQ's own (reviewed) details come first; a linked customer record fills the gaps and
+    // supplies the registered name, address and tax ID.
+    const [record] = rfq.customerId ? await tx.select().from(customers).where(eq(customers.id, rfq.customerId)) : [];
     const customer: PartySnapshot = {
-      name: rfq.customerCompany,
-      contactName: rfq.customerContactName,
+      name: record?.name ?? rfq.customerCompany,
+      contactName: rfq.customerContactName ?? record?.contactName ?? null,
       address: rfq.deliveryLocation,
-      email: rfq.customerEmail,
-      phone: rfq.customerPhone,
+      billingAddress: record?.address ?? null,
+      email: rfq.customerEmail ?? record?.email ?? null,
+      phone: rfq.customerPhone ?? record?.phone ?? null,
+      taxId: record?.taxId ?? null,
     };
     const leadTimes = items.flatMap(({ product }) => (product?.leadTimeDays != null ? [product.leadTimeDays] : []));
     const [version] = await tx

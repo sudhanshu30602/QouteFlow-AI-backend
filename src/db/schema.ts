@@ -113,6 +113,39 @@ export const invitations = pgTable(
   ],
 ).enableRLS();
 
+/**
+ * An organization's customers (F05). Archived, never deleted: RFQs and quotes keep pointing at them.
+ * Names are unique per organization after normalising (see src/customers/text.ts).
+ */
+export const customers = pgTable(
+  "customers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** Normalised name; the duplicate rule. Also the list order and cursor. */
+    nameKey: text("name_key").notNull(),
+    contactName: text("contact_name"),
+    /** Lower-cased. */
+    email: text("email"),
+    phone: text("phone"),
+    address: text("address"),
+    taxId: text("tax_id"),
+    notes: text("notes"),
+    /** Set while archived: hidden from pickers, still shown on RFQs and quotes that use it. */
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdBy: uuid("created_by").notNull(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [
+    uniqueIndex("customers_org_name_idx").on(t.organizationId, t.nameKey),
+    index("customers_org_email_idx").on(t.organizationId, t.email),
+  ],
+).enableRLS();
+
 export const rfqStatus = pgEnum("rfq_status", [
   "extracting", // created, AI extraction in progress
   "extracted", // AI output stored, awaiting human review
@@ -136,8 +169,11 @@ export const rfqs = pgTable(
     sourceText: text("source_text").notNull(),
     sourceKind: rfqSourceKind("source_kind").notNull().default("text"),
 
-    // Customer as written in the RFQ. Linking to a customers table (with
-    // de-duplication) comes later; a snapshot keeps the original evidence.
+    /** The customer record this RFQ belongs to, chosen by a person. null = not linked yet. */
+    customerId: uuid("customer_id").references(() => customers.id),
+
+    // Customer as written in the RFQ (and corrected in review): the original evidence,
+    // kept even after the RFQ is linked to a customer record.
     customerCompany: text("customer_company"),
     customerContactName: text("customer_contact_name"),
     customerEmail: text("customer_email"),
@@ -161,7 +197,10 @@ export const rfqs = pgTable(
     createdAt,
     updatedAt,
   },
-  (t) => [index("rfqs_org_created_idx").on(t.organizationId, t.createdAt.desc())],
+  (t) => [
+    index("rfqs_org_created_idx").on(t.organizationId, t.createdAt.desc()),
+    index("rfqs_customer_idx").on(t.customerId),
+  ],
 ).enableRLS();
 
 export const rfqItems = pgTable(
@@ -371,7 +410,10 @@ export const quotes = pgTable(
 export interface PartySnapshot {
   name: string | null;
   contactName?: string | null;
+  /** Customer: delivery location from the RFQ. Seller: business address. */
   address: string | null;
+  /** Customer only: the linked customer record's address. */
+  billingAddress?: string | null;
   email: string | null;
   phone: string | null;
   taxId?: string | null;
