@@ -29,6 +29,7 @@ import { MatchError } from "./matching/service.js";
 import type { Matcher } from "./matching/suggest.js";
 import { ImportError } from "./products/import.js";
 import { DuplicateSkuError } from "./products/service.js";
+import { PipelineError } from "./rfqs/pipeline.js";
 import { ReviewError } from "./rfqs/review.js";
 import {
   DocumentRejectedError,
@@ -119,6 +120,9 @@ export async function buildApp(opts: AppOptions) {
       return reply
         .code(err.statusCode)
         .send({ error: { code: err.code, message: err.message, ...(err.details && { details: err.details }) } });
+    }
+    if (err instanceof PipelineError) {
+      return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message } });
     }
     if (err instanceof MatchError) {
       return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message } });

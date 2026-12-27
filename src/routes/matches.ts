@@ -4,6 +4,7 @@ import type { Db } from "../db/client.js";
 import { MatchDecision, MatchParams, RfqMatches } from "../matching/schemas.js";
 import { decideMatch, getMatches, runMatching } from "../matching/service.js";
 import type { Matcher } from "../matching/suggest.js";
+import { requireOpenRfq } from "../rfqs/pipeline.js";
 import { ErrorResponse, RfqIdParams } from "../rfqs/schemas.js";
 
 const errors = { 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse };
@@ -25,7 +26,7 @@ export const matchRoutes: FastifyPluginAsyncZod<{ db: Db; matcher: Matcher }> = 
   app.post(
     "/v1/rfqs/:id/matches",
     {
-      preHandler: requirePermission("matchProducts"),
+      preHandler: [requirePermission("matchProducts"), requireOpenRfq(db, "rfq")],
       schema: {
         tags: ["Matching"],
         summary: "Suggest products for all undecided items",
@@ -42,7 +43,7 @@ export const matchRoutes: FastifyPluginAsyncZod<{ db: Db; matcher: Matcher }> = 
   app.put(
     "/v1/rfqs/:id/matches/:itemId",
     {
-      preHandler: requirePermission("matchProducts"),
+      preHandler: [requirePermission("matchProducts"), requireOpenRfq(db, "rfq")],
       schema: {
         tags: ["Matching"],
         summary: "Choose the product for an item, or decide that none fits",

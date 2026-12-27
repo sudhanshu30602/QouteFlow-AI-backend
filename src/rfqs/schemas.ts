@@ -22,12 +22,37 @@ export const ExtractDocumentBody = z.object({
   ),
 });
 
+export const RfqStatus = z.enum(["extracting", "extracted", "extraction_failed", "reviewed"]);
+export const RfqPriority = z.enum(["low", "normal", "high", "urgent"]);
+export const RfqOutcome = z.enum(["won", "lost", "cancelled", "closed"]);
+
 export const ListQuery = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
-  cursor: z.string().optional().describe("nextCursor from the previous page"),
+  cursor: z.string().optional().describe("nextCursor from the previous page; keep the same sort and filters"),
+  q: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .describe("Words that must all appear in the reference, customer, contact, email or items"),
+  status: RfqStatus.optional(),
+  state: z.enum(["open", "closed", "all"]).default("all").describe("closed: has an outcome"),
+  outcome: RfqOutcome.optional(),
+  owner: z.union([z.enum(["me", "none"]), z.uuid()]).optional().describe("A member's user id, me, or none (unassigned)"),
+  priority: RfqPriority.optional(),
+  overdue: z.enum(["true", "false"]).optional().describe("Overdue: open and the due date has passed (UTC)"),
+  receivedFrom: z.iso.date().optional().describe("First day, UTC"),
+  receivedTo: z.iso.date().optional().describe("Last day, UTC, included"),
+  sort: z.enum(["newest", "due"]).default("newest").describe("due: earliest due date first, RFQs without one last"),
 });
 
-export const RfqStatus = z.enum(["extracting", "extracted", "extraction_failed", "reviewed"]);
+export const PlanBody = z
+  .object({
+    ownerId: z.uuid().nullable().optional().describe("null: unassigned"),
+    priority: RfqPriority.optional(),
+    dueDate: z.iso.date("Due date is not a valid date").nullable().optional(),
+  })
+  .refine((b) => Object.values(b).some((v) => v !== undefined), "Send at least one field to change");
 
 const itemValues = {
   description: z.string(),
@@ -51,6 +76,15 @@ const headerValues = {
   currency: z.string().nullable(),
   paymentTerms: z.string().nullable(),
   notes: z.string().nullable(),
+};
+
+const pipelineValues = {
+  owner: z
+    .object({ id: z.uuid(), email: z.string().nullable(), active: z.boolean().describe("false: their access was turned off") })
+    .nullable(),
+  priority: RfqPriority,
+  dueDate: z.string().nullable().describe("YYYY-MM-DD: when our quote is due"),
+  overdue: z.boolean().describe("Open and the due date has passed (UTC)"),
 };
 
 export const RfqItem = z.object({
@@ -84,6 +118,11 @@ export const ExtractionRun = z.object({
 export const RfqDetail = z.object({
   id: z.uuid(),
   status: RfqStatus,
+  ...pipelineValues,
+  outcome: z
+    .object({ result: RfqOutcome, reason: z.string().nullable(), closedAt: z.string(), closedBy: z.string().nullable().describe("Email") })
+    .nullable()
+    .describe("How the RFQ ended; null while it is open"),
   ...headerValues,
   missingInfo: z.array(z.string()).describe("Open questions for the customer"),
   injectionSuspected: z.boolean(),
@@ -122,6 +161,13 @@ export const text = (label: string, max = 500) =>
     .max(max, `${label} is longer than ${max} characters`)
     .transform((s) => s || null)
     .nullable();
+
+export const OutcomeBody = z
+  .object({
+    outcome: RfqOutcome,
+    reason: text("Reason", 2000).default(null).describe("Required unless won"),
+  })
+  .refine((b) => b.outcome === "won" || b.reason !== null, { path: ["reason"], message: "Give a reason" });
 
 /** Rejects what the numeric column would silently round. */
 export const decimal = (label: string, places: number) =>
@@ -173,6 +219,8 @@ export const ReviewBody = z.object({
 export const RfqSummary = z.object({
   id: z.uuid(),
   status: RfqStatus,
+  ...pipelineValues,
+  outcome: RfqOutcome.nullable(),
   customerCompany: z.string().nullable(),
   linkedCustomer: z.object({ id: z.uuid(), name: z.string() }).nullable(),
   rfqReference: z.string().nullable(),

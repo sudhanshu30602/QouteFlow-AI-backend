@@ -10,6 +10,7 @@ import {
   createQuote, decideApproval, getQuote, getSettings, issueQuote, listPendingApprovals, listQuotes, previewPrices,
   reopenQuote, reviseQuote, saveDraft, submitForApproval, updateSettings,
 } from "../quotes/service.js";
+import { requireOpenRfq } from "../rfqs/pipeline.js";
 import { ErrorResponse, RfqIdParams } from "../rfqs/schemas.js";
 
 const errors = { 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse };
@@ -52,7 +53,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db }
   app.post(
     "/v1/rfqs/:id/quotes",
     {
-      preHandler: requirePermission("editQuotes"),
+      preHandler: [requirePermission("editQuotes"), requireOpenRfq(db, "rfq")],
       schema: {
         tags: ["Quotes"],
         summary: "Create the quote for a confirmed RFQ",
@@ -100,7 +101,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db }
   app.put(
     "/v1/quotes/:id/draft",
     {
-      preHandler: requirePermission("editQuotes"),
+      preHandler: [requirePermission("editQuotes"), requireOpenRfq(db, "quote")],
       schema: {
         tags: ["Quotes"],
         summary: "Replace the draft version's lines, charges and terms",
@@ -115,7 +116,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db }
   app.post(
     "/v1/quotes/:id/issue",
     {
-      preHandler: requirePermission("editQuotes"),
+      preHandler: [requirePermission("editQuotes"), requireOpenRfq(db, "quote")],
       schema: {
         tags: ["Quotes"],
         summary: "Issue the draft or approved version: freeze it so it can be sent",
@@ -137,7 +138,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db }
   app.post(
     "/v1/quotes/:id/submit",
     {
-      preHandler: requirePermission("editQuotes"),
+      preHandler: [requirePermission("editQuotes"), requireOpenRfq(db, "quote")],
       schema: {
         tags: ["Approvals"],
         summary: "Ask for approval: locks the draft until someone decides",
@@ -153,7 +154,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db }
   app.post(
     "/v1/quotes/:id/decision",
     {
-      preHandler: requirePermission("approveQuotes"),
+      preHandler: [requirePermission("approveQuotes"), requireOpenRfq(db, "quote")],
       schema: {
         tags: ["Approvals"],
         summary: "Approve, reject or ask for changes on the version waiting for approval",
@@ -169,7 +170,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db }
   app.post(
     "/v1/quotes/:id/reopen",
     {
-      preHandler: requirePermission("editQuotes"),
+      preHandler: [requirePermission("editQuotes"), requireOpenRfq(db, "quote")],
       schema: {
         tags: ["Approvals"],
         summary: "Withdraw an approval request, or reopen an approved version for edits",
@@ -191,7 +192,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db }
   app.post(
     "/v1/quotes/:id/versions",
     {
-      preHandler: requirePermission("editQuotes"),
+      preHandler: [requirePermission("editQuotes"), requireOpenRfq(db, "quote")],
       schema: {
         tags: ["Quotes"],
         summary: "Start a new draft version from the latest issued one",

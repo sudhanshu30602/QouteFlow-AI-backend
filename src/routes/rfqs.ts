@@ -1,4 +1,5 @@
 import { requirePermission } from "../auth/hooks.js";
+import type { FastifyRequest } from "fastify";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import type { Db } from "../db/client.js";
 import {
@@ -6,11 +7,14 @@ import {
   ExtractBody,
   ExtractDocumentBody,
   ListQuery,
+  OutcomeBody,
+  PlanBody,
   ReviewBody,
   RfqDetail,
   RfqIdParams,
   RfqList,
 } from "../rfqs/schemas.js";
+import { closeRfq, planRfq, reopenRfq, requireOpenRfq } from "../rfqs/pipeline.js";
 import { saveReview } from "../rfqs/review.js";
 import {
   extractAndStore, extractDocumentAndStore, getRfq, getRfqDocument, listRfqs, type Extractor,
@@ -91,12 +95,12 @@ export const rfqRoutes: FastifyPluginAsyncZod<RfqRoutesOptions> = async (app, { 
     {
       schema: {
         tags: ["RFQs"],
-        summary: "List RFQs, newest first",
+        summary: "Search and filter RFQs, newest first or by due date",
         querystring: ListQuery,
         response: { 200: RfqList, 401: ErrorResponse, 403: ErrorResponse, 400: ErrorResponse },
       },
     },
-    async (req) => listRfqs(db, req.organizationId, req.query),
+    async (req) => listRfqs(db, req.organizationId, req.user.id, req.query),
   );
 
   app.get(
@@ -115,7 +119,7 @@ export const rfqRoutes: FastifyPluginAsyncZod<RfqRoutesOptions> = async (app, { 
   app.put(
     "/v1/rfqs/:id/review",
     {
-      preHandler: requirePermission("editRfqs"),
+      preHandler: [requirePermission("editRfqs"), requireOpenRfq(db, "rfq")],
       schema: {
         tags: ["RFQs"],
         summary: "Correct an RFQ's fields, and optionally confirm them",
@@ -137,5 +141,58 @@ export const rfqRoutes: FastifyPluginAsyncZod<RfqRoutesOptions> = async (app, { 
       },
     },
     async (req) => saveReview(db, req.organizationId, req.user.id, req.params.id, req.body),
+  );
+
+  const errors = { 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse, 409: ErrorResponse };
+  const actor = (req: FastifyRequest) => ({ id: req.user.id, role: req.memberRole });
+
+  app.put(
+    "/v1/rfqs/:id/plan",
+    {
+      preHandler: requirePermission("editRfqs"),
+      schema: {
+        tags: ["RFQs"],
+        summary: "Change an RFQ's owner, priority or due date",
+        description:
+          "Only the fields sent are changed. Owners, admins and sales managers assign anyone who can work on RFQs; " +
+          "sales reps can take an unassigned RFQ or release their own.",
+        params: RfqIdParams,
+        body: PlanBody,
+        response: { 200: RfqDetail, ...errors, 422: ErrorResponse },
+      },
+    },
+    async (req) => planRfq(db, req.organizationId, actor(req), req.params.id, req.body),
+  );
+
+  app.post(
+    "/v1/rfqs/:id/close",
+    {
+      preHandler: requirePermission("editRfqs"),
+      schema: {
+        tags: ["RFQs"],
+        summary: "Close an RFQ as won, lost, cancelled or closed",
+        description:
+          "Won needs an issued quote; the others need a reason. While closed, the RFQ's details, matches and quotes " +
+          "can't be changed (409 RFQ_CLOSED).",
+        params: RfqIdParams,
+        body: OutcomeBody,
+        response: { 200: RfqDetail, ...errors },
+      },
+    },
+    async (req) => closeRfq(db, req.organizationId, actor(req), req.params.id, req.body),
+  );
+
+  app.post(
+    "/v1/rfqs/:id/reopen",
+    {
+      preHandler: requirePermission("editRfqs"),
+      schema: {
+        tags: ["RFQs"],
+        summary: "Reopen a closed RFQ and clear its outcome",
+        params: RfqIdParams,
+        response: { 200: RfqDetail, ...errors },
+      },
+    },
+    async (req) => reopenRfq(db, req.organizationId, req.params.id),
   );
 };

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { Db } from "../db/client.js";
 import {
   customers, itemMatches, memberships, organizations, products, quoteApprovals, quoteLines, quotes, quoteVersions, rfqItems, rfqs,
@@ -555,13 +555,14 @@ export async function reopenQuote(db: Db, organizationId: string, actor: Actor, 
   return getQuote(db, organizationId, id);
 }
 
-/** Versions waiting for a decision, oldest first. */
+/** Versions waiting for a decision, oldest first. Closed RFQs are left out: nothing can be decided on them. */
 export async function listPendingApprovals(db: Db, organizationId: string) {
   const rows = await db
     .select({ quote: quotes, v: quoteVersions })
     .from(quoteVersions)
     .innerJoin(quotes, eq(quotes.id, quoteVersions.quoteId))
-    .where(and(eq(quotes.organizationId, organizationId), eq(quoteVersions.status, "pending_approval")))
+    .innerJoin(rfqs, eq(rfqs.id, quotes.rfqId))
+    .where(and(eq(quotes.organizationId, organizationId), eq(quoteVersions.status, "pending_approval"), isNull(rfqs.outcome)))
     .orderBy(asc(quoteVersions.updatedAt))
     .limit(200);
   const items = [];

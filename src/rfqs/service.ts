@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
-import { and, asc, desc, eq, isNull, lt, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
+import type { z } from "zod";
 import type { Db } from "../db/client.js";
-import { customers, extractionRuns, rfqDocuments, rfqItems, rfqs } from "../db/schema.js";
+import { customers, extractionRuns, memberships, rfqDocuments, rfqItems, rfqs } from "../db/schema.js";
 import { customerNameKey } from "../customers/text.js";
 import { ExtractionError, type ExtractionResult } from "../extraction/extract.js";
 import { MAX_DOCUMENT_BYTES, sniffMime, type DocumentMime, type TranscriptionResult } from "../extraction/transcribe.js";
 import type { RFQ } from "../extraction/schema.js";
-import type { RfqDetailDto, RfqSummaryDto } from "./schemas.js";
+import type { ListQuery, RfqDetailDto, RfqSummaryDto } from "./schemas.js";
 
 /** The AI extraction dependency. Injected so tests and evals can swap it. */
 export interface Extractor {
@@ -315,12 +316,28 @@ function extractedValues(output: RFQ): NonNullable<RfqDetailDto["extracted"]> {
   };
 }
 
+/** Open and past its due date. Dates are compared in UTC, like quote validity. */
+const isOverdue = sql<boolean>`(${rfqs.outcome} is null and coalesce(${rfqs.dueDate} < (now() at time zone 'UTC')::date, false))`;
+
+const ownerDto = (id: string | null, email: string | null | undefined, deactivatedAt: Date | null | undefined) =>
+  id ? { id, email: email ?? null, active: !deactivatedAt } : null;
+
 export async function getRfq(db: Db, organizationId: string, id: string): Promise<RfqDetailDto> {
-  const [rfq] = await db
-    .select()
+  const [row] = await db
+    .select({ rfq: rfqs, overdue: isOverdue })
     .from(rfqs)
     .where(and(eq(rfqs.id, id), eq(rfqs.organizationId, organizationId)));
-  if (!rfq) throw new NotFoundError("RFQ");
+  if (!row) throw new NotFoundError("RFQ");
+  const { rfq, overdue } = row;
+
+  const peopleIds = [rfq.ownerId, rfq.closedBy].filter((p) => p !== null);
+  const people = peopleIds.length
+    ? await db
+        .select({ id: memberships.userId, email: memberships.email, deactivatedAt: memberships.deactivatedAt })
+        .from(memberships)
+        .where(and(eq(memberships.organizationId, organizationId), inArray(memberships.userId, peopleIds)))
+    : [];
+  const owner = people.find((p) => p.id === rfq.ownerId);
 
   const items = await db
     .select()
@@ -354,6 +371,18 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
   return {
     id: rfq.id,
     status: rfq.status,
+    owner: ownerDto(rfq.ownerId, owner?.email, owner?.deactivatedAt),
+    priority: rfq.priority,
+    dueDate: rfq.dueDate,
+    overdue,
+    outcome: rfq.outcome
+      ? {
+          result: rfq.outcome,
+          reason: rfq.outcomeReason,
+          closedAt: rfq.closedAt!.toISOString(),
+          closedBy: people.find((p) => p.id === rfq.closedBy)?.email ?? null,
+        }
+      : null,
     customer: {
       company: rfq.customerCompany,
       contactName: rfq.customerContactName,
@@ -435,38 +464,62 @@ async function suggestCustomers(db: Db, organizationId: string, company: string 
   return rows.map((r) => ({ id: r.id, name: r.name, reason: r.nameKey === nameKey ? ("same_name" as const) : ("same_email" as const) }));
 }
 
-/** Cursor = base64url("<createdAt ISO>|<id>"): stable keyset pagination, newest first. */
-const encodeCursor = (createdAt: Date, id: string) =>
-  Buffer.from(`${createdAt.toISOString()}|${id}`).toString("base64url");
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+/** Microseconds, as Postgres stores them: a JS Date would drop digits and skip rows at a page break. */
+const createdAtText = sql<string>`to_char(${rfqs.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+/** RFQs without a due date sort last. */
+const dueKey = sql<string>`coalesce(${rfqs.dueDate}, 'infinity'::date)`;
 
-function decodeCursor(cursor: string): { createdAt: Date; id: string } | null {
-  const [iso, id] = Buffer.from(cursor, "base64url").toString().split("|");
-  const createdAt = new Date(iso ?? "");
-  if (!id || isNaN(createdAt.getTime())) return null;
-  return { createdAt, id };
-}
+/** Cursor = base64url("<createdAt>|<id>"), plus "|<due date>" when sorted by due date: stable keyset pagination. */
+const encodeCursor = (...parts: string[]) => Buffer.from(parts.join("|")).toString("base64url");
 
 export class InvalidCursorError extends Error {}
+
+/** False for dates like 2027-02-30, which JS rolls over and Postgres rejects. */
+const isRealDate = (s: string) => {
+  const d = new Date(s);
+  return !isNaN(d.getTime()) && d.toISOString().startsWith(s.replace("Z", ""));
+};
+
+function afterCursor(cursor: string, sort: ListOptions["sort"]): SQL {
+  const parts = Buffer.from(cursor, "base64url").toString().split("|");
+  const [createdAt = "", id = "", due = ""] = parts;
+  const valid =
+    parts.length === (sort === "due" ? 3 : 2) &&
+    /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/.test(createdAt) &&
+    isRealDate(createdAt.slice(0, 19) + "Z") &&
+    UUID.test(id) &&
+    (sort !== "due" || due === "infinity" || (/^\d{4}-\d\d-\d\d$/.test(due) && isRealDate(due)));
+  if (!valid) throw new InvalidCursorError("Invalid cursor");
+  const older = sql`(${rfqs.createdAt}, ${rfqs.id}) < (${createdAt}::timestamptz, ${id}::uuid)`;
+  return sort === "due" ? sql`(${dueKey} > ${due}::date or (${dueKey} = ${due}::date and ${older}))` : older;
+}
+
+type ListOptions = z.infer<typeof ListQuery>;
 
 export async function listRfqs(
   db: Db,
   organizationId: string,
-  opts: { limit: number; cursor?: string },
+  userId: string,
+  opts: ListOptions,
 ): Promise<{ items: RfqSummaryDto[]; nextCursor: string | null }> {
-  let after;
-  if (opts.cursor) {
-    const c = decodeCursor(opts.cursor);
-    if (!c) throw new InvalidCursorError("Invalid cursor");
-    after = or(
-      lt(rfqs.createdAt, c.createdAt),
-      and(eq(rfqs.createdAt, c.createdAt), lt(rfqs.id, c.id)),
-    );
-  }
+  const words = opts.q ? opts.q.toLowerCase().split(/\s+/).filter(Boolean) : [];
+  const haystack = sql`lower(concat_ws(' ', ${rfqs.rfqReference}, ${rfqs.customerCompany}, ${rfqs.customerContactName}, ${rfqs.customerEmail}, ${customers.name}))`;
+  const matches = (word: string) => sql`(strpos(${haystack}, ${word}) > 0 or exists (
+    select 1 from "rfq_items" ri where ri."rfq_id" = "rfqs"."id"
+    and strpos(lower(concat_ws(' ', ri."product_code", ri."description")), ${word}) > 0))`;
 
   const rows = await db
     .select({
       id: rfqs.id,
       status: rfqs.status,
+      outcome: rfqs.outcome,
+      priority: rfqs.priority,
+      dueDate: rfqs.dueDate,
+      overdue: isOverdue,
+      ownerId: rfqs.ownerId,
+      ownerEmail: memberships.email,
+      ownerDeactivatedAt: memberships.deactivatedAt,
       customerCompany: rfqs.customerCompany,
       linkedId: customers.id,
       linkedName: customers.name,
@@ -474,25 +527,48 @@ export async function listRfqs(
       confidence: rfqs.confidence,
       injectionSuspected: rfqs.injectionSuspected,
       createdAt: rfqs.createdAt,
+      cursorCreatedAt: createdAtText,
       // Table-qualified on purpose: inside a subquery Drizzle renders ${rfqs.id}
       // as bare "id", which would resolve to rfq_items.id and always count 0.
       itemCount: sql<number>`(select count(*) from "rfq_items" ri where ri."rfq_id" = "rfqs"."id")::int`,
     })
     .from(rfqs)
     .leftJoin(customers, eq(customers.id, rfqs.customerId))
-    .where(and(eq(rfqs.organizationId, organizationId), after))
-    .orderBy(desc(rfqs.createdAt), desc(rfqs.id))
+    .leftJoin(memberships, eq(memberships.userId, rfqs.ownerId))
+    .where(
+      and(
+        eq(rfqs.organizationId, organizationId),
+        opts.cursor === undefined ? undefined : afterCursor(opts.cursor, opts.sort),
+        opts.status && eq(rfqs.status, opts.status),
+        opts.state === "open" ? isNull(rfqs.outcome) : opts.state === "closed" ? isNotNull(rfqs.outcome) : undefined,
+        opts.outcome && eq(rfqs.outcome, opts.outcome),
+        opts.owner === undefined
+          ? undefined
+          : opts.owner === "none"
+            ? isNull(rfqs.ownerId)
+            : eq(rfqs.ownerId, opts.owner === "me" ? userId : opts.owner),
+        opts.priority && eq(rfqs.priority, opts.priority),
+        opts.overdue && (opts.overdue === "true" ? isOverdue : sql`not ${isOverdue}`),
+        opts.receivedFrom ? sql`${rfqs.createdAt} >= ${opts.receivedFrom}::date::timestamp at time zone 'UTC'` : undefined,
+        opts.receivedTo ? sql`${rfqs.createdAt} < (${opts.receivedTo}::date + 1)::timestamp at time zone 'UTC'` : undefined,
+        ...words.map(matches),
+      ),
+    )
+    .orderBy(...(opts.sort === "due" ? [asc(dueKey)] : []), desc(rfqs.createdAt), desc(rfqs.id))
     .limit(opts.limit + 1);
 
   const page = rows.slice(0, opts.limit);
-  const last = page.at(-1);
+  const last = rows.length > opts.limit ? page.at(-1) : undefined;
   return {
-    items: page.map(({ linkedId, linkedName, ...r }) => ({
+    items: page.map(({ linkedId, linkedName, ownerId, ownerEmail, ownerDeactivatedAt, ...r }) => ({
       ...r,
+      owner: ownerDto(ownerId, ownerEmail, ownerDeactivatedAt),
       linkedCustomer: linkedId ? { id: linkedId, name: linkedName! } : null,
       itemCount: Number(r.itemCount),
       createdAt: r.createdAt.toISOString(),
     })),
-    nextCursor: rows.length > opts.limit && last ? encodeCursor(last.createdAt, last.id) : null,
+    nextCursor: last
+      ? encodeCursor(last.cursorCreatedAt, last.id, ...(opts.sort === "due" ? [last.dueDate ?? "infinity"] : []))
+      : null,
   };
 }
