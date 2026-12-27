@@ -1,6 +1,7 @@
 import { and, asc, eq, getTableColumns, gt, isNull, sql, type SQL } from "drizzle-orm";
 import type { z } from "zod";
 import type { EmbedTask } from "../ai/embed.js";
+import { diff, record } from "../audit/record.js";
 import type { Db } from "../db/client.js";
 import { products } from "../db/schema.js";
 import { NotFoundError } from "../rfqs/service.js";
@@ -46,19 +47,23 @@ export const productColumns = columns;
 const keptEmbedding = (searchText: SQL | string) =>
   sql`case when ${products.searchText} = ${searchText} then ${products.embedding} end`;
 
-export async function createProduct(db: Db, organizationId: string, input: ProductInput): Promise<ProductDto> {
-  const [row] = await db
-    .insert(products)
-    .values({ organizationId, ...toRow(input) })
-    .onConflictDoNothing({ target: [products.organizationId, products.skuKey] })
-    .returning(productColumns);
-  if (!row) throw new DuplicateSkuError(input.sku);
-  return toProductDto(row);
+export async function createProduct(db: Db, organizationId: string, userId: string, input: ProductInput): Promise<ProductDto> {
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(products)
+      .values({ organizationId, ...toRow(input) })
+      .onConflictDoNothing({ target: [products.organizationId, products.skuKey] })
+      .returning(productColumns);
+    if (!row) throw new DuplicateSkuError(input.sku);
+    await record(tx, { organizationId, actorId: userId, action: "product.created", entity: "product", entityId: row.id });
+    return toProductDto(row);
+  });
 }
 
 export async function updateProduct(
   db: Db,
   organizationId: string,
+  userId: string,
   id: string,
   input: ProductInput,
 ): Promise<ProductDto> {
@@ -68,13 +73,22 @@ export async function updateProduct(
     .from(products)
     .where(and(eq(products.organizationId, organizationId), eq(products.skuKey, values.skuKey)));
   if (taken && taken.id !== id) throw new DuplicateSkuError(input.sku);
-  const [row] = await db
-    .update(products)
-    .set({ ...values, embedding: keptEmbedding(values.searchText) })
-    .where(and(eq(products.organizationId, organizationId), eq(products.id, id)))
-    .returning(productColumns);
-  if (!row) throw new NotFoundError("Product");
-  return toProductDto(row);
+  return db.transaction(async (tx) => {
+    const [before] = await tx
+      .select(productColumns)
+      .from(products)
+      .where(and(eq(products.organizationId, organizationId), eq(products.id, id)))
+      .for("update");
+    if (!before) throw new NotFoundError("Product");
+    const [row] = await tx
+      .update(products)
+      .set({ ...values, embedding: keptEmbedding(values.searchText) })
+      .where(eq(products.id, id))
+      .returning(productColumns);
+    const changes = diff(before, input);
+    if (changes.length) await record(tx, { organizationId, actorId: userId, action: "product.updated", entity: "product", entityId: id, changes });
+    return toProductDto(row!);
+  });
 }
 
 export async function getProduct(db: Db, organizationId: string, id: string): Promise<ProductDto> {
@@ -115,7 +129,7 @@ export async function listProducts(
 }
 
 /** Adds new SKUs and overwrites existing ones. Products missing from the file are left alone. */
-export async function importProducts(db: Db, organizationId: string, inputs: ProductInput[]) {
+export async function importProducts(db: Db, organizationId: string, userId: string | null, inputs: ProductInput[]) {
   return db.transaction(async (tx) => {
     const rows = await tx
       .insert(products)
@@ -139,7 +153,11 @@ export async function importProducts(db: Db, organizationId: string, inputs: Pro
       })
       .returning({ created: sql<boolean>`(xmax = 0)` });
     const created = rows.filter((r) => r.created).length;
-    return { created, updated: rows.length - created };
+    const counts = { created, updated: rows.length - created };
+    await record(tx, {
+      organizationId, actorId: userId, action: "product.imported", entity: "organization", entityId: organizationId, details: counts,
+    });
+    return counts;
   });
 }
 

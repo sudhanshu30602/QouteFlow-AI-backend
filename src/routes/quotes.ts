@@ -38,7 +38,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db; mailer: Mailer }> = as
         response: { 200: Settings, ...errors },
       },
     },
-    async (req) => updateSettings(db, req.organizationId, req.body),
+    async (req) => updateSettings(db, req.organizationId, req.user.id, req.body),
   );
 
   app.get(
@@ -114,7 +114,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db; mailer: Mailer }> = as
         response: { 200: QuoteDetail, ...errors, 409: ErrorResponse, 422: ErrorResponse },
       },
     },
-    async (req) => saveDraft(db, req.organizationId, req.params.id, req.body),
+    async (req) => saveDraft(db, req.organizationId, req.user.id, req.params.id, req.body),
   );
 
   app.post(
@@ -281,6 +281,6 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db; mailer: Mailer }> = as
       },
     },
     async (req) =>
-      retryQuoteEmail(db, mailer, req.organizationId, req.params.id, req.params.emailId, (info, message) => req.log.warn(info, message)),
+      retryQuoteEmail(db, mailer, req.organizationId, req.user.id, req.params.id, req.params.emailId, (info, message) => req.log.warn(info, message)),
   );
 };

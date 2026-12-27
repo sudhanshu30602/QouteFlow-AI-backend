@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
+import { record } from "../audit/record.js";
 import type { Db } from "../db/client.js";
 import { memberships, quoteEmails, quotes, quoteVersions } from "../db/schema.js";
 import { MailError, type Mailer } from "../email/mailer.js";
@@ -149,10 +150,36 @@ export async function getQuoteEmails(db: Db, mailer: Mailer, organizationId: str
 
 // ---------- Sending ----------
 
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 type Log = (info: object, message: string) => void;
 
+type EmailValues = Partial<typeof quoteEmails.$inferInsert>;
+
+/** Saves how a send attempt ended, together with its audit event. */
+async function finish(db: Db, emailId: string, actorId: string, status: "sent" | "demo" | "failed", values: EmailValues) {
+  await db.transaction(async (tx) => {
+    await tx.update(quoteEmails).set({ status, ...values }).where(eq(quoteEmails.id, emailId));
+    await auditEmails(tx, [emailId], actorId, `email.${status}`);
+  });
+}
+
+/** Says how many people it was addressed to, not who: the addresses are on the email itself. */
+async function auditEmails(tx: Tx, ids: string[], actorId: string | null, action: "email.sent" | "email.demo" | "email.failed") {
+  if (!ids.length) return;
+  const rows = await tx
+    .select({ email: { to: quoteEmails.to, cc: quoteEmails.cc, attempts: quoteEmails.attempts }, version: quoteVersions.version, quote: { id: quotes.id, rfqId: quotes.rfqId, organizationId: quotes.organizationId } })
+    .from(quoteEmails)
+    .innerJoin(quoteVersions, eq(quoteVersions.id, quoteEmails.versionId))
+    .innerJoin(quotes, eq(quotes.id, quoteVersions.quoteId))
+    .where(inArray(quoteEmails.id, ids));
+  await record(tx, ...rows.map(({ email, version, quote }) => ({
+    organizationId: quote.organizationId, actorId, action, entity: "quote" as const, entityId: quote.id, rfqId: quote.rfqId,
+    details: { version, recipients: email.to.length + email.cc.length, attempt: email.attempts },
+  })));
+}
+
 /** Hands a claimed ("sending") email to the mailer and records what happened. */
-async function deliver(db: Db, mailer: Mailer, emailId: string, log: Log) {
+async function deliver(db: Db, mailer: Mailer, emailId: string, actorId: string, log: Log) {
   const [email] = await db.select().from(quoteEmails).where(eq(quoteEmails.id, emailId));
   const { to, cc, replyTo, subject, message, fileName, pdf } = email!;
   let messageId: string | null;
@@ -164,18 +191,16 @@ async function deliver(db: Db, mailer: Mailer, emailId: string, log: Log) {
   } catch (err) {
     const known = err instanceof MailError;
     log({ emailId, detail: known ? err.detail : String(err) }, "sending a quote email failed");
-    await db
-      .update(quoteEmails)
-      .set({ status: "failed", provider: mailer.provider, error: known ? err.message : "The email couldn't be sent. Try again in a moment" })
-      .where(eq(quoteEmails.id, emailId));
+    await finish(db, emailId, actorId, "failed", {
+      provider: mailer.provider, error: known ? err.message : "The email couldn't be sent. Try again in a moment",
+    });
     return;
   }
   // Outside the try: if saving this fails, the email stays "sending" and failStaleEmails says it may have gone out.
   const live = mailer.mode === "live";
-  await db
-    .update(quoteEmails)
-    .set({ status: live ? "sent" : "demo", provider: mailer.provider, providerMessageId: messageId, error: null, sentAt: live ? new Date() : null })
-    .where(eq(quoteEmails.id, emailId));
+  await finish(db, emailId, actorId, live ? "sent" : "demo", {
+    provider: mailer.provider, providerMessageId: messageId, error: null, sentAt: live ? new Date() : null,
+  });
 }
 
 export async function sendQuote(
@@ -232,7 +257,7 @@ export async function sendQuote(
   // A double click: the other request is already sending it.
   if (!created) return (await existing())!;
 
-  await deliver(db, mailer, created.id, log);
+  await deliver(db, mailer, created.id, userId, log);
   return (await readEmails(db, organizationId, quoteId, created.id))[0]!;
 }
 
@@ -240,7 +265,7 @@ export async function sendQuote(
 const RETRY_HOURS = 23;
 
 /** Tries a failed email again with the same key, content and file, so the customer can't get it twice. */
-export async function retryQuoteEmail(db: Db, mailer: Mailer, organizationId: string, quoteId: string, emailId: string, log: Log) {
+export async function retryQuoteEmail(db: Db, mailer: Mailer, organizationId: string, userId: string, quoteId: string, emailId: string, log: Log) {
   const [email] = await readEmails(db, organizationId, quoteId, emailId);
   if (!email) throw new NotFoundError("Email");
   const quote = await getQuote(db, organizationId, quoteId, email.version);
@@ -255,16 +280,20 @@ export async function retryQuoteEmail(db: Db, mailer: Mailer, organizationId: st
     .where(and(eq(quoteEmails.id, emailId), eq(quoteEmails.status, "failed")))
     .returning({ id: quoteEmails.id });
   if (!claimed) throw new QuoteError(409, "NOT_FAILED", "Only a failed email can be tried again");
-  await deliver(db, mailer, emailId, log);
+  await deliver(db, mailer, emailId, userId, log);
   return (await readEmails(db, organizationId, quoteId, emailId))[0]!;
 }
 
 /** Emails left "sending" by a crashed server become failed, so they can be retried. Longer than any send takes. */
 export async function failStaleEmails(db: Db, staleMs = 2 * 60_000): Promise<string[]> {
-  const rows = await db
-    .update(quoteEmails)
-    .set({ status: "failed", error: "Sending was interrupted, so it may or may not have gone out. Trying again is safe" })
-    .where(and(eq(quoteEmails.status, "sending"), sql`${quoteEmails.claimedAt} < now() - make_interval(secs => ${staleMs / 1000})`))
-    .returning({ id: quoteEmails.id });
-  return rows.map((r) => r.id);
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .update(quoteEmails)
+      .set({ status: "failed", error: "Sending was interrupted, so it may or may not have gone out. Trying again is safe" })
+      .where(and(eq(quoteEmails.status, "sending"), sql`${quoteEmails.claimedAt} < now() - make_interval(secs => ${staleMs / 1000})`))
+      .returning({ id: quoteEmails.id });
+    const ids = rows.map((r) => r.id);
+    await auditEmails(tx, ids, null, "email.failed");
+    return ids;
+  });
 }

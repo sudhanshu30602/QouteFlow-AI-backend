@@ -1,6 +1,7 @@
 import type { FastifyRequest } from "fastify";
 import { and, eq, sql } from "drizzle-orm";
 import type { z } from "zod";
+import { diff, record } from "../audit/record.js";
 import { can, ForbiddenError, type Role } from "../auth/permissions.js";
 import type { Db } from "../db/client.js";
 import { memberships, quotes, quoteVersions, rfqs } from "../db/schema.js";
@@ -33,7 +34,7 @@ const keepUpdatedAt = { updatedAt: sql`${rfqs.updatedAt}` };
 
 async function lockRfq(tx: Tx, organizationId: string, id: string) {
   const [rfq] = await tx
-    .select({ status: rfqs.status, ownerId: rfqs.ownerId, outcome: rfqs.outcome })
+    .select({ status: rfqs.status, ownerId: rfqs.ownerId, priority: rfqs.priority, dueDate: rfqs.dueDate, outcome: rfqs.outcome })
     .from(rfqs)
     .where(and(eq(rfqs.id, id), eq(rfqs.organizationId, organizationId)))
     .for("update");
@@ -57,6 +58,10 @@ export async function assertOpen(tx: Tx, organizationId: string, id: string) {
   if ((await lockRfq(tx, organizationId, id)).outcome) throw closedError();
 }
 
+const onRfq = (organizationId: string, actorId: string, rfqId: string) => ({
+  organizationId, actorId, entity: "rfq" as const, entityId: rfqId, rfqId,
+});
+
 /** Changes only the fields that are sent. */
 export async function planRfq(db: Db, organizationId: string, actor: Actor, id: string, input: z.infer<typeof PlanBody>) {
   await db.transaction(async (tx) => {
@@ -75,6 +80,8 @@ export async function planRfq(db: Db, organizationId: string, actor: Actor, id: 
       }
     }
     await tx.update(rfqs).set({ ...input, ...keepUpdatedAt }).where(eq(rfqs.id, id));
+    const changes = diff(rfq, input);
+    if (changes.length) await record(tx, { ...onRfq(organizationId, actor.id, id), action: "rfq.planned", changes });
   });
   return getRfq(db, organizationId, id);
 }
@@ -100,11 +107,13 @@ export async function closeRfq(db: Db, organizationId: string, actor: Actor, id:
       .update(rfqs)
       .set({ outcome: input.outcome, outcomeReason: input.reason, closedAt: new Date(), closedBy: actor.id, ...keepUpdatedAt })
       .where(eq(rfqs.id, id));
+    // The reason is free text, so it stays on the RFQ.
+    await record(tx, { ...onRfq(organizationId, actor.id, id), action: "rfq.closed", details: { outcome: input.outcome } });
   });
   return getRfq(db, organizationId, id);
 }
 
-export async function reopenRfq(db: Db, organizationId: string, id: string) {
+export async function reopenRfq(db: Db, organizationId: string, actor: Actor, id: string) {
   await db.transaction(async (tx) => {
     const rfq = await lockRfq(tx, organizationId, id);
     if (!rfq.outcome) throw new PipelineError(409, "RFQ_OPEN", "This RFQ is already open");
@@ -112,6 +121,7 @@ export async function reopenRfq(db: Db, organizationId: string, id: string) {
       .update(rfqs)
       .set({ outcome: null, outcomeReason: null, closedAt: null, closedBy: null, ...keepUpdatedAt })
       .where(eq(rfqs.id, id));
+    await record(tx, { ...onRfq(organizationId, actor.id, id), action: "rfq.reopened", details: { outcome: rfq.outcome } });
   });
   return getRfq(db, organizationId, id);
 }

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   char,
   check,
@@ -17,6 +18,7 @@ import {
   uuid,
   vector,
 } from "drizzle-orm/pg-core";
+import type { Action, Change, Entity } from "../audit/record.js";
 
 /**
  * Database schema. Changes go through migrations only (`npm run db:generate`).
@@ -649,4 +651,30 @@ export const rfqNotes = pgTable(
     createdAt,
   },
   (t) => [index("rfq_notes_rfq_idx").on(t.rfqId, t.createdAt)],
+).enableRLS();
+
+/**
+ * Who did what, when (F20). Written in the same transaction as the change. A trigger (migration 0012)
+ * refuses updates and deletes. Ids have no foreign keys, so an event outlives what it describes.
+ */
+export const auditEvents = pgTable(
+  "audit_events",
+  {
+    /** Also the order and the page cursor. */
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    /** null: the system. */
+    actorId: uuid("actor_id"),
+    action: text("action").$type<Action>().notNull(),
+    entity: text("entity").$type<Entity>().notNull(),
+    entityId: uuid("entity_id").notNull(),
+    rfqId: uuid("rfq_id"),
+    changes: jsonb("changes").$type<Change[]>().notNull().default([]),
+    details: jsonb("details").$type<Record<string, string | number | boolean | null>>().notNull().default({}),
+    /** The real time, not the transaction's start, so it follows the order of the ids. */
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+  },
+  (t) => [index("audit_events_org_idx").on(t.organizationId, t.id), index("audit_events_rfq_idx").on(t.rfqId, t.id)],
 ).enableRLS();

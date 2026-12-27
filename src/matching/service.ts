@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { EMBEDDING_MODEL } from "../ai/embed.js";
+import { record } from "../audit/record.js";
 import type { Db } from "../db/client.js";
 import { itemMatches, matchRuns, products, rfqItems, rfqs } from "../db/schema.js";
 import { productColumns, toProductDto } from "../products/service.js";
@@ -99,6 +100,7 @@ export async function runMatching(
   db: Db,
   matcher: Matcher,
   organizationId: string,
+  userId: string,
   rfqId: string,
 ): Promise<RfqMatchesDto> {
   const started = Date.now();
@@ -160,6 +162,9 @@ export async function runMatching(
         error,
       });
     }
+    await record(tx, {
+      organizationId, actorId: userId, action: "match.suggested", entity: "rfq", entityId: rfqId, rfqId, details: { items: items.length },
+    });
   });
   return getMatches(db, organizationId, rfqId);
 }
@@ -176,17 +181,19 @@ export async function decideMatch(
   await db.transaction(async (tx) => {
     await confirmedRfq(tx, organizationId, rfqId, true);
     const [item] = await tx
-      .select({ id: rfqItems.id })
+      .select({ id: rfqItems.id, position: rfqItems.position })
       .from(rfqItems)
       .where(and(eq(rfqItems.id, itemId), eq(rfqItems.rfqId, rfqId)));
     if (!item) throw new NotFoundError("Item");
+    let sku: string | null = null;
     if (productId) {
       const [product] = await tx
-        .select({ active: products.active })
+        .select({ active: products.active, sku: products.sku })
         .from(products)
         .where(and(eq(products.id, productId), eq(products.organizationId, organizationId)));
       if (!product) throw new NotFoundError("Product");
       if (!product.active) throw new MatchError(422, "PRODUCT_INACTIVE", "This product is inactive and can't be quoted");
+      sku = product.sku;
     }
     const decision = {
       status: productId ? ("accepted" as const) : ("no_match" as const),
@@ -198,6 +205,9 @@ export async function decideMatch(
       .insert(itemMatches)
       .values({ rfqItemId: itemId, ...decision })
       .onConflictDoUpdate({ target: itemMatches.rfqItemId, set: { ...decision, updatedAt: new Date() } });
+    await record(tx, {
+      organizationId, actorId: userId, action: "match.decided", entity: "rfq", entityId: rfqId, rfqId, details: { item: item.position + 1, sku },
+    });
   });
   return getMatches(db, organizationId, rfqId);
 }

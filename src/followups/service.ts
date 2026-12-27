@@ -2,6 +2,7 @@ import { and, asc, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { z } from "zod";
 import { can, ForbiddenError, type Role } from "../auth/permissions.js";
+import { diff, record } from "../audit/record.js";
 import type { Db } from "../db/client.js";
 import { customers, followUps, memberships, quoteEmails, quotes, quoteVersions, rfqNotes, rfqs } from "../db/schema.js";
 import { assertCanWork, assertOpen } from "../rfqs/pipeline.js";
@@ -179,6 +180,10 @@ async function checkAssignee(tx: Tx, organizationId: string, actor: Actor, assig
   await assertCanWork(tx, organizationId, assigneeId);
 }
 
+const onFollowUp = (organizationId: string, actorId: string, id: string, rfqId: string) => ({
+  organizationId, actorId, entity: "follow_up" as const, entityId: id, rfqId,
+});
+
 async function insert(tx: Tx, organizationId: string, actor: Actor, rfqId: string, input: z.infer<typeof FollowUpBody>) {
   const assigneeId = input.assigneeId ?? actor.id;
   await checkAssignee(tx, organizationId, actor, assigneeId);
@@ -186,6 +191,10 @@ async function insert(tx: Tx, organizationId: string, actor: Actor, rfqId: strin
     .insert(followUps)
     .values({ organizationId, rfqId, title: input.title, dueDate: input.dueDate, assigneeId, createdBy: actor.id })
     .returning({ id: followUps.id });
+  await record(tx, {
+    ...onFollowUp(organizationId, actor.id, row!.id, rfqId), action: "follow_up.planned",
+    changes: diff({}, { assigneeId, dueDate: input.dueDate }),
+  });
   return row!.id;
 }
 
@@ -200,7 +209,7 @@ export async function createFollowUp(db: Db, organizationId: string, actor: Acto
 /** Locks an open follow-up of an open RFQ. */
 async function lockOpen(tx: Tx, organizationId: string, id: string) {
   const [row] = await tx
-    .select({ rfqId: followUps.rfqId, status: followUps.status, assigneeId: followUps.assigneeId })
+    .select({ rfqId: followUps.rfqId, status: followUps.status, assigneeId: followUps.assigneeId, title: followUps.title, dueDate: followUps.dueDate })
     .from(followUps)
     .where(and(eq(followUps.id, id), eq(followUps.organizationId, organizationId)))
     .for("update");
@@ -217,6 +226,8 @@ export async function changeFollowUp(db: Db, organizationId: string, actor: Acto
       await checkAssignee(tx, organizationId, actor, input.assigneeId);
     }
     await tx.update(followUps).set(input).where(eq(followUps.id, id));
+    const changes = diff(row, input);
+    if (changes.length) await record(tx, { ...onFollowUp(organizationId, actor.id, id, row.rfqId), action: "follow_up.changed", changes });
   });
   return readOne(db, organizationId, id);
 }
@@ -229,6 +240,7 @@ export async function completeFollowUp(db: Db, organizationId: string, actor: Ac
       .update(followUps)
       .set({ status: "done", result: input.result, finishedAt: new Date(), finishedBy: actor.id })
       .where(eq(followUps.id, id));
+    await record(tx, { ...onFollowUp(organizationId, actor.id, id, rfqId), action: "follow_up.completed" });
     if (input.next) await insert(tx, organizationId, actor, rfqId, input.next);
   });
   return readOne(db, organizationId, id);
@@ -236,8 +248,9 @@ export async function completeFollowUp(db: Db, organizationId: string, actor: Ac
 
 export async function cancelFollowUp(db: Db, organizationId: string, actor: Actor, id: string) {
   await db.transaction(async (tx) => {
-    await lockOpen(tx, organizationId, id);
+    const { rfqId } = await lockOpen(tx, organizationId, id);
     await tx.update(followUps).set({ status: "cancelled", finishedAt: new Date(), finishedBy: actor.id }).where(eq(followUps.id, id));
+    await record(tx, { ...onFollowUp(organizationId, actor.id, id, rfqId), action: "follow_up.cancelled" });
   });
   return readOne(db, organizationId, id);
 }
@@ -249,6 +262,9 @@ export async function addNote(db: Db, organizationId: string, userId: string, rf
     .from(rfqs)
     .where(and(eq(rfqs.id, rfqId), eq(rfqs.organizationId, organizationId)));
   if (!rfq) throw new NotFoundError("RFQ");
-  await db.insert(rfqNotes).values({ organizationId, rfqId, ...input, createdBy: userId });
+  await db.transaction(async (tx) => {
+    await tx.insert(rfqNotes).values({ organizationId, rfqId, ...input, createdBy: userId });
+    await record(tx, { organizationId, actorId: userId, action: "note.added", entity: "rfq", entityId: rfqId, rfqId, details: { kind: input.kind } });
+  });
   return getTimeline(db, organizationId, rfqId);
 }

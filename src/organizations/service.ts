@@ -1,5 +1,6 @@
 import { and, asc, eq, isNull, ne, sql } from "drizzle-orm";
 import { assertCan, permissionsOf, type Role } from "../auth/permissions.js";
+import { record } from "../audit/record.js";
 import type { Db } from "../db/client.js";
 import { invitations, memberships, organizations } from "../db/schema.js";
 import { NotFoundError } from "../rfqs/service.js";
@@ -79,6 +80,7 @@ export async function createOrganization(db: Db, userId: string, email: string |
       .onConflictDoNothing()
       .returning();
     if (!member) throw new AlreadyMemberError(); // rolls the organization back
+    await record(tx, { organizationId: org!.id, actorId: userId, action: "team.created", entity: "organization", entityId: org!.id });
     return membershipDto(member.role, { id: org!.id, name: org!.name });
   });
 }
@@ -104,6 +106,9 @@ export async function acceptInvitation(db: Db, userId: string, email: string | n
       .returning();
     if (!member) throw new AlreadyMemberError();
     await tx.update(invitations).set({ acceptedAt: new Date() }).where(eq(invitations.id, inv.id));
+    await record(tx, {
+      organizationId: inv.organizationId, actorId: userId, action: "team.joined", entity: "member", entityId: userId, details: { role: inv.role },
+    });
     const [org] = await tx.select().from(organizations).where(eq(organizations.id, inv.organizationId));
     return membershipDto(member.role, { id: org!.id, name: org!.name });
   });
@@ -155,6 +160,7 @@ export async function invite(db: Db, organizationId: string, actor: { id: string
       .onConflictDoNothing()
       .returning({ id: invitations.id });
     if (!created) throw new TeamError(409, "ALREADY_INVITED", `${email} already has an open invitation`);
+    await record(tx, { organizationId, actorId: actor.id, action: "team.invited", entity: "invitation", entityId: created.id, details: { role } });
   });
   return getTeam(db, organizationId, actor.id);
 }
@@ -174,7 +180,16 @@ export async function revokeInvitation(db: Db, organizationId: string, actor: { 
     );
   if (!inv) throw new NotFoundError("Invitation");
   checkOwnerRule(actor.role, inv.role);
-  await db.update(invitations).set({ revokedAt: new Date() }).where(eq(invitations.id, id));
+  await db.transaction(async (tx) => {
+    // Checked again here: it may have been accepted or revoked a moment ago.
+    const [revoked] = await tx
+      .update(invitations)
+      .set({ revokedAt: new Date() })
+      .where(and(eq(invitations.id, id), isNull(invitations.acceptedAt), isNull(invitations.revokedAt)))
+      .returning({ id: invitations.id });
+    if (!revoked) throw new NotFoundError("Invitation");
+    await record(tx, { organizationId, actorId: actor.id, action: "team.invitation_revoked", entity: "invitation", entityId: id });
+  });
   return getTeam(db, organizationId, actor.id);
 }
 
@@ -227,6 +242,13 @@ export async function updateMember(
         ...(change.deactivated !== undefined && { deactivatedAt: change.deactivated ? new Date() : null }),
       })
       .where(eq(memberships.userId, userId));
+    const about = { organizationId, actorId: actor.id, entity: "member" as const, entityId: userId };
+    if (change.role && change.role !== member.role) {
+      await record(tx, { ...about, action: "team.role_changed", changes: [{ field: "role", from: member.role, to: change.role }] });
+    }
+    if (change.deactivated !== undefined && change.deactivated !== (member.deactivatedAt !== null)) {
+      await record(tx, { ...about, action: change.deactivated ? "team.access_off" : "team.access_on" });
+    }
   });
   return getTeam(db, organizationId, actor.id);
 }

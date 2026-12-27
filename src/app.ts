@@ -21,6 +21,7 @@ import { accountRoutes } from "./routes/account.js";
 import { healthRoutes } from "./routes/health.js";
 import { matchRoutes } from "./routes/matches.js";
 import { productRoutes } from "./routes/products.js";
+import { activityRoutes } from "./routes/activity.js";
 import { followUpRoutes } from "./routes/followups.js";
 import { FollowUpFinishedError } from "./followups/service.js";
 import { quoteRoutes } from "./routes/quotes.js";
@@ -184,6 +185,7 @@ export async function buildApp(opts: AppOptions) {
       await tenant.register(customerRoutes, { db: opts.db });
       await tenant.register(matchRoutes, { db: opts.db, matcher: opts.matcher });
       await tenant.register(quoteRoutes, { db: opts.db, mailer: opts.mailer ?? demoMailer });
+      await tenant.register(activityRoutes, { db: opts.db });
       await tenant.register(followUpRoutes, { db: opts.db });
       await tenant.register(teamRoutes, { db: opts.db });
       await tenant.register(usageRoutes, { db: opts.db, prices: opts.tokenPrices ?? null });
