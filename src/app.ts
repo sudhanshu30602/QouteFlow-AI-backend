@@ -12,6 +12,7 @@ import { AccessTurnedOffError, authenticate, NoOrganizationError, requireOrganiz
 import { ForbiddenError } from "./auth/permissions.js";
 import { AuthUnavailableError, UnauthorizedError, type TokenVerifier } from "./auth/verify.js";
 import type { Db } from "./db/client.js";
+import { demoMailer, type Mailer } from "./email/mailer.js";
 import { AlreadyMemberError, TeamError } from "./organizations/service.js";
 import { teamRoutes } from "./routes/team.js";
 import { customerRoutes } from "./routes/customers.js";
@@ -43,6 +44,8 @@ export interface AppOptions {
   db: Db;
   extractor: Extractor;
   matcher: Matcher;
+  /** Sends quotes to customers. Default: demo mode, nothing is sent. */
+  mailer?: Mailer;
   verifyToken: TokenVerifier;
   logger?: FastifyServerOptions["logger"];
   corsOrigins?: string[];
@@ -175,7 +178,7 @@ export async function buildApp(opts: AppOptions) {
       await tenant.register(productRoutes, { db: opts.db });
       await tenant.register(customerRoutes, { db: opts.db });
       await tenant.register(matchRoutes, { db: opts.db, matcher: opts.matcher });
-      await tenant.register(quoteRoutes, { db: opts.db });
+      await tenant.register(quoteRoutes, { db: opts.db, mailer: opts.mailer ?? demoMailer });
       await tenant.register(teamRoutes, { db: opts.db });
       await tenant.register(usageRoutes, { db: opts.db, prices: opts.tokenPrices ?? null });
     });

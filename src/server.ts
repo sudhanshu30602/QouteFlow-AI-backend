@@ -2,12 +2,14 @@ import { buildApp } from "./app.js";
 import { transcribeDocument } from "./extraction/transcribe.js";
 import { createTokenVerifier } from "./auth/verify.js";
 import { createDb } from "./db/client.js";
+import { demoMailer, resendMailer } from "./email/mailer.js";
 import { loadEnv } from "./env.js";
 import { DEFAULT_MODEL, DEFAULT_THINKING, PROMPT_VERSION, extractRFQ } from "./extraction/extract.js";
 import { embedTexts } from "./ai/embed.js";
 import { geminiRanker } from "./matching/rank.js";
 import type { Matcher } from "./matching/suggest.js";
 import { embedPending } from "./products/service.js";
+import { failStaleEmails } from "./quotes/emails.js";
 import { failStaleExtractions, type Extractor } from "./rfqs/service.js";
 
 const env = loadEnv();
@@ -25,6 +27,7 @@ const app = await buildApp({
   db,
   extractor,
   matcher,
+  mailer: env.RESEND_API_KEY && env.EMAIL_FROM ? resendMailer(env.RESEND_API_KEY, env.EMAIL_FROM) : demoMailer,
   verifyToken: createTokenVerifier(env.SUPABASE_URL),
   logger: { level: env.LOG_LEVEL },
   corsOrigins: env.CORS_ORIGINS,
@@ -43,6 +46,15 @@ const sweepStale = async () => {
     app.log.error({ err }, "stale extraction sweep failed");
   }
 };
+// Same for emails a crashed process left in "sending".
+const sweepEmails = async () => {
+  try {
+    const ids = await failStaleEmails(db);
+    if (ids.length) app.log.warn({ emailIds: ids }, "marked interrupted emails as failed");
+  } catch (err) {
+    app.log.error({ err }, "stale email sweep failed");
+  }
+};
 // Products are saved without waiting for the AI; their embeddings are filled in here.
 const embedProducts = async () => {
   try {
@@ -54,6 +66,7 @@ const embedProducts = async () => {
 };
 const sweepTimer = setInterval(() => {
   void sweepStale();
+  void sweepEmails();
 void embedProducts();
   void embedProducts();
 }, 60_000);
@@ -70,4 +83,5 @@ process.on("SIGTERM", () => void shutdown("SIGTERM"));
 
 await app.listen({ host: env.HOST, port: env.PORT });
 void sweepStale();
+void sweepEmails();
 void embedProducts();

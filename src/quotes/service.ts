@@ -21,7 +21,8 @@ export class QuoteError extends Error {
     public readonly code:
       | "FORBIDDEN" | "NOT_CONFIRMED" | "MATCHES_UNDECIDED" | "QUOTE_EXISTS" | "SETTINGS_MISSING"
       | "NOT_EDITABLE" | "CONFLICT" | "DRAFT_EXISTS" | "INVALID_PRICE" | "UNKNOWN_REFERENCE" | "INCOMPLETE"
-      | "APPROVAL_REQUIRED" | "APPROVAL_NOT_NEEDED" | "NOT_PENDING" | "OWN_SUBMISSION",
+      | "APPROVAL_REQUIRED" | "APPROVAL_NOT_NEEDED" | "NOT_PENDING" | "OWN_SUBMISSION"
+      | "NOT_SENDABLE" | "NOT_FAILED" | "RETRY_EXPIRED",
     message: string,
     public readonly details?: { path: string; message: string }[] | Record<string, unknown>,
   ) {

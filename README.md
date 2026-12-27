@@ -77,6 +77,9 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | POST | `/v1/rfqs/:id/quotes` | Create the RFQ's quote (one per RFQ). 409 until the RFQ is confirmed and every item has a decision; 422 until a currency is set |
 | GET | `/v1/quotes` | Quotes with their latest version (`rfqId` to filter) |
 | GET | `/v1/quotes/:id` | Quote with one version (`version`, default latest), version list and the RFQ's open questions |
+| GET | `/v1/quotes/:id/emails` | Emails of the quote, live or demo mode, and a suggested email for the latest version (or why it can't be sent) |
+| POST | `/v1/quotes/:id/emails` | Email the latest issued version with its PDF. Always returns the record: check `status` (`sent`, `demo`, `failed`). The same `requestId` never sends twice |
+| POST | `/v1/quotes/:id/emails/:emailId/retry` | Try a failed email again with the same content and idempotency key |
 | POST | `/v1/quotes/:id/price` | Totals for unsaved edits, from the same code that saves them. Saves nothing |
 | PUT | `/v1/quotes/:id/draft` | Replace the draft's lines, charges and terms. 409 if issued or changed since loaded; 422 for invalid numbers or a discount above the member limit |
 | POST | `/v1/quotes/:id/issue` | Freeze the draft. 422 lists what's missing (prices, validity, customer, seller name) |

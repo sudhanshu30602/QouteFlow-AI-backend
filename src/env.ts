@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+/** An empty value in .env means "not set". */
+const optionalText = z
+  .string()
+  .optional()
+  .transform((s) => s || undefined);
+
 /**
  * Environment is validated once at startup so misconfiguration fails fast
  * with a clear message instead of at the first request.
@@ -25,6 +31,13 @@ const EnvSchema = z.object({
   /** Optional, for cost estimates: USD per million tokens. Leave unset on the free tier. */
   AI_PRICE_INPUT_USD_PER_MTOK: z.coerce.number().nonnegative().optional(),
   AI_PRICE_OUTPUT_USD_PER_MTOK: z.coerce.number().nonnegative().optional(),
+  /** Resend, for emailing quotes. Leave both unset for demo mode: emails are recorded but not sent. */
+  RESEND_API_KEY: optionalText,
+  /** Sender on a domain verified in Resend, e.g. "Acme Sales <quotes@acme.com>". */
+  EMAIL_FROM: optionalText,
+}).refine((e) => !e.RESEND_API_KEY === !e.EMAIL_FROM, {
+  path: ["EMAIL_FROM"],
+  message: "Set RESEND_API_KEY and EMAIL_FROM together, or neither",
 });
 
 export type Env = z.infer<typeof EnvSchema>;
