@@ -1,3 +1,4 @@
+import { requirePermission } from "../auth/hooks.js";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import type { Db } from "../db/client.js";
 import { parseProductCsv } from "../products/import.js";
@@ -26,6 +27,7 @@ export const productRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db
   app.post(
     "/v1/products",
     {
+      preHandler: requirePermission("editCatalogue"),
       schema: {
         tags: ["Products"],
         summary: "Add a product",
@@ -40,6 +42,7 @@ export const productRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db
   app.post(
     "/v1/products/import",
     {
+      preHandler: requirePermission("editCatalogue"),
       schema: {
         tags: ["Products"],
         summary: "Add or update products from CSV",
@@ -69,6 +72,7 @@ export const productRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db
   app.put(
     "/v1/products/:id",
     {
+      preHandler: requirePermission("editCatalogue"),
       schema: {
         tags: ["Products"],
         summary: "Replace a product's fields",

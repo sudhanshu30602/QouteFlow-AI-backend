@@ -8,10 +8,14 @@ import {
   serializerCompiler,
   validatorCompiler,
 } from "fastify-type-provider-zod";
-import { authenticate, NoOrganizationError, requireOrganization } from "./auth/hooks.js";
+import { AccessTurnedOffError, authenticate, NoOrganizationError, requireOrganization } from "./auth/hooks.js";
+import { ForbiddenError } from "./auth/permissions.js";
 import { AuthUnavailableError, UnauthorizedError, type TokenVerifier } from "./auth/verify.js";
 import type { Db } from "./db/client.js";
-import { AlreadyMemberError } from "./organizations/service.js";
+import { AlreadyMemberError, TeamError } from "./organizations/service.js";
+import { teamRoutes } from "./routes/team.js";
+import { customerRoutes } from "./routes/customers.js";
+import { CustomerError, DuplicateCustomerError } from "./customers/service.js";
 import { accountRoutes } from "./routes/account.js";
 import { healthRoutes } from "./routes/health.js";
 import { matchRoutes } from "./routes/matches.js";
@@ -85,6 +89,15 @@ export async function buildApp(opts: AppOptions) {
     if (err instanceof NoOrganizationError) {
       return reply.code(403).send({ error: { code: "NO_ORGANIZATION", message: err.message } });
     }
+    if (err instanceof AccessTurnedOffError) {
+      return reply.code(403).send({ error: { code: "ACCESS_TURNED_OFF", message: err.message } });
+    }
+    if (err instanceof ForbiddenError) {
+      return reply.code(403).send({ error: { code: "FORBIDDEN", message: err.message } });
+    }
+    if (err instanceof TeamError) {
+      return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message } });
+    }
     if (err instanceof AlreadyMemberError) {
       return reply.code(409).send({ error: { code: "ALREADY_MEMBER", message: err.message } });
     }
@@ -108,6 +121,14 @@ export async function buildApp(opts: AppOptions) {
         .send({ error: { code: err.code, message: err.message, ...(err.details && { details: err.details }) } });
     }
     if (err instanceof MatchError) {
+      return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message } });
+    }
+    if (err instanceof DuplicateCustomerError) {
+      return reply
+        .code(409)
+        .send({ error: { code: "DUPLICATE_CUSTOMER", message: err.message, details: { customerId: err.customerId } } });
+    }
+    if (err instanceof CustomerError) {
       return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message } });
     }
     if (err instanceof DuplicateSkuError) {
@@ -148,8 +169,10 @@ export async function buildApp(opts: AppOptions) {
       tenant.addHook("onRequest", requireOrganization(opts.db));
       await tenant.register(rfqRoutes, { db: opts.db, extractor: opts.extractor });
       await tenant.register(productRoutes, { db: opts.db });
+      await tenant.register(customerRoutes, { db: opts.db });
       await tenant.register(matchRoutes, { db: opts.db, matcher: opts.matcher });
       await tenant.register(quoteRoutes, { db: opts.db });
+      await tenant.register(teamRoutes, { db: opts.db });
       await tenant.register(usageRoutes, { db: opts.db, prices: opts.tokenPrices ?? null });
     });
   });

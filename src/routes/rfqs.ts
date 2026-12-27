@@ -1,3 +1,4 @@
+import { requirePermission } from "../auth/hooks.js";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import type { Db } from "../db/client.js";
 import {
@@ -24,6 +25,7 @@ export const rfqRoutes: FastifyPluginAsyncZod<RfqRoutesOptions> = async (app, { 
   app.post(
     "/v1/rfqs/extract",
     {
+      preHandler: requirePermission("editRfqs"),
       schema: {
         tags: ["RFQs"],
         summary: "Create an RFQ from raw text and extract its fields with AI",
@@ -43,6 +45,7 @@ export const rfqRoutes: FastifyPluginAsyncZod<RfqRoutesOptions> = async (app, { 
   app.post(
     "/v1/rfqs/extract-document",
     {
+      preHandler: requirePermission("editRfqs"),
       // base64 makes a 5 MB file about 6.7 MB of JSON
       bodyLimit: 7_500_000,
       schema: {
@@ -112,6 +115,7 @@ export const rfqRoutes: FastifyPluginAsyncZod<RfqRoutesOptions> = async (app, { 
   app.put(
     "/v1/rfqs/:id/review",
     {
+      preHandler: requirePermission("editRfqs"),
       schema: {
         tags: ["RFQs"],
         summary: "Correct an RFQ's fields, and optionally confirm them",

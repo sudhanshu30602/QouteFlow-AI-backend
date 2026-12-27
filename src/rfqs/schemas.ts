@@ -94,6 +94,13 @@ export const RfqDetail = z.object({
     .nullable()
     .describe("What the AI read, unchanged by later edits. Compare with the current values to find edits"),
   reviewedAt: z.string().nullable(),
+  linkedCustomer: z
+    .object({ id: z.uuid(), name: z.string(), archived: z.boolean() })
+    .nullable()
+    .describe("The customer record a person linked this RFQ to; customer above is what the RFQ itself says"),
+  suggestedCustomers: z
+    .array(z.object({ id: z.uuid(), name: z.string(), reason: z.enum(["same_name", "same_email"]) }))
+    .describe("Existing customers that look like the one in the RFQ; empty once linked"),
   latestExtraction: ExtractionRun.nullable(),
   sourceText: z.string().describe("Pasted text, or the transcription of the uploaded document"),
   source: z.object({
@@ -167,6 +174,7 @@ export const RfqSummary = z.object({
   id: z.uuid(),
   status: RfqStatus,
   customerCompany: z.string().nullable(),
+  linkedCustomer: z.object({ id: z.uuid(), name: z.string() }).nullable(),
   rfqReference: z.string().nullable(),
   itemCount: z.number().int(),
   confidence: z.number().nullable(),
