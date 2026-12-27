@@ -21,6 +21,8 @@ import { accountRoutes } from "./routes/account.js";
 import { healthRoutes } from "./routes/health.js";
 import { matchRoutes } from "./routes/matches.js";
 import { productRoutes } from "./routes/products.js";
+import { followUpRoutes } from "./routes/followups.js";
+import { FollowUpFinishedError } from "./followups/service.js";
 import { quoteRoutes } from "./routes/quotes.js";
 import { usageRoutes } from "./routes/usage.js";
 import type { TokenPrices } from "./usage/service.js";
@@ -127,6 +129,9 @@ export async function buildApp(opts: AppOptions) {
     if (err instanceof PipelineError) {
       return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message } });
     }
+    if (err instanceof FollowUpFinishedError) {
+      return reply.code(409).send({ error: { code: "FOLLOW_UP_FINISHED", message: err.message } });
+    }
     if (err instanceof MatchError) {
       return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message } });
     }
@@ -179,6 +184,7 @@ export async function buildApp(opts: AppOptions) {
       await tenant.register(customerRoutes, { db: opts.db });
       await tenant.register(matchRoutes, { db: opts.db, matcher: opts.matcher });
       await tenant.register(quoteRoutes, { db: opts.db, mailer: opts.mailer ?? demoMailer });
+      await tenant.register(followUpRoutes, { db: opts.db });
       await tenant.register(teamRoutes, { db: opts.db });
       await tenant.register(usageRoutes, { db: opts.db, prices: opts.tokenPrices ?? null });
     });

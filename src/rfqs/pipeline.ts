@@ -41,6 +41,22 @@ async function lockRfq(tx: Tx, organizationId: string, id: string) {
   return rfq;
 }
 
+/** 422 unless this person can be given RFQ work: an active member of the organization whose role allows it. */
+export async function assertCanWork(tx: Tx, organizationId: string, userId: string) {
+  const [member] = await tx
+    .select({ role: memberships.role, deactivatedAt: memberships.deactivatedAt })
+    .from(memberships)
+    .where(and(eq(memberships.userId, userId), eq(memberships.organizationId, organizationId)));
+  if (!member || member.deactivatedAt || !can(member.role, "editRfqs")) {
+    throw new PipelineError(422, "INVALID_OWNER", "Choose an active team member who can work on RFQs");
+  }
+}
+
+/** Locks the RFQ and refuses if it is closed. */
+export async function assertOpen(tx: Tx, organizationId: string, id: string) {
+  if ((await lockRfq(tx, organizationId, id)).outcome) throw closedError();
+}
+
 /** Changes only the fields that are sent. */
 export async function planRfq(db: Db, organizationId: string, actor: Actor, id: string, input: z.infer<typeof PlanBody>) {
   await db.transaction(async (tx) => {
@@ -55,13 +71,7 @@ export async function planRfq(db: Db, organizationId: string, actor: Actor, id: 
         throw new ForbiddenError("Your role can only take unassigned RFQs or release your own");
       }
       if (ownerId !== null) {
-        const [member] = await tx
-          .select({ role: memberships.role, deactivatedAt: memberships.deactivatedAt })
-          .from(memberships)
-          .where(and(eq(memberships.userId, ownerId), eq(memberships.organizationId, organizationId)));
-        if (!member || member.deactivatedAt || !can(member.role, "editRfqs")) {
-          throw new PipelineError(422, "INVALID_OWNER", "The owner must be an active team member who can work on RFQs");
-        }
+        await assertCanWork(tx, organizationId, ownerId);
       }
     }
     await tx.update(rfqs).set({ ...input, ...keepUpdatedAt }).where(eq(rfqs.id, id));

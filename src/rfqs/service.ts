@@ -528,6 +528,7 @@ export async function listRfqs(
       injectionSuspected: rfqs.injectionSuspected,
       createdAt: rfqs.createdAt,
       cursorCreatedAt: createdAtText,
+      nextFollowUp: sql<string | null>`(select min(f."due_date")::text from "follow_ups" f where f."rfq_id" = "rfqs"."id" and f."status" = 'open')`,
       // Table-qualified on purpose: inside a subquery Drizzle renders ${rfqs.id}
       // as bare "id", which would resolve to rfq_items.id and always count 0.
       itemCount: sql<number>`(select count(*) from "rfq_items" ri where ri."rfq_id" = "rfqs"."id")::int`,

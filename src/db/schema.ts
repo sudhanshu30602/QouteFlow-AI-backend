@@ -595,3 +595,58 @@ export const quoteEmails = pgTable(
     check("quote_emails_sent_check", sql`(${t.status} = 'sent') = (${t.sentAt} is not null)`),
   ],
 ).enableRLS();
+
+export const followUpStatus = pgEnum("follow_up_status", ["open", "done", "cancelled"]);
+
+/** Something to do for an RFQ by a date (F17). Finished ones are kept. */
+export const followUps = pgTable(
+  "follow_ups",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    rfqId: uuid("rfq_id")
+      .notNull()
+      .references(() => rfqs.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    dueDate: date("due_date", { mode: "string" }).notNull(),
+    assigneeId: uuid("assignee_id")
+      .notNull()
+      .references(() => memberships.userId),
+    status: followUpStatus("status").notNull().default("open"),
+    result: text("result"),
+    /** Completed or cancelled. */
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    finishedBy: uuid("finished_by"),
+    createdBy: uuid("created_by").notNull(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [
+    index("follow_ups_org_due_idx").on(t.organizationId, t.status, t.dueDate, t.id),
+    index("follow_ups_rfq_idx").on(t.rfqId),
+    check("follow_ups_finished_check", sql`(${t.status} = 'open') = (${t.finishedAt} is null)`),
+  ],
+).enableRLS();
+
+export const noteKind = pgEnum("note_kind", ["note", "call", "meeting", "message"]);
+
+/** What was said to or by the customer about an RFQ. Never updated or deleted. */
+export const rfqNotes = pgTable(
+  "rfq_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    rfqId: uuid("rfq_id")
+      .notNull()
+      .references(() => rfqs.id, { onDelete: "cascade" }),
+    kind: noteKind("kind").notNull(),
+    body: text("body").notNull(),
+    createdBy: uuid("created_by").notNull(),
+    createdAt,
+  },
+  (t) => [index("rfq_notes_rfq_idx").on(t.rfqId, t.createdAt)],
+).enableRLS();

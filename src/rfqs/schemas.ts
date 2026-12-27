@@ -224,6 +224,7 @@ export const RfqSummary = z.object({
   customerCompany: z.string().nullable(),
   linkedCustomer: z.object({ id: z.uuid(), name: z.string() }).nullable(),
   rfqReference: z.string().nullable(),
+  nextFollowUp: z.string().nullable().describe("Due date of the earliest open follow-up, YYYY-MM-DD"),
   itemCount: z.number().int(),
   confidence: z.number().nullable(),
   injectionSuspected: z.boolean(),

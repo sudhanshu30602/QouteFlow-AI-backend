@@ -55,6 +55,12 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | PUT | `/v1/rfqs/:id/plan` | Change owner, priority or due date; only the fields sent. Sales reps can only take unassigned RFQs or release their own |
 | POST | `/v1/rfqs/:id/close` | Close as `won` (needs an issued quote), `lost`, `cancelled` or `closed` (these need a reason). Details, matches and quotes are then frozen: 409 `RFQ_CLOSED` |
 | POST | `/v1/rfqs/:id/reopen` | Reopen a closed RFQ and clear its outcome |
+| GET | `/v1/follow-ups` | Follow-ups across RFQs: `state` open/done, `assignee` (user id or `me`), `due` overdue/today/upcoming, `limit`, `cursor`; with counts |
+| POST | `/v1/rfqs/:id/follow-ups` | Plan a follow-up (`title`, `dueDate`, `assigneeId`). Sales reps can only give them to themselves |
+| PUT | `/v1/follow-ups/:id` | Change an open follow-up |
+| POST | `/v1/follow-ups/:id/complete`, `/cancel` | Finish it. Completing takes a `result` and can plan the `next` one. 409 `FOLLOW_UP_FINISHED` if already finished |
+| GET | `/v1/rfqs/:id/timeline` | Open follow-ups, and notes, emails and completed follow-ups, newest first |
+| POST | `/v1/rfqs/:id/notes` | Record a `note`, `call`, `meeting` or customer `message`. Can't be changed later |
 | GET | `/v1/customers` | Search or list customers by name (`q`, `status` active/archived/all, `limit`, `after`) |
 | POST | `/v1/customers` | Add a customer. 409 `DUPLICATE_CUSTOMER` (with the existing `customerId`) if the name matches one (see Customers) |
 | GET, PUT | `/v1/customers/:id` | Read a customer with its RFQs and quotes, or replace its details |
