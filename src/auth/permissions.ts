@@ -12,6 +12,8 @@ export const PERMISSIONS = {
   manageSettings: ["owner", "admin"],
   /** Add RFQs, review and confirm them. */
   editRfqs: ["owner", "admin", "sales_manager", "sales_rep"],
+  /** Give any RFQ to any teammate. Others who can edit RFQs may only take unassigned ones or release their own. */
+  assignRfqs: ["owner", "admin", "sales_manager"],
   /** Add, edit, archive and restore customers. */
   editCustomers: ["owner", "admin", "sales_manager", "sales_rep"],
   /** Add and edit products, import the catalogue. */
@@ -41,6 +43,7 @@ const ACTIONS: Record<Permission, string> = {
   manageTeam: "manage the team",
   manageSettings: "change workspace settings",
   editRfqs: "add or change RFQs",
+  assignRfqs: "assign RFQs to other people",
   editCustomers: "add or change customers",
   editCatalogue: "change the product catalogue",
   matchProducts: "choose products for RFQ items",

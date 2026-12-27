@@ -49,9 +49,12 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | POST | `/v1/rfqs/extract` | Save RFQ text, run AI extraction, return structured RFQ (201). On AI failure: 502 with `rfqId`, RFQ kept as `extraction_failed` |
 | POST | `/v1/rfqs/extract-document` | Same, from a PDF/PNG/JPEG/WebP up to 5 MB (base64). AI transcribes it to text first; the file is kept. Type checked from content |
 | GET | `/v1/rfqs/:id/document` | Download the file an RFQ was created from |
-| GET | `/v1/rfqs` | List RFQs, newest first (`limit`, `cursor`) |
+| GET | `/v1/rfqs` | Search and filter RFQs: `q`, `status`, `state` open/closed/all, `outcome`, `owner` (user id, `me`, `none`), `priority`, `overdue`, `receivedFrom`/`receivedTo`; `sort` newest or due; `limit`, `cursor` |
 | GET | `/v1/rfqs/:id` | RFQ with line items, latest extraction run (model, prompt, latency, tokens), linked customer and suggested customers |
 | PUT | `/v1/rfqs/:id/review` | Save corrected fields and items as a draft, or confirm them (`reviewed`). 422 if required details are missing, 409 if the RFQ changed since it was loaded |
+| PUT | `/v1/rfqs/:id/plan` | Change owner, priority or due date; only the fields sent. Sales reps can only take unassigned RFQs or release their own |
+| POST | `/v1/rfqs/:id/close` | Close as `won` (needs an issued quote), `lost`, `cancelled` or `closed` (these need a reason). Details, matches and quotes are then frozen: 409 `RFQ_CLOSED` |
+| POST | `/v1/rfqs/:id/reopen` | Reopen a closed RFQ and clear its outcome |
 | GET | `/v1/customers` | Search or list customers by name (`q`, `status` active/archived/all, `limit`, `after`) |
 | POST | `/v1/customers` | Add a customer. 409 `DUPLICATE_CUSTOMER` (with the existing `customerId`) if the name matches one (see Customers) |
 | GET, PUT | `/v1/customers/:id` | Read a customer with its RFQs and quotes, or replace its details |

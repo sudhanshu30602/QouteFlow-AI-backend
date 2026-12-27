@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   char,
+  check,
   customType,
   date,
   index,
@@ -158,6 +159,11 @@ export const rfqSourceKind = pgEnum("rfq_source_kind", [
   "document", // uploaded PDF or image; sourceText holds its transcription
 ]);
 
+export const rfqPriority = pgEnum("rfq_priority", ["low", "normal", "high", "urgent"]);
+
+/** How an RFQ ended. Separate from rfq_status, which is about reading and reviewing it. */
+export const rfqOutcome = pgEnum("rfq_outcome", ["won", "lost", "cancelled", "closed"]);
+
 export const rfqs = pgTable(
   "rfqs",
   {
@@ -194,11 +200,26 @@ export const rfqs = pgTable(
     /** auth.users.id of the person who confirmed the fields. */
     reviewedBy: uuid("reviewed_by"),
 
+    // Pipeline (F08); rules in src/rfqs/pipeline.ts.
+    /** The member working on it. null = unassigned. */
+    ownerId: uuid("owner_id").references(() => memberships.userId),
+    priority: rfqPriority("priority").notNull().default("normal"),
+    /** When our quote is due, not the delivery date the customer asked for. */
+    dueDate: date("due_date", { mode: "string" }),
+    /** null = open. */
+    outcome: rfqOutcome("outcome"),
+    outcomeReason: text("outcome_reason"),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    closedBy: uuid("closed_by"),
+
     createdAt,
     updatedAt,
   },
   (t) => [
     index("rfqs_org_created_idx").on(t.organizationId, t.createdAt.desc()),
+    index("rfqs_org_owner_idx").on(t.organizationId, t.ownerId),
+    index("rfqs_org_due_idx").on(t.organizationId, t.dueDate),
+    check("rfqs_closed_check", sql`(${t.outcome} is null) = (${t.closedAt} is null)`),
     index("rfqs_customer_idx").on(t.customerId),
   ],
 ).enableRLS();
