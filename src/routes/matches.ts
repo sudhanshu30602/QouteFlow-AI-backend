@@ -37,7 +37,7 @@ export const matchRoutes: FastifyPluginAsyncZod<{ db: Db; matcher: Matcher }> = 
         response: { 200: RfqMatches, ...errors, 409: ErrorResponse, 422: ErrorResponse },
       },
     },
-    async (req) => runMatching(db, matcher, req.organizationId, req.params.id),
+    async (req) => runMatching(db, matcher, req.organizationId, req.user.id, req.params.id),
   );
 
   app.put(

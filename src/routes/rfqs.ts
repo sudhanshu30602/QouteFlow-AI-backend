@@ -41,7 +41,7 @@ export const rfqRoutes: FastifyPluginAsyncZod<RfqRoutesOptions> = async (app, { 
       },
     },
     async (req, reply) => {
-      const rfq = await extractAndStore(db, extractor, req.organizationId, req.body.text);
+      const rfq = await extractAndStore(db, extractor, req.organizationId, req.user.id, req.body.text);
       return reply.code(201).send(rfq);
     },
   );
@@ -64,7 +64,7 @@ export const rfqRoutes: FastifyPluginAsyncZod<RfqRoutesOptions> = async (app, { 
     },
     async (req, reply) => {
       const bytes = Buffer.from(req.body.data, "base64");
-      const rfq = await extractDocumentAndStore(db, extractor, req.organizationId, { fileName: req.body.fileName, bytes });
+      const rfq = await extractDocumentAndStore(db, extractor, req.organizationId, req.user.id, { fileName: req.body.fileName, bytes });
       return reply.code(201).send(rfq);
     },
   );
@@ -193,6 +193,6 @@ export const rfqRoutes: FastifyPluginAsyncZod<RfqRoutesOptions> = async (app, { 
         response: { 200: RfqDetail, ...errors },
       },
     },
-    async (req) => reopenRfq(db, req.organizationId, req.params.id),
+    async (req) => reopenRfq(db, req.organizationId, actor(req), req.params.id),
   );
 };

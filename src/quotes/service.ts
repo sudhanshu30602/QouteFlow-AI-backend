@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { diff, record, type Action, type Change } from "../audit/record.js";
 import type { Db } from "../db/client.js";
 import {
   customers, itemMatches, memberships, organizations, products, quoteApprovals, quoteLines, quotes, quoteVersions, rfqItems, rfqs,
@@ -21,7 +22,8 @@ export class QuoteError extends Error {
     public readonly code:
       | "FORBIDDEN" | "NOT_CONFIRMED" | "MATCHES_UNDECIDED" | "QUOTE_EXISTS" | "SETTINGS_MISSING"
       | "NOT_EDITABLE" | "CONFLICT" | "DRAFT_EXISTS" | "INVALID_PRICE" | "UNKNOWN_REFERENCE" | "INCOMPLETE"
-      | "APPROVAL_REQUIRED" | "APPROVAL_NOT_NEEDED" | "NOT_PENDING" | "OWN_SUBMISSION",
+      | "APPROVAL_REQUIRED" | "APPROVAL_NOT_NEEDED" | "NOT_PENDING" | "OWN_SUBMISSION"
+      | "NOT_SENDABLE" | "NOT_FAILED" | "RETRY_EXPIRED",
     message: string,
     public readonly details?: { path: string; message: string }[] | Record<string, unknown>,
   ) {
@@ -59,8 +61,16 @@ async function readSettings(db: Db | Tx, organizationId: string): Promise<Settin
 export const getSettings = (db: Db, organizationId: string) => readSettings(db, organizationId);
 
 /** Who may call this is checked by the route (manageSettings). */
-export async function updateSettings(db: Db, organizationId: string, input: SettingsInput) {
-  await db.update(organizations).set(input).where(eq(organizations.id, organizationId));
+export async function updateSettings(db: Db, organizationId: string, userId: string, input: SettingsInput) {
+  await db.transaction(async (tx) => {
+    const [before] = await tx.select(settingsColumns).from(organizations).where(eq(organizations.id, organizationId)).for("update");
+    if (!before) throw new NotFoundError("Organization");
+    await tx.update(organizations).set(input).where(eq(organizations.id, organizationId));
+    const changes = diff(before, input);
+    if (changes.length) {
+      await record(tx, { organizationId, actorId: userId, action: "settings.updated", entity: "organization", entityId: organizationId, changes });
+    }
+  });
   return readSettings(db, organizationId);
 }
 
@@ -386,6 +396,7 @@ export async function createQuote(db: Db, organizationId: string, userId: string
       lines,
       charges: [],
     });
+    await auditQuote(tx, quote!, await latestVersion(tx, quote!.id), userId, "quote.created");
     return quote!.id;
   });
   return getQuote(db, organizationId, id);
@@ -417,8 +428,25 @@ const editableDraft = async (tx: Tx, organizationId: string, id: string, updated
   return { quote, draft: version };
 };
 
-async function recordStep(tx: Tx, version: Version, action: (typeof quoteApprovals.$inferInsert)["action"], actorId: string, comment: string | null = null) {
+type QuoteRow = Pick<typeof quotes.$inferSelect, "id" | "rfqId" | "organizationId">;
+
+const auditQuote = (
+  tx: Tx,
+  quote: QuoteRow,
+  version: Pick<Version, "version" | "grandTotal" | "currency">,
+  actorId: string,
+  action: Extract<Action, `quote.${string}`>,
+  changes: Change[] = [],
+) =>
+  record(tx, {
+    organizationId: quote.organizationId, actorId, action, entity: "quote", entityId: quote.id, rfqId: quote.rfqId, changes,
+    details: { version: version.version, total: version.grandTotal, currency: version.currency },
+  });
+
+async function recordStep(tx: Tx, quote: QuoteRow, version: Version, action: (typeof quoteApprovals.$inferInsert)["action"], actorId: string, comment: string | null = null) {
   await tx.insert(quoteApprovals).values({ versionId: version.id, action, comment, grandTotal: version.grandTotal, actorId });
+  // The comment is free text, so it stays with the approval.
+  await auditQuote(tx, quote, version, actorId, `quote.${action}`);
 }
 
 async function setStatus(tx: Tx, version: Version, quoteId: string, values: Partial<typeof quoteVersions.$inferInsert>) {
@@ -456,7 +484,7 @@ export async function previewPrices(db: Db, organizationId: string, id: string, 
   return { ...priced, lines: priced.lines.map((l) => l ?? unpriced), approvalReasons: reasons };
 }
 
-export async function saveDraft(db: Db, organizationId: string, id: string, input: DraftInput) {
+export async function saveDraft(db: Db, organizationId: string, userId: string, id: string, input: DraftInput) {
   await db.transaction(async (tx) => {
     const { quote, draft } = await editableDraft(tx, organizationId, id, input.updatedAt);
     await checkReferences(tx, organizationId, quote.rfqId, input.lines);
@@ -464,6 +492,8 @@ export async function saveDraft(db: Db, organizationId: string, id: string, inpu
     const terms = { validUntil, deliveryEstimate, paymentTerms, notes, exclusions };
     await writeVersion(tx, draft.id, await rulesFor(tx, organizationId, draft.currency), { lines, charges }, terms);
     await tx.update(quotes).set({ updatedAt: new Date() }).where(eq(quotes.id, id));
+    const saved = await latestVersion(tx, id);
+    await auditQuote(tx, quote, saved, userId, "quote.draft_saved", diff(draft, { ...terms, grandTotal: saved.grandTotal }));
   });
   return getQuote(db, organizationId, id);
 }
@@ -492,6 +522,7 @@ export async function issueQuote(db: Db, organizationId: string, userId: string,
       taxId: settings.taxId,
     };
     await setStatus(tx, version, quote.id, { status: "issued", seller, issuedAt: new Date(), issuedBy: userId });
+    await auditQuote(tx, quote, version, userId, "quote.issued");
   });
   return getQuote(db, organizationId, id);
 }
@@ -506,7 +537,7 @@ export async function submitForApproval(db: Db, organizationId: string, actor: A
     const reasons = approvalReasons(draft, await linesOf(tx, draft.id), settings);
     if (!reasons.length) throw new QuoteError(409, "APPROVAL_NOT_NEEDED", "This quote doesn't need approval; issue it directly");
     await setStatus(tx, draft, quote.id, { status: "pending_approval", approvalReasons: reasons });
-    await recordStep(tx, draft, "submitted", actor.id);
+    await recordStep(tx, quote, draft, "submitted", actor.id);
   });
   return getQuote(db, organizationId, id);
 }
@@ -536,10 +567,10 @@ export async function decideApproval(
     }
     if (input.decision === "approve") {
       await setStatus(tx, version, quote.id, { status: "approved" });
-      await recordStep(tx, version, "approved", actor.id, input.comment);
+      await recordStep(tx, quote, version, "approved", actor.id, input.comment);
     } else {
       await setStatus(tx, version, quote.id, { status: "draft", approvalReasons: null });
-      await recordStep(tx, version, input.decision === "reject" ? "rejected" : "changes_requested", actor.id, input.comment);
+      await recordStep(tx, quote, version, input.decision === "reject" ? "rejected" : "changes_requested", actor.id, input.comment);
     }
   });
   return getQuote(db, organizationId, id);
@@ -550,7 +581,7 @@ export async function reopenQuote(db: Db, organizationId: string, actor: Actor, 
   await db.transaction(async (tx) => {
     const { quote, version } = await latestIn(tx, organizationId, id, updatedAt, ["pending_approval", "approved"]);
     await setStatus(tx, version, quote.id, { status: "draft", approvalReasons: null });
-    await recordStep(tx, version, "reopened", actor.id);
+    await recordStep(tx, quote, version, "reopened", actor.id);
   });
   return getQuote(db, organizationId, id);
 }
@@ -593,7 +624,7 @@ export async function listPendingApprovals(db: Db, organizationId: string) {
 /** Starts a new draft version as a copy of the latest issued one. */
 export async function reviseQuote(db: Db, organizationId: string, userId: string, id: string) {
   await db.transaction(async (tx) => {
-    await findQuote(tx, organizationId, id);
+    const quote = await findQuote(tx, organizationId, id);
     const last = await latestVersion(tx, id, true);
     if (last.status !== "issued") {
       throw new QuoteError(409, "DRAFT_EXISTS", `Version ${last.version} isn't issued yet; finish it first`);
@@ -645,6 +676,7 @@ export async function reviseQuote(db: Db, organizationId: string, userId: string
       );
     }
     await tx.update(quotes).set({ updatedAt: new Date() }).where(eq(quotes.id, id));
+    await auditQuote(tx, quote, next!, userId, "quote.version_created");
   });
   return getQuote(db, organizationId, id);
 }

@@ -36,7 +36,7 @@ export const productRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db
         response: { 201: Product, ...errors, 409: ErrorResponse },
       },
     },
-    async (req, reply) => reply.code(201).send(await createProduct(db, req.organizationId, req.body)),
+    async (req, reply) => reply.code(201).send(await createProduct(db, req.organizationId, req.user.id, req.body)),
   );
 
   app.post(
@@ -53,7 +53,7 @@ export const productRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db
         response: { 200: ImportResult, ...errors },
       },
     },
-    async (req) => importProducts(db, req.organizationId, parseProductCsv(req.body.csv)),
+    async (req) => importProducts(db, req.organizationId, req.user.id, parseProductCsv(req.body.csv)),
   );
 
   app.get(
@@ -81,6 +81,6 @@ export const productRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db
         response: { 200: Product, ...errors, 404: ErrorResponse, 409: ErrorResponse },
       },
     },
-    async (req) => updateProduct(db, req.organizationId, req.params.id, req.body),
+    async (req) => updateProduct(db, req.organizationId, req.user.id, req.params.id, req.body),
   );
 };

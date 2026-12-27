@@ -1,4 +1,5 @@
 import { and, eq, inArray, notInArray } from "drizzle-orm";
+import { diff, record } from "../audit/record.js";
 import type { Db } from "../db/client.js";
 import { itemMatches, rfqItems, rfqs } from "../db/schema.js";
 import type { ReviewInput, RfqDetailDto } from "./schemas.js";
@@ -37,7 +38,7 @@ export async function saveReview(
 ): Promise<RfqDetailDto> {
   await db.transaction(async (tx) => {
     const [rfq] = await tx
-      .select({ status: rfqs.status, updatedAt: rfqs.updatedAt })
+      .select()
       .from(rfqs)
       .where(and(eq(rfqs.id, id), eq(rfqs.organizationId, organizationId)))
       .for("update");
@@ -60,23 +61,26 @@ export async function saveReview(
       throw new ReviewError(400, "UNKNOWN_ITEM", "An item is repeated or doesn't belong to this RFQ");
     }
 
+    const header = {
+      customerCompany: input.customer.company,
+      customerContactName: input.customer.contactName,
+      customerEmail: input.customer.email,
+      customerPhone: input.customer.phone,
+      rfqReference: input.rfqReference,
+      requestedDeliveryDate: input.requestedDeliveryDate,
+      deliveryLocation: input.deliveryLocation,
+      currency: input.currency,
+      paymentTerms: input.paymentTerms,
+      notes: input.notes,
+      missingInfo: input.missingInfo,
+    };
     await tx
       .update(rfqs)
       .set({
         status: input.confirm ? "reviewed" : "extracted",
         reviewedAt: input.confirm ? new Date() : null,
         reviewedBy: input.confirm ? userId : null,
-        customerCompany: input.customer.company,
-        customerContactName: input.customer.contactName,
-        customerEmail: input.customer.email,
-        customerPhone: input.customer.phone,
-        rfqReference: input.rfqReference,
-        requestedDeliveryDate: input.requestedDeliveryDate,
-        deliveryLocation: input.deliveryLocation,
-        currency: input.currency,
-        paymentTerms: input.paymentTerms,
-        notes: input.notes,
-        missingInfo: input.missingInfo,
+        ...header,
       })
       .where(eq(rfqs.id, id));
 
@@ -92,6 +96,22 @@ export async function saveReview(
       if (itemId) await tx.update(rfqItems).set({ position, ...values }).where(eq(rfqItems.id, itemId));
       else await tx.insert(rfqItems).values({ rfqId: id, position, ...values });
     }
+
+    const old = new Map(existing.map((i) => [i.id, i]));
+    await record(tx, {
+      organizationId,
+      actorId: userId,
+      action: input.confirm ? "rfq.confirmed" : "rfq.updated",
+      entity: "rfq",
+      entityId: id,
+      rfqId: id,
+      changes: diff(rfq, header),
+      details: {
+        itemsAdded: input.items.length - kept.length,
+        itemsRemoved: existing.length - kept.length,
+        itemsChanged: input.items.filter(({ id: itemId, ...values }) => itemId && diff(old.get(itemId)!, values).length).length,
+      },
+    });
   });
   return getRfq(db, organizationId, id);
 }

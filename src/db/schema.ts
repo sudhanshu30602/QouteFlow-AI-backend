@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   char,
   check,
@@ -17,6 +18,7 @@ import {
   uuid,
   vector,
 } from "drizzle-orm/pg-core";
+import type { Action, Change, Entity } from "../audit/record.js";
 
 /**
  * Database schema. Changes go through migrations only (`npm run db:generate`).
@@ -545,4 +547,134 @@ export const quoteLines = pgTable(
     total: numeric("total", { precision: 16, scale: 3, mode: "number" }),
   },
   (t) => [index("quote_lines_version_idx").on(t.versionId, t.position)],
+).enableRLS();
+
+export const emailStatus = pgEnum("email_status", [
+  "sending", // handed to the email service, no answer yet
+  "sent", // the email service accepted it
+  "demo", // recorded only: no email service is connected, nothing was sent
+  "failed",
+]);
+
+/** Every email of a quote version to a customer, with the exact file that was attached. Never deleted. */
+export const quoteEmails = pgTable(
+  "quote_emails",
+  {
+    /** Also the idempotency key given to the email service. */
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    versionId: uuid("version_id")
+      .notNull()
+      .references(() => quoteVersions.id, { onDelete: "cascade" }),
+    /** From the client: the same request never creates a second email. */
+    requestId: uuid("request_id").notNull(),
+    status: emailStatus("status").notNull().default("sending"),
+    to: text("to").array().notNull(),
+    cc: text("cc").array().notNull(),
+    replyTo: text("reply_to"),
+    subject: text("subject").notNull(),
+    message: text("message").notNull(),
+    fileName: text("file_name").notNull(),
+    pdf: bytea("pdf").notNull(),
+    pdfSha256: text("pdf_sha256").notNull(),
+    provider: text("provider").notNull(),
+    providerMessageId: text("provider_message_id"),
+    /** Shown to users. Provider details go to the logs. */
+    error: text("error"),
+    attempts: integer("attempts").notNull().default(1),
+    /** When the current attempt started. */
+    claimedAt: timestamp("claimed_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Set only when status is "sent". */
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    sentBy: uuid("sent_by").notNull(),
+    createdAt,
+  },
+  (t) => [
+    uniqueIndex("quote_emails_request_idx").on(t.organizationId, t.requestId),
+    index("quote_emails_version_idx").on(t.versionId, t.createdAt),
+    check("quote_emails_sent_check", sql`(${t.status} = 'sent') = (${t.sentAt} is not null)`),
+  ],
+).enableRLS();
+
+export const followUpStatus = pgEnum("follow_up_status", ["open", "done", "cancelled"]);
+
+/** Something to do for an RFQ by a date (F17). Finished ones are kept. */
+export const followUps = pgTable(
+  "follow_ups",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    rfqId: uuid("rfq_id")
+      .notNull()
+      .references(() => rfqs.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    dueDate: date("due_date", { mode: "string" }).notNull(),
+    assigneeId: uuid("assignee_id")
+      .notNull()
+      .references(() => memberships.userId),
+    status: followUpStatus("status").notNull().default("open"),
+    result: text("result"),
+    /** Completed or cancelled. */
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    finishedBy: uuid("finished_by"),
+    createdBy: uuid("created_by").notNull(),
+    createdAt,
+    updatedAt,
+  },
+  (t) => [
+    index("follow_ups_org_due_idx").on(t.organizationId, t.status, t.dueDate, t.id),
+    index("follow_ups_rfq_idx").on(t.rfqId),
+    check("follow_ups_finished_check", sql`(${t.status} = 'open') = (${t.finishedAt} is null)`),
+  ],
+).enableRLS();
+
+export const noteKind = pgEnum("note_kind", ["note", "call", "meeting", "message"]);
+
+/** What was said to or by the customer about an RFQ. Never updated or deleted. */
+export const rfqNotes = pgTable(
+  "rfq_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    rfqId: uuid("rfq_id")
+      .notNull()
+      .references(() => rfqs.id, { onDelete: "cascade" }),
+    kind: noteKind("kind").notNull(),
+    body: text("body").notNull(),
+    createdBy: uuid("created_by").notNull(),
+    createdAt,
+  },
+  (t) => [index("rfq_notes_rfq_idx").on(t.rfqId, t.createdAt)],
+).enableRLS();
+
+/**
+ * Who did what, when (F20). Written in the same transaction as the change. A trigger (migration 0012)
+ * refuses updates and deletes. Ids have no foreign keys, so an event outlives what it describes.
+ */
+export const auditEvents = pgTable(
+  "audit_events",
+  {
+    /** Also the order and the page cursor. */
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    /** null: the system. */
+    actorId: uuid("actor_id"),
+    action: text("action").$type<Action>().notNull(),
+    entity: text("entity").$type<Entity>().notNull(),
+    entityId: uuid("entity_id").notNull(),
+    rfqId: uuid("rfq_id"),
+    changes: jsonb("changes").$type<Change[]>().notNull().default([]),
+    details: jsonb("details").$type<Record<string, string | number | boolean | null>>().notNull().default({}),
+    /** The real time, not the transaction's start, so it follows the order of the ids. */
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+  },
+  (t) => [index("audit_events_org_idx").on(t.organizationId, t.id), index("audit_events_rfq_idx").on(t.rfqId, t.id)],
 ).enableRLS();

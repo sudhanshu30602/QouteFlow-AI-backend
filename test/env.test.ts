@@ -22,4 +22,11 @@ describe("loadEnv", () => {
   it("fails fast with a readable message", () => {
     expect(() => loadEnv({})).toThrow(/DATABASE_URL/);
   });
+
+  it("needs both email settings or neither; empty means not set", () => {
+    expect(loadEnv({ ...valid, RESEND_API_KEY: "", EMAIL_FROM: "" }).RESEND_API_KEY).toBeUndefined();
+    expect(loadEnv({ ...valid, RESEND_API_KEY: "re_x", EMAIL_FROM: "a@b.example" }).EMAIL_FROM).toBe("a@b.example");
+    expect(() => loadEnv({ ...valid, RESEND_API_KEY: "re_x" })).toThrow(/EMAIL_FROM/);
+    expect(() => loadEnv({ ...valid, EMAIL_FROM: "a@b.example" })).toThrow(/together/);
+  });
 });

@@ -55,6 +55,14 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | PUT | `/v1/rfqs/:id/plan` | Change owner, priority or due date; only the fields sent. Sales reps can only take unassigned RFQs or release their own |
 | POST | `/v1/rfqs/:id/close` | Close as `won` (needs an issued quote), `lost`, `cancelled` or `closed` (these need a reason). Details, matches and quotes are then frozen: 409 `RFQ_CLOSED` |
 | POST | `/v1/rfqs/:id/reopen` | Reopen a closed RFQ and clear its outcome |
+| GET | `/v1/rfqs/:id/activity` | An RFQ's history (details, matches, quotes, emails, follow-ups): who, what, when and safe before/after values. `limit`, `before` |
+| GET | `/v1/activity` | The whole workspace's activity, including team and settings. Owners and admins only. `entity`, `actor`, `limit`, `before` |
+| GET | `/v1/follow-ups` | Follow-ups across RFQs: `state` open/done, `assignee` (user id or `me`), `due` overdue/today/upcoming, `limit`, `cursor`; with counts |
+| POST | `/v1/rfqs/:id/follow-ups` | Plan a follow-up (`title`, `dueDate`, `assigneeId`). Sales reps can only give them to themselves |
+| PUT | `/v1/follow-ups/:id` | Change an open follow-up |
+| POST | `/v1/follow-ups/:id/complete`, `/cancel` | Finish it. Completing takes a `result` and can plan the `next` one. 409 `FOLLOW_UP_FINISHED` if already finished |
+| GET | `/v1/rfqs/:id/timeline` | Open follow-ups, and notes, emails and completed follow-ups, newest first |
+| POST | `/v1/rfqs/:id/notes` | Record a `note`, `call`, `meeting` or customer `message`. Can't be changed later |
 | GET | `/v1/customers` | Search or list customers by name (`q`, `status` active/archived/all, `limit`, `after`) |
 | POST | `/v1/customers` | Add a customer. 409 `DUPLICATE_CUSTOMER` (with the existing `customerId`) if the name matches one (see Customers) |
 | GET, PUT | `/v1/customers/:id` | Read a customer with its RFQs and quotes, or replace its details |
@@ -77,6 +85,9 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | POST | `/v1/rfqs/:id/quotes` | Create the RFQ's quote (one per RFQ). 409 until the RFQ is confirmed and every item has a decision; 422 until a currency is set |
 | GET | `/v1/quotes` | Quotes with their latest version (`rfqId` to filter) |
 | GET | `/v1/quotes/:id` | Quote with one version (`version`, default latest), version list and the RFQ's open questions |
+| GET | `/v1/quotes/:id/emails` | Emails of the quote, live or demo mode, and a suggested email for the latest version (or why it can't be sent) |
+| POST | `/v1/quotes/:id/emails` | Email the latest issued version with its PDF. Always returns the record: check `status` (`sent`, `demo`, `failed`). The same `requestId` never sends twice |
+| POST | `/v1/quotes/:id/emails/:emailId/retry` | Try a failed email again with the same content and idempotency key |
 | POST | `/v1/quotes/:id/price` | Totals for unsaved edits, from the same code that saves them. Saves nothing |
 | PUT | `/v1/quotes/:id/draft` | Replace the draft's lines, charges and terms. 409 if issued or changed since loaded; 422 for invalid numbers or a discount above the member limit |
 | POST | `/v1/quotes/:id/issue` | Freeze the draft. 422 lists what's missing (prices, validity, customer, seller name) |
@@ -105,4 +116,4 @@ One role per member: owner, admin, sales manager, sales rep, procurement, approv
 A quote needs approval when a line discount is above the workspace limit or the grand total is at or above the approval threshold. The backend decides this from the saved version and current settings. A draft that needs approval can't be issued (409 `APPROVAL_REQUIRED`); it is submitted, locked, and approved or sent back. An approved version stays locked, so the approval covers exactly what is issued. Every step goes to `quote_approvals` with the actor, time, total and comment.
 
 ## Data model
-`memberships` (Supabase user → organization, role, email, access) · `invitations` · `organizations` (with quote settings) → `customers` ← `rfqs` → `rfq_items` → `item_matches`, plus `extraction_runs` and `match_runs` (audit trail of every AI call) · `products` (with embeddings) · `quotes` → `quote_versions` → `quote_lines` and `quote_approvals`. Issued versions are never updated; products are deactivated and customers archived, never deleted. Row Level Security is enabled on all tables with no policies, so Supabase's public REST API cannot read them; the backend enforces tenant scoping itself.
+`memberships` (Supabase user → organization, role, email, access) · `invitations` · `organizations` (with quote settings) → `customers` ← `rfqs` → `rfq_items` → `item_matches`, plus `extraction_runs` and `match_runs` (audit trail of every AI call) · `products` (with embeddings) · `quotes` → `quote_versions` → `quote_lines` and `quote_approvals`. Issued versions are never updated; products are deactivated and customers archived, never deleted. `audit_events` records who did what in the same transaction as the change; a trigger refuses updates and deletes. Row Level Security is enabled on all tables with no policies, so Supabase's public REST API cannot read them; the backend enforces tenant scoping itself.

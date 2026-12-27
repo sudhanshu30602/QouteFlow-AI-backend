@@ -24,6 +24,8 @@ export const PERMISSIONS = {
   editQuotes: ["owner", "admin", "sales_manager", "sales_rep"],
   /** Approve, reject or ask for changes on quotes waiting for approval. */
   approveQuotes: ["owner", "admin", "sales_manager", "approver"],
+  /** See the whole workspace's activity, including team and settings changes. An RFQ's own history is open to all members. */
+  viewActivity: ["owner", "admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
@@ -49,6 +51,7 @@ const ACTIONS: Record<Permission, string> = {
   matchProducts: "choose products for RFQ items",
   editQuotes: "create or change quotes",
   approveQuotes: "decide on approvals",
+  viewActivity: "see the workspace activity",
 };
 
 export function assertCan(role: Role, permission: Permission) {

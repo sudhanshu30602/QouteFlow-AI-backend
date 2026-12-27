@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gt, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import type { z } from "zod";
+import { diff, record } from "../audit/record.js";
 import type { Db } from "../db/client.js";
 import { customers, quotes, quoteVersions, rfqs } from "../db/schema.js";
 import { formatQuoteNumber } from "../quotes/service.js";
@@ -84,7 +85,7 @@ async function readCustomer(db: Db | Tx, organizationId: string, id: string): Pr
 }
 
 /** Inserts a customer; a name that matches an existing one (see customerNameKey) is refused. */
-export async function insertCustomer(db: Db | Tx, organizationId: string, userId: string, input: CustomerInput) {
+export async function insertCustomer(db: Tx, organizationId: string, userId: string, input: CustomerInput) {
   const nameKey = customerNameKey(input.name);
   const [row] = await db
     .insert(customers)
@@ -95,34 +96,47 @@ export async function insertCustomer(db: Db | Tx, organizationId: string, userId
     const existing = await findByKey(db, organizationId, nameKey);
     throw new DuplicateCustomerError(existing?.name ?? input.name, existing!.id);
   }
+  await record(db, { organizationId, actorId: userId, action: "customer.created", entity: "customer", entityId: row.id });
   return row.id;
 }
 
 export async function createCustomer(db: Db, organizationId: string, userId: string, input: CustomerInput) {
-  const id = await insertCustomer(db, organizationId, userId, input);
+  const id = await db.transaction((tx) => insertCustomer(tx, organizationId, userId, input));
   return readCustomer(db, organizationId, id);
 }
 
-export async function updateCustomer(db: Db, organizationId: string, id: string, input: CustomerInput) {
+async function lockCustomer(tx: Tx, organizationId: string, id: string) {
+  const [row] = await tx
+    .select()
+    .from(customers)
+    .where(and(eq(customers.organizationId, organizationId), eq(customers.id, id)))
+    .for("update");
+  if (!row) throw new NotFoundError("Customer");
+  return row;
+}
+
+export async function updateCustomer(db: Db, organizationId: string, userId: string, id: string, input: CustomerInput) {
   const nameKey = customerNameKey(input.name);
   const taken = await findByKey(db, organizationId, nameKey);
   if (taken && taken.id !== id) throw new DuplicateCustomerError(taken.name, taken.id);
-  const [row] = await db
-    .update(customers)
-    .set({ ...input, nameKey })
-    .where(and(eq(customers.organizationId, organizationId), eq(customers.id, id)))
-    .returning({ id: customers.id });
-  if (!row) throw new NotFoundError("Customer");
+  await db.transaction(async (tx) => {
+    const before = await lockCustomer(tx, organizationId, id);
+    await tx.update(customers).set({ ...input, nameKey }).where(eq(customers.id, id));
+    const changes = diff(before, input);
+    if (changes.length) await record(tx, { organizationId, actorId: userId, action: "customer.updated", entity: "customer", entityId: id, changes });
+  });
   return readCustomer(db, organizationId, id);
 }
 
-export async function setArchived(db: Db, organizationId: string, id: string, archived: boolean) {
-  const [row] = await db
-    .update(customers)
-    .set({ archivedAt: archived ? sql`coalesce(${customers.archivedAt}, now())` : null })
-    .where(and(eq(customers.organizationId, organizationId), eq(customers.id, id)))
-    .returning({ id: customers.id });
-  if (!row) throw new NotFoundError("Customer");
+export async function setArchived(db: Db, organizationId: string, userId: string, id: string, archived: boolean) {
+  await db.transaction(async (tx) => {
+    const before = await lockCustomer(tx, organizationId, id);
+    if (archived === (before.archivedAt !== null)) return;
+    await tx.update(customers).set({ archivedAt: archived ? new Date() : null }).where(eq(customers.id, id));
+    await record(tx, {
+      organizationId, actorId: userId, action: archived ? "customer.archived" : "customer.restored", entity: "customer", entityId: id,
+    });
+  });
   return readCustomer(db, organizationId, id);
 }
 
@@ -202,13 +216,15 @@ export async function listCustomers(
 }
 
 /** Links an RFQ to a customer (or unlinks with null). An archived customer can't be newly linked. */
-export async function linkRfqCustomer(db: Db | Tx, organizationId: string, rfqId: string, customerId: string | null) {
+export async function linkRfqCustomer(db: Tx, organizationId: string, userId: string, rfqId: string, customerId: string | null) {
   const [rfq] = await db
     .select({ customerId: rfqs.customerId })
     .from(rfqs)
-    .where(and(eq(rfqs.id, rfqId), eq(rfqs.organizationId, organizationId)));
+    .where(and(eq(rfqs.id, rfqId), eq(rfqs.organizationId, organizationId)))
+    .for("update");
   if (!rfq) throw new NotFoundError("RFQ");
-  if (customerId !== null && customerId !== rfq.customerId) {
+  if (customerId === rfq.customerId) return;
+  if (customerId !== null) {
     const [customer] = await db
       .select({ archivedAt: customers.archivedAt })
       .from(customers)
@@ -220,6 +236,9 @@ export async function linkRfqCustomer(db: Db | Tx, organizationId: string, rfqId
   }
   // updatedAt stays: the review form's conflict check is about the RFQ's fields, not this link.
   await db.update(rfqs).set({ customerId, updatedAt: sql`${rfqs.updatedAt}` }).where(eq(rfqs.id, rfqId));
+  await record(db, {
+    organizationId, actorId: userId, action: "rfq.customer_changed", entity: "rfq", entityId: rfqId, rfqId, changes: diff(rfq, { customerId }),
+  });
 }
 
 /** Creates a customer and links the RFQ to it in one step. */
@@ -231,6 +250,6 @@ export async function createAndLink(db: Db, organizationId: string, userId: stri
       .where(and(eq(rfqs.id, rfqId), eq(rfqs.organizationId, organizationId)));
     if (!rfq) throw new NotFoundError("RFQ");
     const id = await insertCustomer(tx, organizationId, userId, input);
-    await linkRfqCustomer(tx, organizationId, rfqId, id);
+    await linkRfqCustomer(tx, organizationId, userId, rfqId, id);
   });
 }

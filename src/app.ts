@@ -12,6 +12,7 @@ import { AccessTurnedOffError, authenticate, NoOrganizationError, requireOrganiz
 import { ForbiddenError } from "./auth/permissions.js";
 import { AuthUnavailableError, UnauthorizedError, type TokenVerifier } from "./auth/verify.js";
 import type { Db } from "./db/client.js";
+import { demoMailer, type Mailer } from "./email/mailer.js";
 import { AlreadyMemberError, TeamError } from "./organizations/service.js";
 import { teamRoutes } from "./routes/team.js";
 import { customerRoutes } from "./routes/customers.js";
@@ -20,6 +21,9 @@ import { accountRoutes } from "./routes/account.js";
 import { healthRoutes } from "./routes/health.js";
 import { matchRoutes } from "./routes/matches.js";
 import { productRoutes } from "./routes/products.js";
+import { activityRoutes } from "./routes/activity.js";
+import { followUpRoutes } from "./routes/followups.js";
+import { FollowUpFinishedError } from "./followups/service.js";
 import { quoteRoutes } from "./routes/quotes.js";
 import { usageRoutes } from "./routes/usage.js";
 import type { TokenPrices } from "./usage/service.js";
@@ -43,6 +47,8 @@ export interface AppOptions {
   db: Db;
   extractor: Extractor;
   matcher: Matcher;
+  /** Sends quotes to customers. Default: demo mode, nothing is sent. */
+  mailer?: Mailer;
   verifyToken: TokenVerifier;
   logger?: FastifyServerOptions["logger"];
   corsOrigins?: string[];
@@ -124,6 +130,9 @@ export async function buildApp(opts: AppOptions) {
     if (err instanceof PipelineError) {
       return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message } });
     }
+    if (err instanceof FollowUpFinishedError) {
+      return reply.code(409).send({ error: { code: "FOLLOW_UP_FINISHED", message: err.message } });
+    }
     if (err instanceof MatchError) {
       return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message } });
     }
@@ -175,7 +184,9 @@ export async function buildApp(opts: AppOptions) {
       await tenant.register(productRoutes, { db: opts.db });
       await tenant.register(customerRoutes, { db: opts.db });
       await tenant.register(matchRoutes, { db: opts.db, matcher: opts.matcher });
-      await tenant.register(quoteRoutes, { db: opts.db });
+      await tenant.register(quoteRoutes, { db: opts.db, mailer: opts.mailer ?? demoMailer });
+      await tenant.register(activityRoutes, { db: opts.db });
+      await tenant.register(followUpRoutes, { db: opts.db });
       await tenant.register(teamRoutes, { db: opts.db });
       await tenant.register(usageRoutes, { db: opts.db, prices: opts.tokenPrices ?? null });
     });

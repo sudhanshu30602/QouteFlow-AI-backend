@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql, type SQL } from "drizzle-orm";
 import type { z } from "zod";
+import { record } from "../audit/record.js";
 import type { Db } from "../db/client.js";
 import { customers, extractionRuns, memberships, rfqDocuments, rfqItems, rfqs } from "../db/schema.js";
 import { customerNameKey } from "../customers/text.js";
@@ -68,18 +69,27 @@ export function sanitizeForStorage(data: RFQ): RFQ {
   return { ...data, requestedDeliveryDate: date, currency, missingInfo };
 }
 
+const onRfq = (organizationId: string, actorId: string | null, rfqId: string) => ({
+  organizationId, actorId, entity: "rfq" as const, entityId: rfqId, rfqId,
+});
+
 export async function extractAndStore(
   db: Db,
   extractor: Extractor,
   organizationId: string,
+  userId: string,
   text: string,
 ): Promise<RfqDetailDto> {
-  const [created] = await db
-    .insert(rfqs)
-    .values({ organizationId, sourceText: text, status: "extracting" })
-    .returning({ id: rfqs.id });
-  await runExtraction(db, extractor, created!.id, text);
-  return getRfq(db, organizationId, created!.id);
+  const rfqId = await db.transaction(async (tx) => {
+    const [created] = await tx
+      .insert(rfqs)
+      .values({ organizationId, sourceText: text, status: "extracting" })
+      .returning({ id: rfqs.id });
+    await record(tx, { ...onRfq(organizationId, userId, created!.id), action: "rfq.created", details: { source: "text" } });
+    return created!.id;
+  });
+  await runExtraction(db, extractor, organizationId, rfqId, text);
+  return getRfq(db, organizationId, rfqId);
 }
 
 /**
@@ -90,6 +100,7 @@ export async function extractDocumentAndStore(
   db: Db,
   extractor: Extractor,
   organizationId: string,
+  userId: string,
   file: { fileName: string; bytes: Uint8Array },
 ): Promise<RfqDetailDto> {
   if (file.bytes.length > MAX_DOCUMENT_BYTES) {
@@ -111,6 +122,7 @@ export async function extractDocumentAndStore(
       sha256: createHash("sha256").update(file.bytes).digest("hex"),
       data: Buffer.from(file.bytes),
     });
+    await record(tx, { ...onRfq(organizationId, userId, created!.id), action: "rfq.created", details: { source: "document" } });
     return created!.id;
   });
 
@@ -131,6 +143,7 @@ export async function extractDocumentAndStore(
         attempts: meta?.attempts,
         error: message,
       });
+      await record(tx, { ...onRfq(organizationId, null, rfqId), action: "rfq.extraction_failed" });
     });
     throw new ExtractionFailedError(rfqId, message, publicMessage);
   };
@@ -164,7 +177,7 @@ export async function extractDocumentAndStore(
       output: { characters: transcription.text.length },
     });
   });
-  await runExtraction(db, extractor, rfqId, transcription.text);
+  await runExtraction(db, extractor, organizationId, rfqId, transcription.text);
   return getRfq(db, organizationId, rfqId);
 }
 
@@ -179,7 +192,7 @@ export async function getRfqDocument(db: Db, organizationId: string, rfqId: stri
 }
 
 /** Runs text extraction for an RFQ in status "extracting" and stores the result or the failure. */
-async function runExtraction(db: Db, extractor: Extractor, rfqId: string, text: string): Promise<void> {
+async function runExtraction(db: Db, extractor: Extractor, organizationId: string, rfqId: string, text: string): Promise<void> {
   let result: ExtractionResult;
   try {
     result = await extractor.extract(text);
@@ -196,6 +209,7 @@ async function runExtraction(db: Db, extractor: Extractor, rfqId: string, text: 
         error: message,
         output: err instanceof ExtractionError && err.rawOutput ? { raw: err.rawOutput } : null,
       });
+      await record(tx, { ...onRfq(organizationId, null, rfqId), action: "rfq.extraction_failed" });
     });
     throw new ExtractionFailedError(rfqId, message);
   }
@@ -251,6 +265,7 @@ async function runExtraction(db: Db, extractor: Extractor, rfqId: string, text: 
       attempts: meta.attempts,
       output: result.data, // unsanitized model output, for audit and evals
     });
+    await record(tx, { ...onRfq(organizationId, null, rfqId), action: "rfq.extracted", details: { items: data.lineItems.length } });
   });
 }
 
@@ -279,8 +294,9 @@ export async function failStaleExtractions(
           sql`${rfqs.createdAt} < now() - make_interval(secs => ${staleMs / 1000})`,
         ),
       )
-      .returning({ id: rfqs.id });
+      .returning({ id: rfqs.id, organizationId: rfqs.organizationId });
     if (stale.length) {
+      await record(tx, ...stale.map((r) => ({ ...onRfq(r.organizationId, null, r.id), action: "rfq.extraction_failed" as const })));
       await tx.insert(extractionRuns).values(
         stale.map(({ id }) => ({
           rfqId: id,
@@ -528,6 +544,7 @@ export async function listRfqs(
       injectionSuspected: rfqs.injectionSuspected,
       createdAt: rfqs.createdAt,
       cursorCreatedAt: createdAtText,
+      nextFollowUp: sql<string | null>`(select min(f."due_date")::text from "follow_ups" f where f."rfq_id" = "rfqs"."id" and f."status" = 'open')`,
       // Table-qualified on purpose: inside a subquery Drizzle renders ${rfqs.id}
       // as bare "id", which would resolve to rfq_items.id and always count 0.
       itemCount: sql<number>`(select count(*) from "rfq_items" ri where ri."rfq_id" = "rfqs"."id")::int`,

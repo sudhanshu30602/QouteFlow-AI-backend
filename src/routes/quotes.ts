@@ -1,6 +1,10 @@
 import { requirePermission } from "../auth/hooks.js";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import type { Db } from "../db/client.js";
+import type { Mailer } from "../email/mailer.js";
+import {
+  EmailParams, getQuoteEmails, QuoteEmail, QuoteEmails, retryQuoteEmail, sendQuote, SendQuoteBody,
+} from "../quotes/emails.js";
 import { renderQuotePdf } from "../quotes/pdf.js";
 import {
   ApprovalQueue, DecisionBody, DraftBody, IssueBody, PriceBody, PricePreview, QuoteDetail, QuoteIdParams, QuoteList,
@@ -15,7 +19,7 @@ import { ErrorResponse, RfqIdParams } from "../rfqs/schemas.js";
 
 const errors = { 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse };
 
-export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db }) => {
+export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db; mailer: Mailer }> = async (app, { db, mailer }) => {
   app.get(
     "/v1/settings",
     { schema: { tags: ["Settings"], summary: "Get the workspace's quote settings", response: { 200: Settings, ...errors } } },
@@ -34,7 +38,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db }
         response: { 200: Settings, ...errors },
       },
     },
-    async (req) => updateSettings(db, req.organizationId, req.body),
+    async (req) => updateSettings(db, req.organizationId, req.user.id, req.body),
   );
 
   app.get(
@@ -110,7 +114,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db }
         response: { 200: QuoteDetail, ...errors, 409: ErrorResponse, 422: ErrorResponse },
       },
     },
-    async (req) => saveDraft(db, req.organizationId, req.params.id, req.body),
+    async (req) => saveDraft(db, req.organizationId, req.user.id, req.params.id, req.body),
   );
 
   app.post(
@@ -228,5 +232,55 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db }
         .header("cache-control", "private, no-store")
         .send(pdf as never); // binary body; the zod response schemas only describe errors
     },
+  );
+
+  app.get(
+    "/v1/quotes/:id/emails",
+    {
+      schema: {
+        tags: ["Sending"],
+        summary: "Emails of this quote, and a suggested one for the latest version",
+        params: QuoteIdParams,
+        response: { 200: QuoteEmails, ...errors },
+      },
+    },
+    async (req) => getQuoteEmails(db, mailer, req.organizationId, req.params.id),
+  );
+
+  app.post(
+    "/v1/quotes/:id/emails",
+    {
+      preHandler: [requirePermission("editQuotes"), requireOpenRfq(db, "quote")],
+      schema: {
+        tags: ["Sending"],
+        summary: "Email an issued version to the customer with its PDF",
+        description:
+          "Always answers with the recorded email: check its status. failed: the email service didn't accept it. " +
+          "demo: no email service is connected, so nothing was sent. 409 NOT_SENDABLE unless it is the latest, issued, still valid version.",
+        params: QuoteIdParams,
+        body: SendQuoteBody,
+        response: { 201: QuoteEmail, ...errors, 409: ErrorResponse },
+      },
+    },
+    async (req, reply) =>
+      reply.code(201).send(
+        await sendQuote(db, mailer, req.organizationId, req.user.id, req.params.id, req.body, (info, message) => req.log.warn(info, message)),
+      ),
+  );
+
+  app.post(
+    "/v1/quotes/:id/emails/:emailId/retry",
+    {
+      preHandler: [requirePermission("editQuotes"), requireOpenRfq(db, "quote")],
+      schema: {
+        tags: ["Sending"],
+        summary: "Try a failed email again",
+        description: "Sends the same content under the same idempotency key, so the customer can't get it twice. Possible for 23 hours.",
+        params: EmailParams,
+        response: { 200: QuoteEmail, ...errors, 409: ErrorResponse },
+      },
+    },
+    async (req) =>
+      retryQuoteEmail(db, mailer, req.organizationId, req.user.id, req.params.id, req.params.emailId, (info, message) => req.log.warn(info, message)),
   );
 };

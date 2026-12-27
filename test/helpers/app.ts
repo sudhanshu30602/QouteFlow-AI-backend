@@ -5,6 +5,7 @@ import { ExtractionError, type ExtractionResult } from "../../src/extraction/ext
 import { RFQSchema, type RFQ } from "../../src/extraction/schema.js";
 import type { Extractor } from "../../src/rfqs/service.js";
 import type { RankInput, Ranking } from "../../src/matching/rank.js";
+import type { Mailer } from "../../src/email/mailer.js";
 import type { Matcher } from "../../src/matching/suggest.js";
 import { EMBEDDING_DIMENSIONS, memberships } from "../../src/db/schema.js";
 import { signToken, testVerifier } from "./auth.js";
@@ -101,10 +102,10 @@ export const TEST_USER_ID = "11111111-1111-4111-8111-111111111111";
  * `app.inject` sends the default test user's token unless the request sets its
  * own authorization header; `rawApp` sends exactly what it is given.
  */
-export async function createTestApp(extractor: Extractor = fakeExtractor(), matcher: Matcher = fakeMatcher()) {
+export async function createTestApp(extractor: Extractor = fakeExtractor(), matcher: Matcher = fakeMatcher(), mailer?: Mailer) {
   const t = await createTestDb();
   await t.db.insert(memberships).values({ userId: TEST_USER_ID, organizationId: DEMO_ORG_ID, role: "owner" });
-  const rawApp = await buildApp({ db: t.db, extractor, matcher, verifyToken: testVerifier });
+  const rawApp = await buildApp({ db: t.db, extractor, matcher, mailer, verifyToken: testVerifier });
   const authorization = `Bearer ${await signToken({ sub: TEST_USER_ID })}`;
   return {
     app: {

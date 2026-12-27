@@ -58,7 +58,7 @@ const cases: Case[] = JSON.parse(await readFile(`evals/matching/${args.set}.json
 const { db, close } = await createTestDb();
 const [org] = await db.insert(organizations).values({ name: "Eval" }).returning();
 const orgId = org!.id;
-await importProducts(db, orgId, parseProductCsv(await readFile("evals/matching/catalogue.csv", "utf8")));
+await importProducts(db, orgId, null, parseProductCsv(await readFile("evals/matching/catalogue.csv", "utf8")));
 while (await embedPending(db, embed, { organizationId: orgId }));
 
 const pct = (n: number, of: number) => (of ? `${((n / of) * 100).toFixed(1)}%` : "–");

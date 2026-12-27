@@ -70,7 +70,7 @@ export const customerRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { d
         response: { 200: Customer, ...errors, 404: ErrorResponse, 409: ErrorResponse },
       },
     },
-    async (req) => updateCustomer(db, req.organizationId, req.params.id, req.body),
+    async (req) => updateCustomer(db, req.organizationId, req.user.id, req.params.id, req.body),
   );
 
   for (const [action, archived] of [["archive", true], ["restore", false]] as const) {
@@ -88,7 +88,7 @@ export const customerRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { d
           response: { 200: Customer, ...errors, 404: ErrorResponse },
         },
       },
-      async (req) => setArchived(db, req.organizationId, req.params.id, archived),
+      async (req) => setArchived(db, req.organizationId, req.user.id, req.params.id, archived),
     );
   }
 
@@ -108,7 +108,7 @@ export const customerRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { d
       },
     },
     async (req) => {
-      await linkRfqCustomer(db, req.organizationId, req.params.id, req.body.customerId);
+      await db.transaction((tx) => linkRfqCustomer(tx, req.organizationId, req.user.id, req.params.id, req.body.customerId));
       return getRfq(db, req.organizationId, req.params.id);
     },
   );
