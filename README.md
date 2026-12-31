@@ -55,6 +55,7 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | PUT | `/v1/rfqs/:id/plan` | Change owner, priority or due date; only the fields sent. Sales reps can only take unassigned RFQs or release their own |
 | POST | `/v1/rfqs/:id/close` | Close as `won` (needs an issued quote), `lost`, `cancelled` or `closed` (these need a reason). Details, matches and quotes are then frozen: 409 `RFQ_CLOSED` |
 | POST | `/v1/rfqs/:id/reopen` | Reopen a closed RFQ and clear its outcome |
+| GET | `/v1/dashboard` | Open RFQs (new, unassigned, overdue, due soon, by status), follow-ups, your own work, quote values by status and currency, and results of the last 30 days. Each number is defined in `src/dashboard/schemas.ts` |
 | GET | `/v1/rfqs/:id/activity` | An RFQ's history (details, matches, quotes, emails, follow-ups): who, what, when and safe before/after values. `limit`, `before` |
 | GET | `/v1/activity` | The whole workspace's activity, including team and settings. Owners and admins only. `entity`, `actor`, `limit`, `before` |
 | GET | `/v1/notifications` | Your own notifications, newest first, with the unread count. `unread`, `limit`, `before` |
