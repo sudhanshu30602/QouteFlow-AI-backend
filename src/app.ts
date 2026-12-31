@@ -22,6 +22,7 @@ import { healthRoutes } from "./routes/health.js";
 import { matchRoutes } from "./routes/matches.js";
 import { productRoutes } from "./routes/products.js";
 import { activityRoutes } from "./routes/activity.js";
+import { notificationRoutes } from "./routes/notifications.js";
 import { followUpRoutes } from "./routes/followups.js";
 import { FollowUpFinishedError } from "./followups/service.js";
 import { quoteRoutes } from "./routes/quotes.js";
@@ -50,6 +51,8 @@ export interface AppOptions {
   /** Sends quotes to customers. Default: demo mode, nothing is sent. */
   mailer?: Mailer;
   verifyToken: TokenVerifier;
+  /** Called after a successful write, once the response is sent. Used to deliver notifications. */
+  onChange?: () => void;
   logger?: FastifyServerOptions["logger"];
   corsOrigins?: string[];
   /** Token prices for cost estimates on the AI usage page; null = not configured. */
@@ -180,6 +183,9 @@ export async function buildApp(opts: AppOptions) {
 
     await signedIn.register(async (tenant) => {
       tenant.addHook("onRequest", requireOrganization(opts.db));
+      tenant.addHook("onResponse", async (req, reply) => {
+        if (req.method !== "GET" && reply.statusCode < 400 && !req.url.startsWith("/v1/notifications")) opts.onChange?.();
+      });
       await tenant.register(rfqRoutes, { db: opts.db, extractor: opts.extractor });
       await tenant.register(productRoutes, { db: opts.db });
       await tenant.register(customerRoutes, { db: opts.db });
@@ -187,6 +193,7 @@ export async function buildApp(opts: AppOptions) {
       await tenant.register(quoteRoutes, { db: opts.db, mailer: opts.mailer ?? demoMailer });
       await tenant.register(activityRoutes, { db: opts.db });
       await tenant.register(followUpRoutes, { db: opts.db });
+      await tenant.register(notificationRoutes, { db: opts.db });
       await tenant.register(teamRoutes, { db: opts.db });
       await tenant.register(usageRoutes, { db: opts.db, prices: opts.tokenPrices ?? null });
     });

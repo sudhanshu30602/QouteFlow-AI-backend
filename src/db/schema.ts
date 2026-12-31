@@ -19,6 +19,7 @@ import {
   vector,
 } from "drizzle-orm/pg-core";
 import type { Action, Change, Entity } from "../audit/record.js";
+import type { NotificationDetails, NotificationKind } from "../notifications/schemas.js";
 
 /**
  * Database schema. Changes go through migrations only (`npm run db:generate`).
@@ -86,6 +87,8 @@ export const memberships = pgTable(
     email: text("email"),
     /** Set when an admin turns access off; every request is then refused. */
     deactivatedAt: timestamp("deactivated_at", { withTimezone: true }),
+    /** Kinds of notification this person turned off (F18). */
+    mutedNotifications: text("muted_notifications").array().$type<NotificationKind[]>().notNull().default(sql`'{}'::text[]`),
     createdAt,
   },
   (t) => [index("memberships_org_idx").on(t.organizationId)],
@@ -676,5 +679,46 @@ export const auditEvents = pgTable(
     /** The real time, not the transaction's start, so it follows the order of the ids. */
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
   },
-  (t) => [index("audit_events_org_idx").on(t.organizationId, t.id), index("audit_events_rfq_idx").on(t.rfqId, t.id)],
+  (t) => [index("audit_events_org_idx").on(t.organizationId, t.id), index("audit_events_rfq_idx").on(t.rfqId, t.id), index("audit_events_created_idx").on(t.createdAt)],
+).enableRLS();
+
+/** Audit events that notifications were already made from, including those nobody needed to hear about. */
+export const notifiedEvents = pgTable("notified_events", {
+  eventId: bigint("event_id", { mode: "number" })
+    .primaryKey()
+    .references(() => auditEvents.id, { onDelete: "cascade" }),
+}).enableRLS();
+
+/** Something one person should look at (F18). Made in the background by src/notifications/deliver.ts. */
+export const notifications = pgTable(
+  "notifications",
+  {
+    /** Also the order and the page cursor. */
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    /** The only person who can see it. */
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => memberships.userId, { onDelete: "cascade" }),
+    kind: text("kind").$type<NotificationKind>().notNull(),
+    /** What caused it: the event, or the subject and its due date. The same cause never notifies a person twice. */
+    dedupeKey: text("dedupe_key").notNull(),
+    /** null: a date reminder. */
+    actorId: uuid("actor_id"),
+    rfqId: uuid("rfq_id")
+      .notNull()
+      .references(() => rfqs.id, { onDelete: "cascade" }),
+    quoteId: uuid("quote_id").references(() => quotes.id, { onDelete: "cascade" }),
+    followUpId: uuid("follow_up_id").references(() => followUps.id, { onDelete: "cascade" }),
+    details: jsonb("details").$type<NotificationDetails>().notNull().default({}),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt,
+  },
+  (t) => [
+    uniqueIndex("notifications_dedupe_idx").on(t.userId, t.dedupeKey),
+    index("notifications_user_idx").on(t.userId, t.id),
+    index("notifications_unread_idx").on(t.userId).where(sql`${t.readAt} is null`),
+  ],
 ).enableRLS();

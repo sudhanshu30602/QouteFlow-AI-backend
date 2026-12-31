@@ -57,6 +57,11 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | POST | `/v1/rfqs/:id/reopen` | Reopen a closed RFQ and clear its outcome |
 | GET | `/v1/rfqs/:id/activity` | An RFQ's history (details, matches, quotes, emails, follow-ups): who, what, when and safe before/after values. `limit`, `before` |
 | GET | `/v1/activity` | The whole workspace's activity, including team and settings. Owners and admins only. `entity`, `actor`, `limit`, `before` |
+| GET | `/v1/notifications` | Your own notifications, newest first, with the unread count. `unread`, `limit`, `before` |
+| GET | `/v1/notifications/unread-count` | Only the count, for the menu |
+| PUT | `/v1/notifications/:id` | Mark one read or unread |
+| POST | `/v1/notifications/read-all` | Mark everything up to an id as read |
+| GET, PUT | `/v1/notifications/preferences` | The kinds you turned off |
 | GET | `/v1/follow-ups` | Follow-ups across RFQs: `state` open/done, `assignee` (user id or `me`), `due` overdue/today/upcoming, `limit`, `cursor`; with counts |
 | POST | `/v1/rfqs/:id/follow-ups` | Plan a follow-up (`title`, `dueDate`, `assigneeId`). Sales reps can only give them to themselves |
 | PUT | `/v1/follow-ups/:id` | Change an open follow-up |
@@ -116,4 +121,4 @@ One role per member: owner, admin, sales manager, sales rep, procurement, approv
 A quote needs approval when a line discount is above the workspace limit or the grand total is at or above the approval threshold. The backend decides this from the saved version and current settings. A draft that needs approval can't be issued (409 `APPROVAL_REQUIRED`); it is submitted, locked, and approved or sent back. An approved version stays locked, so the approval covers exactly what is issued. Every step goes to `quote_approvals` with the actor, time, total and comment.
 
 ## Data model
-`memberships` (Supabase user → organization, role, email, access) · `invitations` · `organizations` (with quote settings) → `customers` ← `rfqs` → `rfq_items` → `item_matches`, plus `extraction_runs` and `match_runs` (audit trail of every AI call) · `products` (with embeddings) · `quotes` → `quote_versions` → `quote_lines` and `quote_approvals`. Issued versions are never updated; products are deactivated and customers archived, never deleted. `audit_events` records who did what in the same transaction as the change; a trigger refuses updates and deletes. Row Level Security is enabled on all tables with no policies, so Supabase's public REST API cannot read them; the backend enforces tenant scoping itself.
+`memberships` (Supabase user → organization, role, email, access) · `invitations` · `organizations` (with quote settings) → `customers` ← `rfqs` → `rfq_items` → `item_matches`, plus `extraction_runs` and `match_runs` (audit trail of every AI call) · `products` (with embeddings) · `quotes` → `quote_versions` → `quote_lines` and `quote_approvals`. Issued versions are never updated; products are deactivated and customers archived, never deleted. `audit_events` records who did what in the same transaction as the change; a trigger refuses updates and deletes. `notifications` are made from those events in the background (`notified_events` marks the ones handled). Row Level Security is enabled on all tables with no policies, so Supabase's public REST API cannot read them; the backend enforces tenant scoping itself.

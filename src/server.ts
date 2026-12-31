@@ -8,6 +8,7 @@ import { DEFAULT_MODEL, DEFAULT_THINKING, PROMPT_VERSION, extractRFQ } from "./e
 import { embedTexts } from "./ai/embed.js";
 import { geminiRanker } from "./matching/rank.js";
 import type { Matcher } from "./matching/suggest.js";
+import { createNotifier } from "./notifications/deliver.js";
 import { embedPending } from "./products/service.js";
 import { failStaleEmails } from "./quotes/emails.js";
 import { failStaleExtractions, type Extractor } from "./rfqs/service.js";
@@ -23,11 +24,14 @@ const extractor: Extractor = {
 
 const matcher: Matcher = { embed: embedTexts, ranker: geminiRanker() };
 
+const notifier = createNotifier(db, (err, eventId) => app.log.error({ err, eventId }, "creating notifications failed, will retry"));
+
 const app = await buildApp({
   db,
   extractor,
   matcher,
   mailer: env.RESEND_API_KEY && env.EMAIL_FROM ? resendMailer(env.RESEND_API_KEY, env.EMAIL_FROM) : demoMailer,
+  onChange: () => void notifier.kick(),
   verifyToken: createTokenVerifier(env.SUPABASE_URL),
   logger: { level: env.LOG_LEVEL },
   corsOrigins: env.CORS_ORIGINS,
@@ -67,7 +71,7 @@ const embedProducts = async () => {
 const sweepTimer = setInterval(() => {
   void sweepStale();
   void sweepEmails();
-void embedProducts();
+  void notifier.sweep();
   void embedProducts();
 }, 60_000);
 
@@ -84,4 +88,5 @@ process.on("SIGTERM", () => void shutdown("SIGTERM"));
 await app.listen({ host: env.HOST, port: env.PORT });
 void sweepStale();
 void sweepEmails();
+void notifier.sweep();
 void embedProducts();
