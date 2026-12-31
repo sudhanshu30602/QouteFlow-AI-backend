@@ -363,7 +363,7 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
   const [run] = await db
     .select()
     .from(extractionRuns)
-    .where(eq(extractionRuns.rfqId, id))
+    .where(and(eq(extractionRuns.rfqId, id), inArray(extractionRuns.kind, ["extract", "transcribe"])))
     .orderBy(desc(extractionRuns.createdAt))
     .limit(1);
   const [succeeded] = await db
@@ -432,7 +432,7 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
     latestExtraction: run
       ? {
           id: run.id,
-          kind: run.kind,
+          kind: run.kind as "extract" | "transcribe",
           status: run.status,
           model: run.model,
           modelVersion: run.modelVersion,

@@ -1,6 +1,7 @@
 import { buildApp } from "./app.js";
 import { transcribeDocument } from "./extraction/transcribe.js";
 import { createTokenVerifier } from "./auth/verify.js";
+import { geminiClarifier } from "./clarifications/draft.js";
 import { createDb } from "./db/client.js";
 import { demoMailer, resendMailer } from "./email/mailer.js";
 import { loadEnv } from "./env.js";
@@ -30,6 +31,7 @@ const app = await buildApp({
   db,
   extractor,
   matcher,
+  clarifier: geminiClarifier(),
   mailer: env.RESEND_API_KEY && env.EMAIL_FROM ? resendMailer(env.RESEND_API_KEY, env.EMAIL_FROM) : demoMailer,
   onChange: () => void notifier.kick(),
   verifyToken: createTokenVerifier(env.SUPABASE_URL),
