@@ -7,6 +7,7 @@ import { customers, extractionRuns, memberships, rfqDocuments, rfqItems, rfqs } 
 import { customerNameKey } from "../customers/text.js";
 import { ExtractionError, type ExtractionResult } from "../extraction/extract.js";
 import { MAX_DOCUMENT_BYTES, sniffMime, type DocumentMime, type TranscriptionResult } from "../extraction/transcribe.js";
+import { locateEvidence } from "../extraction/evidence.js";
 import type { RFQ } from "../extraction/schema.js";
 import type { ListQuery, RfqDetailDto, RfqSummaryDto } from "./schemas.js";
 
@@ -426,6 +427,7 @@ export async function getRfq(db: Db, organizationId: string, id: string): Promis
       targetPrice: i.targetPrice,
     })),
     extracted: succeeded ? extractedValues(succeeded.output as RFQ) : null,
+    evidence: succeeded ? locateEvidence(rfq.sourceText, sanitizeForStorage(succeeded.output as RFQ)) : null,
     reviewedAt: rfq.reviewedAt?.toISOString() ?? null,
     linkedCustomer: linked ? { id: linked.id, name: linked.name, archived: linked.archivedAt !== null } : null,
     suggestedCustomers: linked ? [] : await suggestCustomers(db, organizationId, rfq.customerCompany, rfq.customerEmail),
