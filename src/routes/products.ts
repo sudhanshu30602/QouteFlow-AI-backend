@@ -1,4 +1,5 @@
 import { requirePermission } from "../auth/hooks.js";
+import { can } from "../auth/permissions.js";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import type { Db } from "../db/client.js";
 import { parseProductCsv } from "../products/import.js";
@@ -21,7 +22,7 @@ export const productRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db
         response: { 200: ProductList, ...errors },
       },
     },
-    async (req) => listProducts(db, req.organizationId, req.query),
+    async (req) => listProducts(db, req.organizationId, req.query, can(req.memberRole, "viewCosts")),
   );
 
   app.post(
@@ -47,7 +48,7 @@ export const productRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db
         tags: ["Products"],
         summary: "Add or update products from CSV",
         description:
-          "Existing SKUs are overwritten, including with blank cells. Products missing from the file are left alone. " +
+          "Existing SKUs are overwritten, including with blank cells; costs stay if the file has no cost column. Products missing from the file are left alone. " +
           "If any line has a problem, nothing is imported.",
         body: ImportBody,
         response: { 200: ImportResult, ...errors },
@@ -66,7 +67,7 @@ export const productRoutes: FastifyPluginAsyncZod<{ db: Db }> = async (app, { db
         response: { 200: Product, ...errors, 404: ErrorResponse },
       },
     },
-    async (req) => getProduct(db, req.organizationId, req.params.id),
+    async (req) => getProduct(db, req.organizationId, req.params.id, can(req.memberRole, "viewCosts")),
   );
 
   app.put(

@@ -16,6 +16,11 @@ export const ProductBody = z
     category: text("Category", 100),
     unit: required("Unit", 50),
     price: decimal("Price", 4).nonnegative("Price can't be negative").nullable(),
+    cost: decimal("Cost", 4)
+      .nonnegative("Cost can't be negative")
+      .nullable()
+      .optional()
+      .describe("What one unit costs you, in the same currency as the price. Left out: stays as it is"),
     currency: z
       .string()
       .regex(/^[A-Z]{3}$/, "Currency must be a 3-letter code such as USD")
@@ -28,7 +33,8 @@ export const ProductBody = z
       .nullable(),
     active: z.boolean().describe("Inactive products are never suggested and can't be chosen"),
   })
-  .refine((p) => p.price === null || p.currency !== null, { path: ["currency"], message: "A price needs a currency" });
+  .refine((p) => p.price === null || p.currency !== null, { path: ["currency"], message: "A price needs a currency" })
+  .refine((p) => p.cost == null || p.currency !== null, { path: ["currency"], message: "A cost needs a currency" });
 
 export const Product = z.object({
   id: z.uuid(),
@@ -38,6 +44,7 @@ export const Product = z.object({
   category: z.string().nullable(),
   unit: z.string(),
   price: z.number().nullable().describe("null = not known"),
+  cost: z.number().nullable().optional().describe("null = not known. Missing if your role can't see costs"),
   currency: z.string().nullable(),
   leadTimeDays: z.number().int().nullable(),
   active: z.boolean(),
@@ -61,7 +68,7 @@ export const ImportBody = z.object({
     .string()
     .min(1, "The file is empty")
     .max(900_000, "The file is too large")
-    .describe("Header row with sku, name, unit; optional description, category, price, currency, lead_time_days, active"),
+    .describe("Header row with sku, name, unit; optional description, category, price, cost, currency, lead_time_days, active"),
 });
 export const ImportResult = z.object({ created: z.number().int(), updated: z.number().int() });
 

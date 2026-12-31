@@ -7,9 +7,9 @@ import {
 } from "../db/schema.js";
 import type { Role } from "../auth/permissions.js";
 import { NotFoundError } from "../rfqs/service.js";
-import { priceQuote, PricingError, pricingRules, type PricingRules } from "./pricing.js";
+import { belowMinMargin, minorDigits, priceMargins, priceQuote, PricingError, pricingRules, type CostedLine, type PricingRules } from "./pricing.js";
 import type {
-  DraftInput, PriceInput, QuoteDetailDto, QuoteSummaryDto, SettingsDto, SettingsInput,
+  DraftInput, PriceInput, QuoteCostsDto, QuoteDetailDto, QuoteSummaryDto, SettingsDto, SettingsInput,
 } from "./schemas.js";
 
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -43,6 +43,7 @@ const settingsColumns = {
   currency: organizations.currency,
   defaultTaxRate: organizations.defaultTaxRate,
   maxDiscountPercent: organizations.maxDiscountPercent,
+  minMarginPercent: organizations.minMarginPercent,
   quoteValidityDays: organizations.quoteValidityDays,
   approvalThreshold: organizations.approvalThreshold,
   legalName: organizations.legalName,
@@ -103,13 +104,23 @@ async function rulesFor(db: Db | Tx, organizationId: string, currency: string) {
  */
 export function approvalReasons(
   version: Pick<Version, "grandTotal" | "currency">,
-  lines: { discountPercent: number }[],
-  settings: Pick<SettingsDto, "maxDiscountPercent" | "approvalThreshold" | "currency">,
+  lines: (CostedLine & { discountPercent: number })[],
+  settings: Pick<SettingsDto, "maxDiscountPercent" | "minMarginPercent" | "approvalThreshold" | "currency">,
 ): string[] {
   const reasons: string[] = [];
   const over = lines.flatMap((l, i) => (l.discountPercent > settings.maxDiscountPercent ? [i + 1] : []));
-  if (over.length) {
-    reasons.push(`Line${over.length > 1 ? "s" : ""} ${over.join(", ")}: discount above the ${settings.maxDiscountPercent}% limit`);
+  const which = (numbers: number[]) => `Line${numbers.length > 1 ? "s" : ""} ${numbers.join(", ")}`;
+  if (over.length) reasons.push(`${which(over)}: discount above the ${settings.maxDiscountPercent}% limit`);
+  const minimum = settings.minMarginPercent ?? null;
+  if (minimum !== null) {
+    const digits = minorDigits(version.currency);
+    const checks = lines.map((l) => belowMinMargin(digits, l, minimum));
+    const low = checks.flatMap((below, i) => (below ? [i + 1] : []));
+    // Otherwise changing a line's unit, or typing the item by hand, would skip the check.
+    const unknown = checks.flatMap((below, i) => (below === null && lines[i]!.net !== null ? [i + 1] : []));
+    // Everyone sees these reasons, so they name no cost, margin or minimum.
+    if (low.length) reasons.push(`${which(low)}: margin below the minimum`);
+    if (unknown.length) reasons.push(`${which(unknown)}: cost not known, so the margin can't be checked`);
   }
   if (settings.approvalThreshold !== null && version.grandTotal >= settings.approvalThreshold) {
     reasons.push(`Total is at or above the approval limit of ${version.currency} ${settings.approvalThreshold.toLocaleString("en")}`);
@@ -232,6 +243,30 @@ export async function getQuote(db: Db, organizationId: string, id: string, versi
   };
 }
 
+/** Kept apart from getQuote, which also feeds the customer's PDF and email. */
+export async function getQuoteCosts(db: Db, organizationId: string, id: string, version?: number): Promise<QuoteCostsDto> {
+  await findQuote(db, organizationId, id);
+  const [v] = await db
+    .select({ id: quoteVersions.id, currency: quoteVersions.currency })
+    .from(quoteVersions)
+    .where(and(eq(quoteVersions.quoteId, id), version === undefined ? undefined : eq(quoteVersions.version, version)))
+    .orderBy(desc(quoteVersions.version))
+    .limit(1);
+  if (!v) throw new NotFoundError("Quote version");
+  return costsOf(v.currency, await linesOf(db, v.id), await readSettings(db, organizationId));
+}
+
+function costsOf(currency: string, lines: CostedLine[], settings: SettingsDto): QuoteCostsDto {
+  const digits = minorDigits(currency);
+  const minimum = settings.minMarginPercent ?? null;
+  const { lines: margins, totals } = priceMargins(digits, lines);
+  return {
+    lines: margins.map((m, i) => m && { ...m, belowMinimum: minimum !== null && belowMinMargin(digits, lines[i]!, minimum) === true }),
+    totals,
+    minMarginPercent: minimum,
+  };
+}
+
 export async function listQuotes(db: Db, organizationId: string, rfqId?: string): Promise<{ items: QuoteSummaryDto[] }> {
   // Latest version of each quote.
   const latest = db
@@ -266,16 +301,36 @@ export async function listQuotes(db: Db, organizationId: string, rfqId?: string)
 
 type LineValues = Omit<typeof quoteLines.$inferInsert, "versionId">;
 
+/**
+ * Each line's unit cost from the catalogue, never from the client: whoever saves may not be allowed to see
+ * it. null if there is no product or cost, or the product is in another currency or unit than the line.
+ */
+async function unitCosts(db: Db | Tx, organizationId: string, currency: string, lines: PriceInput["lines"]): Promise<(number | null)[]> {
+  const ids = [...new Set(lines.flatMap((l) => (l.productId ? [l.productId] : [])))];
+  if (!ids.length) return lines.map(() => null);
+  const rows = await db
+    .select({ id: products.id, unit: products.unit, currency: products.currency, cost: products.cost })
+    .from(products)
+    .where(and(inArray(products.id, ids), eq(products.organizationId, organizationId)));
+  const byId = new Map(rows.map((p) => [p.id, p]));
+  return lines.map((l) => {
+    const p = l.productId ? byId.get(l.productId) : undefined;
+    return p && p.currency === currency && sameUnit(l.unit, p.unit) ? p.cost : null;
+  });
+}
+
 /** Writes priced lines and totals into a version, replacing its lines. */
 async function writeVersion(
   tx: Tx,
+  organizationId: string,
   versionId: string,
   rules: PricingRules,
   input: PriceInput,
   extra: Partial<typeof quoteVersions.$inferInsert> = {},
 ) {
   const priced = price(rules, input);
-  const lines: LineValues[] = input.lines.map((l, i) => ({ ...l, position: i, ...priced.lines[i] }));
+  const costs = await unitCosts(tx, organizationId, rules.currency, input.lines);
+  const lines: LineValues[] = input.lines.map((l, i) => ({ ...l, position: i, ...priced.lines[i], unitCost: costs[i] }));
   const charges: ChargeRow[] = input.charges.map((c, i) => ({ ...c, ...priced.charges[i]! }));
   await tx.delete(quoteLines).where(eq(quoteLines.versionId, versionId));
   if (lines.length) await tx.insert(quoteLines).values(lines.map((l) => ({ ...l, versionId })));
@@ -392,7 +447,7 @@ export async function createQuote(db: Db, organizationId: string, userId: string
         taxRate: settings.defaultTaxRate,
       };
     });
-    await writeVersion(tx, version!.id, pricingRules(settings.currency, settings.maxDiscountPercent), {
+    await writeVersion(tx, organizationId, version!.id, pricingRules(settings.currency, settings.maxDiscountPercent), {
       lines,
       charges: [],
     });
@@ -471,17 +526,28 @@ async function checkComplete(tx: Tx, version: Version, settings: SettingsDto) {
 }
 
 const linesOf = (tx: Tx | Db, versionId: string) =>
-  tx.select({ discountPercent: quoteLines.discountPercent }).from(quoteLines).where(eq(quoteLines.versionId, versionId));
+  tx
+    .select({ discountPercent: quoteLines.discountPercent, quantity: quoteLines.quantity, unitCost: quoteLines.unitCost, net: quoteLines.net })
+    .from(quoteLines)
+    .where(eq(quoteLines.versionId, versionId))
+    .orderBy(asc(quoteLines.position));
 
 /** Totals for unsaved edits, computed by the same code that saves them. Saves nothing. */
-export async function previewPrices(db: Db, organizationId: string, id: string, input: PriceInput) {
+export async function previewPrices(db: Db, organizationId: string, id: string, input: PriceInput, showCosts = false) {
   await findQuote(db, organizationId, id);
   const v = await latestVersion(db, id);
   const settings = await readSettings(db, organizationId);
   const priced = price(pricingRules(v.currency, settings.maxDiscountPercent), input);
   const unpriced = { gross: null, discount: null, net: null, tax: null, total: null };
-  const reasons = approvalReasons({ grandTotal: priced.totals.grandTotal, currency: v.currency }, input.lines, settings);
-  return { ...priced, lines: priced.lines.map((l) => l ?? unpriced), approvalReasons: reasons };
+  const costs = await unitCosts(db, organizationId, v.currency, input.lines);
+  const lines = input.lines.map((l, i) => ({ ...l, unitCost: costs[i]!, net: priced.lines[i]?.net ?? null }));
+  const reasons = approvalReasons({ grandTotal: priced.totals.grandTotal, currency: v.currency }, lines, settings);
+  return {
+    ...priced,
+    lines: priced.lines.map((l) => l ?? unpriced),
+    approvalReasons: reasons,
+    costs: showCosts ? costsOf(v.currency, lines, settings) : null,
+  };
 }
 
 export async function saveDraft(db: Db, organizationId: string, userId: string, id: string, input: DraftInput) {
@@ -490,7 +556,7 @@ export async function saveDraft(db: Db, organizationId: string, userId: string, 
     await checkReferences(tx, organizationId, quote.rfqId, input.lines);
     const { lines, charges, validUntil, deliveryEstimate, paymentTerms, notes, exclusions } = input;
     const terms = { validUntil, deliveryEstimate, paymentTerms, notes, exclusions };
-    await writeVersion(tx, draft.id, await rulesFor(tx, organizationId, draft.currency), { lines, charges }, terms);
+    await writeVersion(tx, organizationId, draft.id, await rulesFor(tx, organizationId, draft.currency), { lines, charges }, terms);
     await tx.update(quotes).set({ updatedAt: new Date() }).where(eq(quotes.id, id));
     const saved = await latestVersion(tx, id);
     await auditQuote(tx, quote, saved, userId, "quote.draft_saved", diff(draft, { ...terms, grandTotal: saved.grandTotal }));
@@ -665,6 +731,7 @@ export async function reviseQuote(db: Db, organizationId: string, userId: string
           unit: l.unit,
           quantity: l.quantity,
           unitPrice: l.unitPrice,
+          unitCost: l.unitCost,
           discountPercent: l.discountPercent,
           taxRate: l.taxRate,
           gross: l.gross,

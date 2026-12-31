@@ -1,4 +1,5 @@
 import { requirePermission } from "../auth/hooks.js";
+import { can } from "../auth/permissions.js";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import type { Db } from "../db/client.js";
 import type { Mailer } from "../email/mailer.js";
@@ -7,11 +8,11 @@ import {
 } from "../quotes/emails.js";
 import { renderQuotePdf } from "../quotes/pdf.js";
 import {
-  ApprovalQueue, DecisionBody, DraftBody, IssueBody, PriceBody, PricePreview, QuoteDetail, QuoteIdParams, QuoteList,
+  ApprovalQueue, DecisionBody, DraftBody, IssueBody, PriceBody, PricePreview, QuoteCosts, QuoteDetail, QuoteIdParams, QuoteList,
   QuoteListQuery, QuoteQuery, Settings, SettingsBody, VersionActionBody, VersionParams,
 } from "../quotes/schemas.js";
 import {
-  createQuote, decideApproval, getQuote, getSettings, issueQuote, listPendingApprovals, listQuotes, previewPrices,
+  createQuote, decideApproval, getQuote, getQuoteCosts, getSettings, issueQuote, listPendingApprovals, listQuotes, previewPrices,
   reopenQuote, reviseQuote, saveDraft, submitForApproval, updateSettings,
 } from "../quotes/service.js";
 import { requireOpenRfq } from "../rfqs/pipeline.js";
@@ -23,7 +24,10 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db; mailer: Mailer }> = as
   app.get(
     "/v1/settings",
     { schema: { tags: ["Settings"], summary: "Get the workspace's quote settings", response: { 200: Settings, ...errors } } },
-    async (req) => getSettings(db, req.organizationId),
+    async (req) => {
+      const { minMarginPercent, ...settings } = await getSettings(db, req.organizationId);
+      return can(req.memberRole, "viewCosts") ? { ...settings, minMarginPercent } : settings;
+    },
   );
 
   app.put(
@@ -86,6 +90,24 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db; mailer: Mailer }> = as
     async (req) => getQuote(db, req.organizationId, req.params.id, req.query.version),
   );
 
+  app.get(
+    "/v1/quotes/:id/costs",
+    {
+      preHandler: requirePermission("viewCosts"),
+      schema: {
+        tags: ["Quotes"],
+        summary: "Costs and margins of one of its versions",
+        description:
+          "Costs come from the catalogue each time the draft is saved, then stay with the version. " +
+          "They are never part of the quote, its PDF or its emails.",
+        params: QuoteIdParams,
+        querystring: QuoteQuery,
+        response: { 200: QuoteCosts, ...errors },
+      },
+    },
+    async (req) => getQuoteCosts(db, req.organizationId, req.params.id, req.query.version),
+  );
+
   app.post(
     "/v1/quotes/:id/price",
     {
@@ -99,7 +121,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db; mailer: Mailer }> = as
         response: { 200: PricePreview, ...errors, 422: ErrorResponse },
       },
     },
-    async (req) => previewPrices(db, req.organizationId, req.params.id, req.body),
+    async (req) => previewPrices(db, req.organizationId, req.params.id, req.body, can(req.memberRole, "viewCosts")),
   );
 
   app.put(

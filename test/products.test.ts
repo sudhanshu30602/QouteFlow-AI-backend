@@ -110,7 +110,7 @@ describe("CSV import", () => {
 
   it.each([
     ["name,unit\nNut,pcs", /no column for: sku/],
-    ["sku,name,unit,cost\nA,Nut,pcs,1", /Unknown columns: cost/],
+    ["sku,name,unit,colour\nA,Nut,pcs,1", /Unknown columns: colour/],
     ["sku,name,unit\n", /no products/],
     ['sku,name,unit\nA,"Nut,pcs', /valid CSV/],
   ])("explains an unusable file", async (csv, message) => {

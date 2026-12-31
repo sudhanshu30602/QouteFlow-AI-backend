@@ -24,6 +24,11 @@ export const PERMISSIONS = {
   editQuotes: ["owner", "admin", "sales_manager", "sales_rep"],
   /** Approve, reject or ask for changes on quotes waiting for approval. */
   approveQuotes: ["owner", "admin", "sales_manager", "approver"],
+  /**
+   * See product costs, margins and the minimum margin. Everyone with editCatalogue or manageSettings
+   * needs it too: those forms show the cost and the minimum margin.
+   */
+  viewCosts: ["owner", "admin", "sales_manager", "procurement", "approver"],
   /** See the whole workspace's activity, including team and settings changes. An RFQ's own history is open to all members. */
   viewActivity: ["owner", "admin"],
 } as const satisfies Record<string, readonly Role[]>;
@@ -51,6 +56,7 @@ const ACTIONS: Record<Permission, string> = {
   matchProducts: "choose products for RFQ items",
   editQuotes: "create or change quotes",
   approveQuotes: "decide on approvals",
+  viewCosts: "see costs and margins",
   viewActivity: "see the workspace activity",
 };
 

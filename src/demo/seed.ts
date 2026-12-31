@@ -63,7 +63,7 @@ export async function seedDemo({ db, extractor, matcher, clarifier, user, catalo
       { userId: people.approver.id, organizationId, role: "sales_manager", email: people.approver.email },
     ]);
     await call("owner", "PUT", "/v1/settings", {
-      currency: "INR", defaultTaxRate: 18, maxDiscountPercent: 10, quoteValidityDays: 30, approvalThreshold: 500_000,
+      currency: "INR", defaultTaxRate: 18, maxDiscountPercent: 10, minMarginPercent: 15, quoteValidityDays: 30, approvalThreshold: 500_000,
       legalName: `${DEMO_NAME} Pvt Ltd`, address: "Unit 9, Bhosari Industrial Estate, Pune 411026",
       email: "sales@meridian.example", phone: "+91 20 5550 0100", taxId: "27AAAAA0000A1Z5",
     });

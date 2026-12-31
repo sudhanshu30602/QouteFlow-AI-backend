@@ -24,7 +24,8 @@ const toRow = (input: ProductInput) => ({
   searchText: productSearchText(input),
 });
 
-export const toProductDto = (p: Omit<typeof products.$inferSelect, "embedding">): ProductDto => ({
+/** Leaves the cost out unless asked, so a new use of it can't show costs by accident. */
+export const toProductDto = (p: Omit<typeof products.$inferSelect, "embedding">, showCost = false): ProductDto => ({
   id: p.id,
   sku: p.sku,
   name: p.name,
@@ -32,6 +33,7 @@ export const toProductDto = (p: Omit<typeof products.$inferSelect, "embedding">)
   category: p.category,
   unit: p.unit,
   price: p.price,
+  ...(showCost && { cost: p.cost }),
   currency: p.currency,
   leadTimeDays: p.leadTimeDays,
   active: p.active,
@@ -56,7 +58,7 @@ export async function createProduct(db: Db, organizationId: string, userId: stri
       .returning(productColumns);
     if (!row) throw new DuplicateSkuError(input.sku);
     await record(tx, { organizationId, actorId: userId, action: "product.created", entity: "product", entityId: row.id });
-    return toProductDto(row);
+    return toProductDto(row, true);
   });
 }
 
@@ -87,23 +89,24 @@ export async function updateProduct(
       .returning(productColumns);
     const changes = diff(before, input);
     if (changes.length) await record(tx, { organizationId, actorId: userId, action: "product.updated", entity: "product", entityId: id, changes });
-    return toProductDto(row!);
+    return toProductDto(row!, true);
   });
 }
 
-export async function getProduct(db: Db, organizationId: string, id: string): Promise<ProductDto> {
+export async function getProduct(db: Db, organizationId: string, id: string, showCost = false): Promise<ProductDto> {
   const [row] = await db
     .select(productColumns)
     .from(products)
     .where(and(eq(products.organizationId, organizationId), eq(products.id, id)));
   if (!row) throw new NotFoundError("Product");
-  return toProductDto(row);
+  return toProductDto(row, showCost);
 }
 
 export async function listProducts(
   db: Db,
   organizationId: string,
   { q, active, limit, after }: z.infer<typeof ProductQuery>,
+  showCost = false,
 ) {
   const words = q ? normaliseText(q).split(" ") : [];
   const rows = await db
@@ -125,7 +128,7 @@ export async function listProducts(
     .orderBy(asc(products.skuKey))
     .limit(limit + 1);
   const page = rows.slice(0, limit);
-  return { items: page.map(toProductDto), nextCursor: rows.length > limit ? page.at(-1)!.skuKey : null };
+  return { items: page.map((p) => toProductDto(p, showCost)), nextCursor: rows.length > limit ? page.at(-1)!.skuKey : null };
 }
 
 /** Adds new SKUs and overwrites existing ones. Products missing from the file are left alone. */
@@ -143,6 +146,8 @@ export async function importProducts(db: Db, organizationId: string, userId: str
           category: sql`excluded.category`,
           unit: sql`excluded.unit`,
           price: sql`excluded.price`,
+          // A file without a cost column leaves the costs alone.
+          ...(inputs.some((i) => i.cost !== undefined) && { cost: sql`excluded.cost` }),
           currency: sql`excluded.currency`,
           leadTimeDays: sql`excluded.lead_time_days`,
           active: sql`excluded.active`,

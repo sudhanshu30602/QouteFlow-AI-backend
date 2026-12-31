@@ -89,6 +89,7 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | PUT | `/v1/rfqs/:id/matches/:itemId` | Choose a product, or `null` if nothing fits |
 | GET | `/v1/ai-usage` | AI runs, failures, retries, p50/p95 latency, tokens, optional cost estimate, daily runs, review corrections and suggestion outcomes (`days`, default 30) |
 | GET, PUT | `/v1/settings` | Workspace quote settings: currency, default tax, discount limit, approval threshold, validity, seller details. PUT: owners and admins |
+| GET | `/v1/quotes/:id/costs` | Costs and margins of a version. Only roles with `viewCosts`; never part of the quote, its PDF or emails |
 | POST | `/v1/quotes/:id/submit` | Ask for approval; locks the draft. 409 `APPROVAL_NOT_NEEDED` if the rules don't apply |
 | POST | `/v1/quotes/:id/decision` | `approve`, `reject` or `request_changes` (reason required) on the version waiting. Not on your own submission, unless you're an owner |
 | POST | `/v1/quotes/:id/reopen` | Withdraw a request or reopen an approved version; the approval is dropped |
@@ -112,6 +113,8 @@ Errors: `{ "error": { "code": "VALIDATION_ERROR" \| "UNAUTHORIZED" \| "TOKEN_EXP
 ## Pricing (F12)
 `src/quotes/pricing.ts` is the only code that calculates quote amounts. It uses integers (bigint), not floating point. For each line: gross = quantity × unit price, then discount, then net, then tax, each rounded half up to the currency's decimals (INR 2, JPY 0, KWD 3, from Node's ICU data). Totals are sums of the rounded lines, so the lines always add up. Limits: quantity 3 decimals, unit price 4, percentages 2. Unpriced lines are left out of the totals and block issuing. The rules are stored with every quote version.
 
+Margin = net amount − cost, before tax and without extra charges; margin % = margin ÷ net. Unit costs come from the catalogue each time a draft is saved (never from the client) and then stay with the version. A cost is used only if the product's currency and unit match the line; otherwise the margin is "not known", never 0.
+
 ## Customers (F05)
 A customer record is kept apart from what the RFQ says: an RFQ stores the customer details as written (and corrected in review) and, once a person links it, a `customer_id`. The link never changes those details.
 
@@ -122,9 +125,9 @@ A customer record is kept apart from what the RFQ says: an RFQ stores the custom
 - **Roles:** owner, admin, sales manager and sales rep can add, edit and archive customers (`editCustomers`); linking needs `editRfqs`. Everyone in the organization can read them.
 
 ## Roles and approval
-One role per member: owner, admin, sales manager, sales rep, procurement, approver, viewer. `src/auth/permissions.ts` maps roles to permissions (manage team, manage settings, edit RFQs, edit customers, edit catalogue, match products, edit quotes, approve quotes); every write route checks one, and a member whose access is turned off is refused on every request (403 `ACCESS_TURNED_OFF`).
+One role per member: owner, admin, sales manager, sales rep, procurement, approver, viewer. `src/auth/permissions.ts` maps roles to permissions (manage team, manage settings, edit RFQs, edit customers, edit catalogue, match products, edit quotes, approve quotes, view costs); every write route checks one, and a member whose access is turned off is refused on every request (403 `ACCESS_TURNED_OFF`).
 
-A quote needs approval when a line discount is above the workspace limit or the grand total is at or above the approval threshold. The backend decides this from the saved version and current settings. A draft that needs approval can't be issued (409 `APPROVAL_REQUIRED`); it is submitted, locked, and approved or sent back. An approved version stays locked, so the approval covers exactly what is issued. Every step goes to `quote_approvals` with the actor, time, total and comment.
+A quote needs approval when a line discount is above the workspace limit or the grand total is at or above the approval threshold. If a minimum margin is set, lines below it need approval too, and so do priced lines whose cost isn't known, so changing a unit can't skip the check. These reasons are visible to everyone and name no cost, margin or minimum. The backend decides this from the saved version and current settings. A draft that needs approval can't be issued (409 `APPROVAL_REQUIRED`); it is submitted, locked, and approved or sent back. An approved version stays locked, so the approval covers exactly what is issued. Every step goes to `quote_approvals` with the actor, time, total and comment.
 
 ## Data model
 `memberships` (Supabase user → organization, role, email, access) · `invitations` · `organizations` (with quote settings) → `customers` ← `rfqs` → `rfq_items` → `item_matches`, plus `extraction_runs` and `match_runs` (audit trail of every AI call) · `products` (with embeddings) · `quotes` → `quote_versions` → `quote_lines` and `quote_approvals`. Issued versions are never updated; products are deactivated and customers archived, never deleted. `audit_events` records who did what in the same transaction as the change; a trigger refuses updates and deletes. `notifications` are made from those events in the background (`notified_events` marks the ones handled). Row Level Security is enabled on all tables with no policies, so Supabase's public REST API cannot read them; the backend enforces tenant scoping itself.

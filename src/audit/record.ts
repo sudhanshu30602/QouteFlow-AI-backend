@@ -37,6 +37,8 @@ export interface Change {
 const PRIVATE = new Set([
   "customerContactName", "customerEmail", "customerPhone", "deliveryLocation", "contactName", "email", "phone", "address", "taxId",
   "notes", "description", "exclusions", "title",
+  // Not personal, but only for roles that may see costs.
+  "cost", "minMarginPercent",
 ]);
 
 /** The fields of `after` that differ from `before`. */

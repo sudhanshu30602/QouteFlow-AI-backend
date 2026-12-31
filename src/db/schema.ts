@@ -46,6 +46,8 @@ export const organizations = pgTable("organizations", {
   defaultTaxRate: numeric("default_tax_rate", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
   /** Members may give line discounts up to this; owners may give more. */
   maxDiscountPercent: numeric("max_discount_percent", { precision: 5, scale: 2, mode: "number" }).notNull().default(10),
+  /** Lines with a margin below this need approval; null = margins aren't checked. */
+  minMarginPercent: numeric("min_margin_percent", { precision: 5, scale: 2, mode: "number" }),
   quoteValidityDays: integer("quote_validity_days").notNull().default(30),
   /** Quotes with a grand total at or above this (in the workspace currency) need approval; null = no value limit. */
   approvalThreshold: numeric("approval_threshold", { precision: 16, scale: 3, mode: "number" }),
@@ -322,6 +324,8 @@ export const products = pgTable(
     unit: text("unit").notNull(),
     /** null = not known. Never filled in by AI. */
     price: numeric("price", { precision: 14, scale: 4, mode: "number" }),
+    /** What one unit costs us, in the same currency as the price. null = not known. Only for roles with viewCosts. */
+    cost: numeric("cost", { precision: 14, scale: 4, mode: "number" }),
     currency: char("currency", { length: 3 }),
     leadTimeDays: integer("lead_time_days"),
     active: boolean("active").notNull().default(true),
@@ -542,6 +546,8 @@ export const quoteLines = pgTable(
     quantity: numeric("quantity", { precision: 14, scale: 3, mode: "number" }).notNull(),
     /** null = not priced yet; the version can't be issued. */
     unitPrice: numeric("unit_price", { precision: 14, scale: 4, mode: "number" }),
+    /** The product's cost when the draft was last saved; null = not known. Never part of the quote sent to API clients or customers. */
+    unitCost: numeric("unit_cost", { precision: 14, scale: 4, mode: "number" }),
     discountPercent: numeric("discount_percent", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
     taxRate: numeric("tax_rate", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
     gross: numeric("gross", { precision: 16, scale: 3, mode: "number" }),
