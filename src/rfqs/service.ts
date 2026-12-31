@@ -333,7 +333,7 @@ function extractedValues(output: RFQ): NonNullable<RfqDetailDto["extracted"]> {
 }
 
 /** Open and past its due date. Dates are compared in UTC, like quote validity. */
-const isOverdue = sql<boolean>`(${rfqs.outcome} is null and coalesce(${rfqs.dueDate} < (now() at time zone 'UTC')::date, false))`;
+export const isOverdue = sql<boolean>`(${rfqs.outcome} is null and coalesce(${rfqs.dueDate} < (now() at time zone 'UTC')::date, false))`;
 
 const ownerDto = (id: string | null, email: string | null | undefined, deactivatedAt: Date | null | undefined) =>
   id ? { id, email: email ?? null, active: !deactivatedAt } : null;
