@@ -23,6 +23,7 @@ npm run dev        # http://127.0.0.1:4000/docs
 | `npm run eval:documents` | Document intake evals: PDFs and scans vs pasted text (see `evals/documents/README.md`) |
 | `npm run eval:matching` | Product matching evals (see `evals/matching/README.md`; `-- --set holdout`) |
 | `npm run eval:clarifications` | Wording of customer questions (see `evals/clarifications/README.md`; `-- holdout`) |
+| `npm run demo:seed -- <email>` | Create the demo workspace for a confirmed account that has none yet. Writes to `DATABASE_URL`, uses the real AI, sends no email |
 | `npm run typecheck` / `npm run lint` | Static checks |
 | `npm run build` && `npm start` | Production build and run |
 
