@@ -14,7 +14,7 @@ export class ImportError extends Error {
 }
 
 const REQUIRED = ["sku", "name", "unit"];
-const COLUMNS = [...REQUIRED, "description", "category", "price", "currency", "lead_time_days", "active"];
+const COLUMNS = [...REQUIRED, "description", "category", "price", "cost", "currency", "lead_time_days", "active"];
 const MAX_REPORTED = 20;
 
 const BOOLEANS: Record<string, boolean> = { "": true, true: true, yes: true, "1": true, false: false, no: false, "0": false };
@@ -58,9 +58,11 @@ export function parseProductCsv(csv: string): ProductInput[] {
     const line = info.lines;
     const problem = (message: string) => problems.push({ path: `line ${line}`, message: `Line ${line}: ${message}` });
     const price = number(r.price ?? "");
+    const cost = r.cost === undefined ? undefined : number(r.cost);
     const leadTimeDays = number(r.lead_time_days ?? "");
     const active = BOOLEANS[(r.active ?? "").toLowerCase()];
     if (Number.isNaN(price)) problem(`price "${r.price}" isn't a number (use 1250.50, without commas)`);
+    if (Number.isNaN(cost)) problem(`cost "${r.cost}" isn't a number (use 1250.50, without commas)`);
     if (Number.isNaN(leadTimeDays)) problem(`lead_time_days "${r.lead_time_days}" isn't a number`);
     if (active === undefined) problem(`active must be true or false, not "${r.active}"`);
 
@@ -71,6 +73,7 @@ export function parseProductCsv(csv: string): ProductInput[] {
       description: r.description ?? null,
       category: r.category ?? null,
       price: Number.isNaN(price) ? null : price,
+      cost: Number.isNaN(cost) ? null : cost,
       currency: r.currency?.toUpperCase() || null,
       leadTimeDays: Number.isNaN(leadTimeDays) ? null : leadTimeDays,
       active: active ?? true,

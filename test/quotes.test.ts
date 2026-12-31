@@ -14,7 +14,7 @@ const item = (description: string, quantity: number, unit: string) => ({
   description, productCode: null, quantity, unit, specs: [], targetPrice: null,
 });
 const SETTINGS = {
-  currency: "INR", defaultTaxRate: 18, maxDiscountPercent: 10, quoteValidityDays: 30, approvalThreshold: null as number | null,
+  currency: "INR", defaultTaxRate: 18, maxDiscountPercent: 10, minMarginPercent: null, quoteValidityDays: 30, approvalThreshold: null as number | null,
   legalName: "Acme Industrial Supplies Pvt Ltd", address: "Pune", email: "sales@acme.example", phone: null, taxId: "27AAAAA0000A1Z5",
 };
 

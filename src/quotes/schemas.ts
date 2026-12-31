@@ -22,6 +22,11 @@ export const Settings = z.object({
   currency: z.string().nullable().describe("Currency of new quotes, e.g. INR. Quotes can't be created until it is set"),
   defaultTaxRate: z.number().describe("Tax % filled in on new quote lines; can be changed on each line"),
   maxDiscountPercent: z.number().describe("Line discounts above this % need approval before the quote can be issued"),
+  minMarginPercent: z
+    .number()
+    .nullable()
+    .optional()
+    .describe("Lines with a margin below this % need approval; null = not checked. Missing if your role can't see costs"),
   quoteValidityDays: z.number().int().describe("New quotes are valid for this many days"),
   approvalThreshold: z.number().nullable().describe("Quotes with a grand total at or above this need approval; null = no value limit"),
   legalName: z.string().nullable().describe("Seller name printed on quotes; required to issue one"),
@@ -39,6 +44,7 @@ export const SettingsBody = z.object({
     .nullable(),
   defaultTaxRate: percent("Default tax rate"),
   maxDiscountPercent: percent("Maximum discount"),
+  minMarginPercent: percent("Minimum margin").nullable().optional().describe("Left out: stays as it is"),
   quoteValidityDays: z.number().int("Validity must be whole days").min(1, "Validity must be at least 1 day").max(365),
   approvalThreshold: z
     .number()
@@ -219,11 +225,32 @@ export const IssueBody = z.object({
   updatedAt: z.iso.datetime().describe("updatedAt of the draft being issued; 409 if it changed since"),
 });
 
+const LineMargin = z.object({
+  unitCost: z.number(),
+  cost: z.number(),
+  margin: z.number().describe("net - cost, before tax"),
+  marginPercent: z.number().nullable().describe("margin / net; null when net is 0"),
+  belowMinimum: z.boolean(),
+});
+
+export const QuoteCosts = z.object({
+  lines: z.array(LineMargin.nullable()).describe("In line order; null while the price or the cost isn't known"),
+  totals: z.object({
+    net: z.number(),
+    cost: z.number(),
+    margin: z.number(),
+    marginPercent: z.number().nullable(),
+    linesWithoutMargin: z.number().int().describe("Left out of these totals: price or cost not known"),
+  }),
+  minMarginPercent: z.number().nullable().describe("The current setting; null = not checked"),
+});
+
 export const PricePreview = z.object({
   lines: z.array(z.object(Amounts)),
   charges: z.array(z.object({ tax: z.number(), total: z.number() })),
   totals: Totals,
   approvalReasons: z.array(z.string()).describe("Why these values would need approval; empty = they wouldn't"),
+  costs: QuoteCosts.nullable().describe("null if your role can't see costs"),
 });
 
 const updatedAtField = z.iso.datetime().describe("updatedAt of the version you're looking at; 409 if it changed since");
@@ -262,6 +289,7 @@ export const ApprovalQueue = z.object({
 export type SettingsDto = z.infer<typeof Settings>;
 export type SettingsInput = z.infer<typeof SettingsBody>;
 export type QuoteDetailDto = z.infer<typeof QuoteDetail>;
+export type QuoteCostsDto = z.infer<typeof QuoteCosts>;
 export type QuoteSummaryDto = z.infer<typeof QuoteSummary>;
 export type DraftInput = z.infer<typeof DraftBody>;
 export type PriceInput = z.infer<typeof PriceBody>;

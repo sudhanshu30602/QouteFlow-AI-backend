@@ -174,3 +174,77 @@ export function priceQuote(rules: PricingRules, lines: LineInput[], charges: Cha
     },
   };
 }
+
+// ---------- Margin ----------
+
+/**
+ * Margin = net amount − cost, before tax; margin % = margin ÷ net. Extra charges are left out: their cost
+ * isn't known. A line without a price or a known cost has no margin and is counted, never treated as free.
+ */
+export interface LineMargin {
+  unitCost: number;
+  cost: number;
+  margin: number;
+  /** null when the net amount is 0. */
+  marginPercent: number | null;
+}
+
+export interface MarginSummary {
+  /** Of the lines that have a margin. */
+  net: number;
+  cost: number;
+  margin: number;
+  marginPercent: number | null;
+  /** Lines left out because the price or the cost isn't known. */
+  linesWithoutMargin: number;
+}
+
+export interface CostedLine {
+  quantity: number;
+  unitCost: number | null;
+  net: number | null;
+}
+
+/** Cost and net in minor units, or null if either isn't known. */
+function costMinor(line: CostedLine, digits: number, path: string) {
+  if (line.unitCost === null || line.net === null) return null;
+  const qty = scaled(line.quantity, 3, "Quantity", path);
+  const unitCost = scaled(line.unitCost, 4, "Cost", path);
+  return { net: scaled(line.net, digits, "Net amount", path), cost: roundDiv(qty * unitCost * pow10(digits), pow10(7)) };
+}
+
+/** margin ÷ net in %, 2 decimals, half away from zero. */
+function marginPercent(net: bigint, cost: bigint) {
+  if (net === 0n) return null;
+  const margin = net - cost;
+  const size = roundDiv((margin < 0n ? -margin : margin) * 10_000n, net);
+  return Number(margin < 0n ? -size : size) / 100;
+}
+
+export function priceMargins(digits: number, lines: CostedLine[]): { lines: (LineMargin | null)[]; totals: MarginSummary } {
+  const major = (minor: bigint) => Number(minor) / 10 ** digits;
+  let net = 0n,
+    cost = 0n,
+    linesWithoutMargin = 0;
+  const out = lines.map((line, i) => {
+    const m = costMinor(line, digits, `lines.${i}`);
+    if (!m) {
+      linesWithoutMargin++;
+      return null;
+    }
+    net += m.net;
+    cost += m.cost;
+    return { unitCost: line.unitCost!, cost: major(m.cost), margin: major(m.net - m.cost), marginPercent: marginPercent(m.net, m.cost) };
+  });
+  return {
+    lines: out,
+    totals: { net: major(net), cost: major(cost), margin: major(net - cost), marginPercent: marginPercent(net, cost), linesWithoutMargin },
+  };
+}
+
+/** Compared exactly, not on the rounded %: 14.996% is below a 15% minimum. null = can't be judged. */
+export function belowMinMargin(digits: number, line: CostedLine, minPercent: number): boolean | null {
+  const m = costMinor(line, digits, "line");
+  if (!m) return null;
+  return (m.net - m.cost) * 10_000n < m.net * scaled(minPercent, 2, "Minimum margin", "minMarginPercent");
+}
