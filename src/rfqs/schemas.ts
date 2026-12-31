@@ -115,6 +115,16 @@ export const ExtractionRun = z.object({
   createdAt: z.string(),
 });
 
+const Span = z.object({ start: z.number().int(), end: z.number().int() }).nullable().optional();
+
+export const Evidence = z.object({
+  header: z.object({
+    company: Span, contactName: Span, email: Span, phone: Span, rfqReference: Span, requestedDeliveryDate: Span,
+    deliveryLocation: Span, currency: Span, paymentTerms: Span, notes: Span,
+  }),
+  items: z.array(z.object({ description: Span, productCode: Span, quantity: Span, unit: Span, targetPrice: Span })),
+});
+
 export const RfqDetail = z.object({
   id: z.uuid(),
   status: RfqStatus,
@@ -132,6 +142,10 @@ export const RfqDetail = z.object({
     .object({ ...headerValues, items: z.array(z.object(itemValues)) })
     .nullable()
     .describe("What the AI read, unchanged by later edits. Compare with the current values to find edits"),
+  evidence: Evidence.nullable().describe(
+    "Where each value in `extracted` is written in sourceText (UTF-16 offsets; items in the same order). " +
+      "null: the AI gave a value that isn't written there this way. Missing: the AI gave no value",
+  ),
   reviewedAt: z.string().nullable(),
   linkedCustomer: z
     .object({ id: z.uuid(), name: z.string(), archived: z.boolean() })
