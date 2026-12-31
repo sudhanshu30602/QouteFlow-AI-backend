@@ -6,6 +6,7 @@ import { auditEvents } from "../db/schema.js";
 export const ACTIONS = [
   "rfq.created", "rfq.extracted", "rfq.extraction_failed", "rfq.updated", "rfq.confirmed", "rfq.planned", "rfq.customer_changed",
   "rfq.closed", "rfq.reopened",
+  "clarification.sent", "clarification.answered",
   "match.suggested", "match.decided",
   "quote.created", "quote.draft_saved", "quote.submitted", "quote.approved", "quote.rejected", "quote.changes_requested",
   "quote.reopened", "quote.issued", "quote.version_created",

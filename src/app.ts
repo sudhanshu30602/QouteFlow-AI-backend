@@ -22,6 +22,9 @@ import { healthRoutes } from "./routes/health.js";
 import { matchRoutes } from "./routes/matches.js";
 import { productRoutes } from "./routes/products.js";
 import { activityRoutes } from "./routes/activity.js";
+import type { Clarifier } from "./clarifications/draft.js";
+import { ClarificationError } from "./clarifications/service.js";
+import { clarificationRoutes } from "./routes/clarifications.js";
 import { dashboardRoutes } from "./routes/dashboard.js";
 import { notificationRoutes } from "./routes/notifications.js";
 import { followUpRoutes } from "./routes/followups.js";
@@ -49,6 +52,8 @@ export interface AppOptions {
   db: Db;
   extractor: Extractor;
   matcher: Matcher;
+  /** Words questions for customers. Without it, or when it fails, drafts use the questions as they are. */
+  clarifier?: Clarifier;
   /** Sends quotes to customers. Default: demo mode, nothing is sent. */
   mailer?: Mailer;
   verifyToken: TokenVerifier;
@@ -131,6 +136,9 @@ export async function buildApp(opts: AppOptions) {
         .code(err.statusCode)
         .send({ error: { code: err.code, message: err.message, ...(err.details && { details: err.details }) } });
     }
+    if (err instanceof ClarificationError) {
+      return reply.code(409).send({ error: { code: err.code, message: err.message } });
+    }
     if (err instanceof PipelineError) {
       return reply.code(err.statusCode).send({ error: { code: err.code, message: err.message } });
     }
@@ -192,6 +200,7 @@ export async function buildApp(opts: AppOptions) {
       await tenant.register(customerRoutes, { db: opts.db });
       await tenant.register(matchRoutes, { db: opts.db, matcher: opts.matcher });
       await tenant.register(quoteRoutes, { db: opts.db, mailer: opts.mailer ?? demoMailer });
+      await tenant.register(clarificationRoutes, { db: opts.db, clarifier: opts.clarifier });
       await tenant.register(dashboardRoutes, { db: opts.db });
       await tenant.register(activityRoutes, { db: opts.db });
       await tenant.register(followUpRoutes, { db: opts.db });

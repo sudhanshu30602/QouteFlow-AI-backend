@@ -17,6 +17,7 @@ export const AiUsage = z.object({
   since: z.string(),
   extraction: Step.describe("Text → RFQ fields"),
   transcription: Step.describe("Uploaded document → text"),
+  clarification: Step.describe("Open questions → wording for the customer"),
   matching: z.object({
     runs: z.number().int(),
     items: z.number().int(),

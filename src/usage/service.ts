@@ -155,7 +155,7 @@ export async function getAiUsage(
     .innerJoin(rfqs, eq(rfqs.id, rfqItems.rfqId))
     .where(and(eq(rfqs.organizationId, organizationId), gte(itemMatches.updatedAt, since)));
 
-  const stat = (kind: "extract" | "transcribe") => {
+  const stat = (kind: "extract" | "transcribe" | "clarify") => {
     const s = runStats.find((r) => r.kind === kind);
     return {
       runs: s?.runs ?? 0,
@@ -169,6 +169,7 @@ export async function getAiUsage(
   };
   const extraction = stat("extract");
   const transcription = stat("transcribe");
+  const clarification = stat("clarify");
   const matching = {
     runs: match?.runs ?? 0,
     items: match?.items ?? 0,
@@ -178,14 +179,15 @@ export async function getAiUsage(
     inputTokens: Number(match?.inputTokens ?? 0),
     outputTokens: Number(match?.outputTokens ?? 0),
   };
-  const totalIn = extraction.inputTokens + transcription.inputTokens + matching.inputTokens;
-  const totalOut = extraction.outputTokens + transcription.outputTokens + matching.outputTokens;
+  const totalIn = extraction.inputTokens + transcription.inputTokens + clarification.inputTokens + matching.inputTokens;
+  const totalOut = extraction.outputTokens + transcription.outputTokens + clarification.outputTokens + matching.outputTokens;
 
   return {
     days,
     since: since.toISOString(),
     extraction,
     transcription,
+    clarification,
     matching,
     tokens: {
       input: totalIn,

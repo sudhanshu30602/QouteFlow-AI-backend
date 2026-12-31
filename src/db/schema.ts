@@ -254,6 +254,7 @@ export const extractionStatus = pgEnum("extraction_status", ["succeeded", "faile
 export const aiRunKind = pgEnum("ai_run_kind", [
   "extract", // text → structured RFQ
   "transcribe", // document → text
+  "clarify", // open questions → wording for the customer
 ]);
 
 const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({
@@ -654,6 +655,35 @@ export const rfqNotes = pgTable(
     createdAt,
   },
   (t) => [index("rfq_notes_rfq_idx").on(t.rfqId, t.createdAt)],
+).enableRLS();
+
+/** Questions a person sent to the customer about an RFQ, and the answer (F10). Drafts are never stored. */
+export const clarifications = pgTable(
+  "clarifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    rfqId: uuid("rfq_id")
+      .notNull()
+      .references(() => rfqs.id, { onDelete: "cascade" }),
+    /** The RFQ's open questions this message asks, worded as they were on the RFQ. */
+    questions: jsonb("questions").$type<string[]>().notNull(),
+    subject: text("subject").notNull(),
+    message: text("message").notNull(),
+    sentBy: uuid("sent_by").notNull(),
+    answer: text("answer"),
+    /** Which of the questions the answer settled. */
+    resolved: jsonb("resolved").$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    answeredBy: uuid("answered_by"),
+    createdAt,
+  },
+  (t) => [
+    index("clarifications_rfq_idx").on(t.rfqId, t.createdAt),
+    check("clarifications_answered_check", sql`(${t.answer} is null) = (${t.answeredAt} is null)`),
+  ],
 ).enableRLS();
 
 /**

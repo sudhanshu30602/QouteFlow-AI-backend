@@ -22,6 +22,7 @@ npm run dev        # http://127.0.0.1:4000/docs
 | `npm run eval` | Extraction accuracy evals (see `evals/README.md`; `-- --set holdout`, `-- --self-test`) |
 | `npm run eval:documents` | Document intake evals: PDFs and scans vs pasted text (see `evals/documents/README.md`) |
 | `npm run eval:matching` | Product matching evals (see `evals/matching/README.md`; `-- --set holdout`) |
+| `npm run eval:clarifications` | Wording of customer questions (see `evals/clarifications/README.md`; `-- holdout`) |
 | `npm run typecheck` / `npm run lint` | Static checks |
 | `npm run build` && `npm start` | Production build and run |
 
@@ -69,6 +70,9 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | POST | `/v1/follow-ups/:id/complete`, `/cancel` | Finish it. Completing takes a `result` and can plan the `next` one. 409 `FOLLOW_UP_FINISHED` if already finished |
 | GET | `/v1/rfqs/:id/timeline` | Open follow-ups, and notes, emails and completed follow-ups, newest first |
 | POST | `/v1/rfqs/:id/notes` | Record a `note`, `call`, `meeting` or customer `message`. Can't be changed later |
+| GET, POST | `/v1/rfqs/:id/clarifications` | Messages with questions sent to the customer, with answers; POST records one a person sent (QuoteFlow doesn't send it) |
+| POST | `/v1/rfqs/:id/clarifications/draft` | Suggest a message for chosen open questions. Saves nothing; `wording` says whether the AI was used |
+| POST | `/v1/rfqs/:id/clarifications/:clarificationId/answer` | Record the answer; `resolved` questions leave the RFQ's `missingInfo` |
 | GET | `/v1/customers` | Search or list customers by name (`q`, `status` active/archived/all, `limit`, `after`) |
 | POST | `/v1/customers` | Add a customer. 409 `DUPLICATE_CUSTOMER` (with the existing `customerId`) if the name matches one (see Customers) |
 | GET, PUT | `/v1/customers/:id` | Read a customer with its RFQs and quotes, or replace its details |
