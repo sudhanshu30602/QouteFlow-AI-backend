@@ -24,6 +24,12 @@ export const DEFAULT_CALL_TIMEOUT_MS = 20_000;
 /** Budget for one extraction, including every retry and backoff. */
 export const DEFAULT_TOTAL_TIMEOUT_MS = 60_000;
 
+/**
+ * Limit for one call. Long lists take longer to write out: 150 items (9,000 characters) took 19 s and 300
+ * items (18,000 characters) up to 40 s, retry included (2027-01-01).
+ */
+export const callTimeoutFor = (text: string) => Math.min(DEFAULT_CALL_TIMEOUT_MS + Math.max(0, text.length - 4000) * 4, 55_000);
+
 const PROMPT_HEADER = `You are an RFQ (Request for Quotation) extraction engine for a B2B sales team.
 
 Your job: read ONE customer RFQ document and return its contents as JSON matching the provided schema.`;
@@ -192,7 +198,7 @@ export interface ExtractOptions {
   validationRetries?: number;
   /** Extra attempts on rate limit (429) / overload (5xx) / call timeout. */
   apiRetries?: number;
-  /** Limit for a single Gemini call. Raise it for slower models. */
+  /** Limit for a single Gemini call. Defaults to callTimeoutFor(text). Raise it for slower models. */
   callTimeoutMs?: number;
   /** Limit for the whole extraction, including retries. */
   totalTimeoutMs?: number;
@@ -205,7 +211,7 @@ export async function extractRFQ(
   const model = opts.model ?? DEFAULT_MODEL;
   const validationRetries = opts.validationRetries ?? 1;
   const apiRetries = opts.apiRetries ?? 3;
-  const callTimeoutMs = opts.callTimeoutMs ?? DEFAULT_CALL_TIMEOUT_MS;
+  const callTimeoutMs = opts.callTimeoutMs ?? callTimeoutFor(text);
   const totalTimeoutMs = opts.totalTimeoutMs ?? DEFAULT_TOTAL_TIMEOUT_MS;
   const thinking = opts.thinking ?? DEFAULT_THINKING;
   const promptVersion = opts.promptVersion ?? PROMPT_VERSION;

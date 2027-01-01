@@ -54,9 +54,9 @@ export const rfqRoutes: FastifyPluginAsyncZod<RfqRoutesOptions> = async (app, { 
       bodyLimit: 7_500_000,
       schema: {
         tags: ["RFQs"],
-        summary: "Create an RFQ from a PDF or image and extract its fields with AI",
+        summary: "Create an RFQ from a PDF, Excel file or image and extract its fields with AI",
         description:
-          "Stores the file, transcribes it to text with AI, then extracts fields from that text like /v1/rfqs/extract. " +
+          "Stores the file, gets its text (AI transcription; Excel files are read by code), then extracts fields from it like /v1/rfqs/extract. " +
           "If the document can't be read the RFQ is kept as extraction_failed (502 includes its id).",
         body: ExtractDocumentBody,
         response: { 201: RfqDetail, 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 413: ErrorResponse, 502: ErrorResponse },

@@ -7,9 +7,10 @@ import { customers, extractionRuns, memberships, rfqDocuments, rfqItems, rfqs } 
 import { customerNameKey } from "../customers/text.js";
 import { ExtractionError, type ExtractionResult } from "../extraction/extract.js";
 import { MAX_DOCUMENT_BYTES, sniffMime, type DocumentMime, type TranscriptionResult } from "../extraction/transcribe.js";
+import { sniffSpreadsheet, SpreadsheetError, spreadsheetToText, type SpreadsheetMime } from "../extraction/spreadsheet.js";
 import { locateEvidence } from "../extraction/evidence.js";
 import type { RFQ } from "../extraction/schema.js";
-import type { ListQuery, RfqDetailDto, RfqSummaryDto } from "./schemas.js";
+import { MAX_RFQ_TEXT, type ListQuery, type RfqDetailDto, type RfqSummaryDto } from "./schemas.js";
 
 /** The AI extraction dependency. Injected so tests and evals can swap it. */
 export interface Extractor {
@@ -94,8 +95,9 @@ export async function extractAndStore(
 }
 
 /**
- * Creates an RFQ from a PDF or image: stores the file, transcribes it, then extracts from the
- * transcription. If reading fails the RFQ is kept as extraction_failed with the file attached.
+ * Creates an RFQ from a PDF, image or Excel file: stores the file, gets its text, then extracts from that.
+ * PDFs and images are transcribed by AI; if that fails the RFQ is kept as extraction_failed with the file
+ * attached. Excel files are read by code first, so one that can't be read is refused and nothing is stored.
  */
 export async function extractDocumentAndStore(
   db: Db,
@@ -107,13 +109,16 @@ export async function extractDocumentAndStore(
   if (file.bytes.length > MAX_DOCUMENT_BYTES) {
     throw new DocumentRejectedError(`The file is larger than ${MAX_DOCUMENT_BYTES / 1024 / 1024} MB`);
   }
-  const mimeType = sniffMime(file.bytes);
-  if (!mimeType) throw new DocumentRejectedError("Upload a PDF, PNG, JPEG or WebP file");
+  const scanType = sniffMime(file.bytes);
+  const sheetType = scanType ? null : sniffSpreadsheet(file.bytes);
+  const mimeType = scanType ?? sheetType;
+  if (!mimeType) throw new DocumentRejectedError("Upload a PDF, Excel (.xlsx or .xls), PNG, JPEG or WebP file");
+  const sheetText = sheetType && readSpreadsheet(file.bytes, sheetType);
 
   const rfqId = await db.transaction(async (tx) => {
     const [created] = await tx
       .insert(rfqs)
-      .values({ organizationId, sourceText: "", sourceKind: "document", status: "extracting" })
+      .values({ organizationId, sourceText: sheetText ?? "", sourceKind: "document", status: "extracting" })
       .returning({ id: rfqs.id });
     await tx.insert(rfqDocuments).values({
       rfqId: created!.id,
@@ -126,6 +131,11 @@ export async function extractDocumentAndStore(
     await record(tx, { ...onRfq(organizationId, userId, created!.id), action: "rfq.created", details: { source: "document" } });
     return created!.id;
   });
+
+  if (sheetText !== null) {
+    await runExtraction(db, extractor, organizationId, rfqId, sheetText);
+    return getRfq(db, organizationId, rfqId);
+  }
 
   const fail = async (message: string, meta?: TranscriptionResult["meta"], publicMessage?: string) => {
     await db.transaction(async (tx) => {
@@ -151,7 +161,7 @@ export async function extractDocumentAndStore(
 
   let transcription: TranscriptionResult;
   try {
-    transcription = await extractor.transcribe(file.bytes, mimeType);
+    transcription = await extractor.transcribe(file.bytes, scanType!);
   } catch (err) {
     return fail(err instanceof Error ? err.message : String(err));
   }
@@ -182,6 +192,18 @@ export async function extractDocumentAndStore(
   return getRfq(db, organizationId, rfqId);
 }
 
+function readSpreadsheet(bytes: Uint8Array, type: SpreadsheetMime): string {
+  try {
+    const text = spreadsheetToText(bytes, type);
+    if (text.length > MAX_RFQ_TEXT) {
+      throw new SpreadsheetError("This Excel file has too much text for one RFQ. Keep only the items to quote and retry");
+    }
+    return text;
+  } catch (err) {
+    throw err instanceof SpreadsheetError ? new DocumentRejectedError(err.message) : err;
+  }
+}
+
 export async function getRfqDocument(db: Db, organizationId: string, rfqId: string) {
   const [row] = await db
     .select({ fileName: rfqDocuments.fileName, mimeType: rfqDocuments.mimeType, data: rfqDocuments.data })
@@ -191,6 +213,9 @@ export async function getRfqDocument(db: Db, organizationId: string, rfqId: stri
   if (!row) throw new NotFoundError("Document");
   return row;
 }
+
+/** From about here (300 items) an extraction can run out of time. */
+const LONG_TEXT = 18_000;
 
 /** Runs text extraction for an RFQ in status "extracting" and stores the result or the failure. */
 async function runExtraction(db: Db, extractor: Extractor, organizationId: string, rfqId: string, text: string): Promise<void> {
@@ -212,7 +237,11 @@ async function runExtraction(db: Db, extractor: Extractor, organizationId: strin
       });
       await record(tx, { ...onRfq(organizationId, null, rfqId), action: "rfq.extraction_failed" });
     });
-    throw new ExtractionFailedError(rfqId, message);
+    throw new ExtractionFailedError(
+      rfqId,
+      message,
+      text.length > LONG_TEXT ? "The AI couldn't read this long RFQ in time. Split it into parts of up to 300 items and add each one" : undefined,
+    );
   }
 
   const { meta } = result;

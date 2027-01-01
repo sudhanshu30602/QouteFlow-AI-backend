@@ -18,7 +18,7 @@ export const RfqIdParams = z.object({ id: z.uuid() });
 export const ExtractDocumentBody = z.object({
   fileName: z.string().trim().min(1, "File name is missing").max(200),
   data: z.base64("The file must be base64-encoded").max(7_100_000, "The file is larger than 5 MB").describe(
-    "The file, base64-encoded. PDF, PNG, JPEG or WebP up to 5 MB; the type is detected from the content",
+    "The file, base64-encoded. PDF, Excel (.xlsx, .xls), PNG, JPEG or WebP up to 5 MB; the type is detected from the content",
   ),
 });
 
@@ -155,7 +155,7 @@ export const RfqDetail = z.object({
     .array(z.object({ id: z.uuid(), name: z.string(), reason: z.enum(["same_name", "same_email"]) }))
     .describe("Existing customers that look like the one in the RFQ; empty once linked"),
   latestExtraction: ExtractionRun.nullable(),
-  sourceText: z.string().describe("Pasted text, or the transcription of the uploaded document"),
+  sourceText: z.string().describe("Pasted text, or the text read from the uploaded document"),
   source: z.object({
     kind: z.enum(["text", "document"]),
     document: z
