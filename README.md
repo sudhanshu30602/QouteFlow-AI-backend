@@ -89,6 +89,7 @@ Interactive docs (OpenAPI): **`/docs`** · spec: `/docs/json`
 | PUT | `/v1/rfqs/:id/matches/:itemId` | Choose a product, or `null` if nothing fits |
 | GET | `/v1/ai-usage` | AI runs, failures, retries, p50/p95 latency, tokens, optional cost estimate, daily runs, review corrections and suggestion outcomes (`days`, default 30) |
 | GET, PUT | `/v1/settings` | Workspace quote settings: currency, default tax, discount limit, approval threshold, validity, seller details. PUT: owners and admins |
+| GET, PUT | `/v1/settings/logo` | Company logo printed on quotes, as PNG. PUT: owners and admins, PNG, JPEG or WebP up to 2 MB as base64; `null` removes it |
 | GET | `/v1/quotes/:id/costs` | Costs and margins of a version. Only roles with `viewCosts`; never part of the quote, its PDF or emails |
 | POST | `/v1/quotes/:id/submit` | Ask for approval; locks the draft. 409 `APPROVAL_NOT_NEEDED` if the rules don't apply |
 | POST | `/v1/quotes/:id/decision` | `approve`, `reject` or `request_changes` (reason required) on the version waiting. Not on your own submission, unless you're an owner |

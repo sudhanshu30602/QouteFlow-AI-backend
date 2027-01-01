@@ -17,6 +17,7 @@ import {
   uniqueIndex,
   uuid,
   vector,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import type { Action, Change, Entity } from "../audit/record.js";
 import type { NotificationDetails, NotificationKind } from "../notifications/schemas.js";
@@ -35,6 +36,11 @@ const updatedAt = timestamp("updated_at", { withTimezone: true })
   .notNull()
   .defaultNow()
   .$onUpdate(() => new Date());
+
+const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({
+  dataType: () => "bytea",
+  fromDriver: (v) => Buffer.from(v),
+});
 
 export const organizations = pgTable("organizations", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -60,9 +66,25 @@ export const organizations = pgTable("organizations", {
   email: text("email"),
   phone: text("phone"),
   taxId: text("tax_id"),
+  logoId: uuid("logo_id").references((): AnyPgColumn => companyLogos.id),
 
   createdAt,
 }).enableRLS();
+
+/** Logos printed on quotes, as PNG. Rows are never changed or deleted, because issued versions point at them. */
+export const companyLogos = pgTable(
+  "company_logos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references((): AnyPgColumn => organizations.id, { onDelete: "cascade" }),
+    sha256: char("sha256", { length: 64 }).notNull(),
+    data: bytea("data").notNull(),
+    createdAt,
+  },
+  (t) => [uniqueIndex("company_logos_org_sha_idx").on(t.organizationId, t.sha256)],
+).enableRLS();
 
 /** One role per member; what each role may do is in src/auth/permissions.ts. */
 export const memberRole = pgEnum("member_role", [
@@ -258,11 +280,6 @@ export const aiRunKind = pgEnum("ai_run_kind", [
   "transcribe", // document → text
   "clarify", // open questions → wording for the customer
 ]);
-
-const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({
-  dataType: () => "bytea",
-  fromDriver: (v) => Buffer.from(v),
-});
 
 /** The file an RFQ was created from, kept as evidence next to its transcription. */
 export const rfqDocuments = pgTable("rfq_documents", {
@@ -476,6 +493,8 @@ export const quoteVersions = pgTable(
     customer: jsonb("customer").$type<PartySnapshot>().notNull(),
     /** Seller details, copied from the organization when the version is issued. */
     seller: jsonb("seller").$type<PartySnapshot>(),
+    /** The seller's logo when the version was issued; null before that, or if there was none. */
+    logoId: uuid("logo_id").references(() => companyLogos.id),
 
     validUntil: date("valid_until", { mode: "string" }),
     deliveryEstimate: text("delivery_estimate"),

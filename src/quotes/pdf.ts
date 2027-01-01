@@ -5,17 +5,19 @@ import type { QuoteDetailDto } from "./schemas.js";
 /**
  * Quote document (F15), drawn from a stored version only, so the same version always gives the
  * same document. Drafts carry a "DRAFT" mark and the seller's current settings; issued versions
- * use the seller details frozen at issue. No signatures, stamps or approval marks are added.
+ * use the seller details and logo frozen at issue. No signatures, stamps or approval marks are added.
  *
  * Amounts are written with the currency code (INR 1,250.00) because the built-in PDF fonts
  * have no ₹ glyph.
  */
 
 const MARGIN = 48;
+/** Largest size of the logo, in points. */
+const LOGO = { width: 170, height: 54 };
 const GREY = "#666666";
 const LINE = "#d0d0d0";
 
-export function renderQuotePdf(quote: QuoteDetailDto, draftSeller: PartySnapshot): Promise<Buffer> {
+export function renderQuotePdf(quote: QuoteDetailDto, draftSeller: PartySnapshot, logo: Buffer | null = null): Promise<Buffer> {
   const v = quote.current;
   const isDraft = v.status === "draft";
   const seller = v.seller ?? draftSeller;
@@ -45,7 +47,16 @@ export function renderQuotePdf(quote: QuoteDetailDto, draftSeller: PartySnapshot
   const right = doc.page.width - MARGIN;
 
   // ---- Header
-  doc.font("Helvetica-Bold").fontSize(16).fillColor("black").text(seller.name ?? "Company name missing", MARGIN, MARGIN);
+  let top = MARGIN;
+  if (logo) {
+    // A PNG written by logo.ts: its size is at a fixed place in the file.
+    const [w, h] = [logo.readUInt32BE(16), logo.readUInt32BE(20)];
+    // Small pictures aren't stretched past their natural size (96 dpi).
+    const scale = Math.min(LOGO.width / w, LOGO.height / h, 0.75);
+    doc.image(logo, MARGIN, MARGIN, { width: w * scale, height: h * scale });
+    top += h * scale + 10;
+  }
+  doc.font("Helvetica-Bold").fontSize(16).fillColor("black").text(seller.name ?? "Company name missing", MARGIN, top);
   doc.font("Helvetica").fontSize(9).fillColor(GREY);
   for (const line of partyLines(seller)) doc.text(line);
   const headerBottom = doc.y;

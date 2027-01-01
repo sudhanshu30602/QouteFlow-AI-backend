@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq, inArray, sql } from "drizzle-orm";
+import sharp from "sharp";
 import { buildApp } from "../app.js";
 import type { Clarifier } from "../clarifications/draft.js";
 import type { ClarificationListDto, DraftDto } from "../clarifications/schemas.js";
@@ -32,6 +33,12 @@ interface Options {
   embedPauseMs?: number;
   log?: (message: string) => void;
 }
+
+/** Shapes only: text would depend on the fonts of this computer. */
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300" viewBox="0 0 200 100">
+  <circle cx="50" cy="50" r="44" fill="none" stroke="#0f4c81" stroke-width="8"/>
+  <path d="M50 6v88M6 50h88" stroke="#0f4c81" stroke-width="4"/><ellipse cx="50" cy="50" rx="20" ry="44" fill="none" stroke="#0f4c81" stroke-width="4"/>
+  <path d="M112 90V14l34 42 34-42v76" fill="none" stroke="#e07a1f" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 
 export async function seedDemo({ db, extractor, matcher, clarifier, user, catalogueCsv, embedPauseMs = 61_000, log = () => {} }: Options) {
   const [taken] = await db.select({ id: memberships.userId }).from(memberships).where(eq(memberships.userId, user.id));
@@ -67,6 +74,7 @@ export async function seedDemo({ db, extractor, matcher, clarifier, user, catalo
       legalName: `${DEMO_NAME} Pvt Ltd`, address: "Unit 9, Bhosari Industrial Estate, Pune 411026",
       email: "sales@meridian.example", phone: "+91 20 5550 0100", taxId: "27AAAAA0000A1Z5",
     });
+    await call("owner", "PUT", "/v1/settings/logo", { data: (await sharp(Buffer.from(LOGO_SVG)).png().toBuffer()).toString("base64") });
     await call("owner", "POST", "/v1/products/import", { csv: catalogueCsv });
     log("Workspace, settings and catalogue are ready. Reading the RFQs with AI…");
 

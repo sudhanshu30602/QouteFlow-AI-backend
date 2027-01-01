@@ -6,6 +6,7 @@ import type { Db } from "../db/client.js";
 import { memberships, quoteEmails, quotes, quoteVersions } from "../db/schema.js";
 import { MailError, type Mailer } from "../email/mailer.js";
 import { NotFoundError } from "../rfqs/service.js";
+import { versionLogo } from "./logo.js";
 import { renderQuotePdf } from "./pdf.js";
 import type { QuoteDetailDto } from "./schemas.js";
 import { getQuote, QuoteError } from "./service.js";
@@ -230,7 +231,7 @@ export async function sendQuote(
   if (blocked) throw new QuoteError(409, "NOT_SENDABLE", blocked);
 
   // The exact file is kept: it's the evidence of what the customer got, and retries must be identical.
-  const pdf = await renderQuotePdf(quote, quote.current.seller!);
+  const pdf = await renderQuotePdf(quote, quote.current.seller!, await versionLogo(db, organizationId, quoteId, quote.current));
   const [version] = await db
     .select({ id: quoteVersions.id })
     .from(quoteVersions)

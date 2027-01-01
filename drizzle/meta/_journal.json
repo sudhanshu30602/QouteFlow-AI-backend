@@ -113,6 +113,13 @@
       "when": 1798720585898,
       "tag": "0015_cost_margin",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798781179578,
+      "tag": "0016_company_logo",
+      "breakpoints": true
     }
   ]
 }

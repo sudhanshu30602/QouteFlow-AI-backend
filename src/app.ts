@@ -32,6 +32,7 @@ import { FollowUpFinishedError } from "./followups/service.js";
 import { quoteRoutes } from "./routes/quotes.js";
 import { usageRoutes } from "./routes/usage.js";
 import type { TokenPrices } from "./usage/service.js";
+import { LogoRejectedError } from "./quotes/logo.js";
 import { QuoteError } from "./quotes/service.js";
 import { rfqRoutes } from "./routes/rfqs.js";
 import { MatchError } from "./matching/service.js";
@@ -166,6 +167,9 @@ export async function buildApp(opts: AppOptions) {
     }
     if (err instanceof DocumentRejectedError) {
       return reply.code(400).send({ error: { code: "DOCUMENT_REJECTED", message: err.message } });
+    }
+    if (err instanceof LogoRejectedError) {
+      return reply.code(400).send({ error: { code: "LOGO_REJECTED", message: err.message } });
     }
     if (err instanceof InvalidCursorError) {
       return reply.code(400).send({ error: { code: "INVALID_CURSOR", message: err.message } });

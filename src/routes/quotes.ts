@@ -6,9 +6,10 @@ import type { Mailer } from "../email/mailer.js";
 import {
   EmailParams, getQuoteEmails, QuoteEmail, QuoteEmails, retryQuoteEmail, sendQuote, SendQuoteBody,
 } from "../quotes/emails.js";
+import { currentLogo, setLogo, versionLogo } from "../quotes/logo.js";
 import { renderQuotePdf } from "../quotes/pdf.js";
 import {
-  ApprovalQueue, DecisionBody, DraftBody, IssueBody, PriceBody, PricePreview, QuoteCosts, QuoteDetail, QuoteIdParams, QuoteList,
+  ApprovalQueue, DecisionBody, DraftBody, IssueBody, LogoBody, PriceBody, PricePreview, QuoteCosts, QuoteDetail, QuoteIdParams, QuoteList,
   QuoteListQuery, QuoteQuery, Settings, SettingsBody, VersionActionBody, VersionParams,
 } from "../quotes/schemas.js";
 import {
@@ -16,8 +17,10 @@ import {
   reopenQuote, reviseQuote, saveDraft, submitForApproval, updateSettings,
 } from "../quotes/service.js";
 import { requireOpenRfq } from "../rfqs/pipeline.js";
+import { NotFoundError } from "../rfqs/service.js";
 import { ErrorResponse, RfqIdParams } from "../rfqs/schemas.js";
 
+const LogoSaved = Settings.pick({ logoId: true });
 const errors = { 400: ErrorResponse, 401: ErrorResponse, 403: ErrorResponse, 404: ErrorResponse };
 
 export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db; mailer: Mailer }> = async (app, { db, mailer }) => {
@@ -43,6 +46,39 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db; mailer: Mailer }> = as
       },
     },
     async (req) => updateSettings(db, req.organizationId, req.user.id, req.body),
+  );
+
+  app.get(
+    "/v1/settings/logo",
+    { schema: { tags: ["Settings"], summary: "The company logo as printed on quotes (PNG)", produces: ["image/png"], response: errors } },
+    async (req, reply) => {
+      const logo = await currentLogo(db, req.organizationId);
+      if (!logo) throw new NotFoundError("Logo");
+      return reply
+        .type("image/png")
+        .header("x-content-type-options", "nosniff")
+        .header("cache-control", "private, no-store")
+        .send(logo as never); // binary body; the zod response schemas only describe errors
+    },
+  );
+
+  app.put(
+    "/v1/settings/logo",
+    {
+      preHandler: requirePermission("manageSettings"),
+      // base64 makes a 2 MB file about 2.8 MB of JSON
+      bodyLimit: 3_000_000,
+      schema: {
+        tags: ["Settings"],
+        summary: "Set or remove the company logo printed on quotes",
+        description: "Issued quote versions keep the logo they were issued with, or none.",
+        body: LogoBody,
+        response: { 200: LogoSaved, ...errors, 413: ErrorResponse },
+      },
+    },
+    async (req) => ({
+      logoId: await setLogo(db, req.organizationId, req.user.id, req.body.data === null ? null : Buffer.from(req.body.data, "base64")),
+    }),
   );
 
   app.get(
@@ -246,7 +282,7 @@ export const quoteRoutes: FastifyPluginAsyncZod<{ db: Db; mailer: Mailer }> = as
       const s = await getSettings(db, req.organizationId);
       const pdf = await renderQuotePdf(quote, {
         name: s.legalName, address: s.address, email: s.email, phone: s.phone, taxId: s.taxId,
-      });
+      }, await versionLogo(db, req.organizationId, quote.id, quote.current));
       const name = `${quote.number}-v${quote.current.version}.pdf`;
       return reply
         .type("application/pdf")

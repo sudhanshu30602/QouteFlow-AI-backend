@@ -88,7 +88,7 @@ describe("settings", () => {
     expect((await t.app.inject({ method: "GET", url: "/v1/settings" })).json()).toMatchObject({
       currency: null, defaultTaxRate: 0, maxDiscountPercent: 10, quoteValidityDays: 30, legalName: null,
     });
-    expect((await settings()).json()).toEqual(SETTINGS);
+    expect((await settings()).json()).toEqual({ ...SETTINGS, logoId: null });
     expect((await settings({ currency: "ABC" })).statusCode).toBe(400);
     expect((await settings({ defaultTaxRate: 101 })).statusCode).toBe(400);
 

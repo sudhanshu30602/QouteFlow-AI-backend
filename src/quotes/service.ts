@@ -39,6 +39,7 @@ const isoDate = (days = 0) => new Date(Date.now() + days * 86_400_000).toISOStri
 
 // ---------- Settings ----------
 
+/** Saved together from the settings form; the logo has its own route (logo.ts). */
 const settingsColumns = {
   currency: organizations.currency,
   defaultTaxRate: organizations.defaultTaxRate,
@@ -54,7 +55,7 @@ const settingsColumns = {
 };
 
 async function readSettings(db: Db | Tx, organizationId: string): Promise<SettingsDto> {
-  const [row] = await db.select(settingsColumns).from(organizations).where(eq(organizations.id, organizationId));
+  const [row] = await db.select({ ...settingsColumns, logoId: organizations.logoId }).from(organizations).where(eq(organizations.id, organizationId));
   if (!row) throw new NotFoundError("Organization");
   return { ...row, currency: row.currency };
 }
@@ -587,7 +588,7 @@ export async function issueQuote(db: Db, organizationId: string, userId: string,
       phone: settings.phone,
       taxId: settings.taxId,
     };
-    await setStatus(tx, version, quote.id, { status: "issued", seller, issuedAt: new Date(), issuedBy: userId });
+    await setStatus(tx, version, quote.id, { status: "issued", seller, logoId: settings.logoId, issuedAt: new Date(), issuedBy: userId });
     await auditQuote(tx, quote, version, userId, "quote.issued");
   });
   return getQuote(db, organizationId, id);

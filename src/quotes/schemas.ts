@@ -34,6 +34,15 @@ export const Settings = z.object({
   email: z.string().nullable(),
   phone: z.string().nullable(),
   taxId: z.string().nullable().describe("e.g. GSTIN or VAT number"),
+  logoId: z.uuid().nullable().describe("Changes with the logo; the picture is at /v1/settings/logo. null = no logo"),
+});
+
+export const LogoBody = z.object({
+  data: z
+    .base64("The logo must be base64-encoded")
+    .max(2_900_000, "The logo is larger than 2 MB")
+    .nullable()
+    .describe("The image, base64-encoded: PNG, JPEG or WebP up to 2 MB. null removes the logo"),
 });
 
 export const SettingsBody = z.object({
